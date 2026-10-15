@@ -1,14 +1,14 @@
 ---
 id: 0145
 title: Six of Spyro 1's thirty-five levels author a translucent low-poly face, so the water fix is live — and Artisans is one of the twenty-nine that do not
-status: open
+status: resolved
 symptom: `c229e45` made `world_lq_recipe.cpp` take the guest's CONSTANT colour for faces with
   material bit 2 set, and issue 0143 measured 0 of 1783 low-poly faces carrying that bit over the
   RESIDENT level. Whether the arm can execute anywhere in the game was never asked. It is asked here,
   over the whole corpus.
 tags: render,water,blend,census,reachability
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-15
 ---
 
 ## 1. The answer, over every level in the disc
@@ -61,7 +61,7 @@ descriptors are zero in every sector, while their HQ layout words at `+0x14` are
 246. That is the guest's own doing -- `loaders.c:413-420` sets `g_SkipLowPolyWorld = 1` for exactly
 `g_LevelId == 40 || g_LevelId == 42`, and `r_environment.s:800261F8 bnez $at,.L80026788` branches
 past the entire low-poly section on it. The port reads the same word (`world_source.cpp:81`) and
-returns before any face. **Reporting those two as "[quote removed]" would be
+returns before any face. **Reporting those two as "this level authors no translucent faces" would be
 wrong about what the zero is**; the census reports them NOT READ, naming the skip.
 
 The 36th level entry (index 35) has no WAD index entry at all, which is the header's own
@@ -137,3 +137,7 @@ looser-than-`+` slip that hid a 100% residency match as 0.03%; and a backward wa
   and is what a route would write, but reaching level 35 needs either a Magic Crafters portal
   traversal or that write, and `drive.py` records that the Artisans route cannot leave its level
   because the pad is camera-relative. **No product run was made for this issue.**
+
+## Resolution
+
+Obsolete (2026-10-15): The native world LQ recipe is deleted; on Record the guest draws the translucent faces.

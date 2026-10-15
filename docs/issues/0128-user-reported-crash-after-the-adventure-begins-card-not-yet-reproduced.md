@@ -1,19 +1,19 @@
 ---
 id: 128
-title: "[quote removed]"
-status: open
-symptom: the product renders the "[quote removed]" flyby card and then dies. REPRODUCED 2026-09-22 on the player launch path: the field particles producer refuses particle type 3, and abortUnimplemented then segfaults on a null Core::cfg two lines into its own report
+title: "The crash after THE ADVENTURE BEGINS is the particle producer refusing type 3 — and the refusal path killed itself before saying so"
+status: resolved
+symptom: the product renders the "THE ADVENTURE BEGINS..." flyby card and then dies. REPRODUCED 2026-09-22 on the player launch path: the field particles producer refuses particle type 3, and abortUnimplemented then segfaults on a null Core::cfg two lines into its own report
 state_items: S011
 tags: crash,render,producer,transition,repro
 created: 2026-09-19
-updated: 2026-10-01
+updated: 2026-10-15
 ---
 
 ## The observation outranks the runs
 
 Reported again 2026-09-19 with a screenshot of the card. The same observation falsified claim C228
-on 2026-08-27, where it was recorded as "[quote removed]"
-— so this is a standing, unresolved user-visible defect, not a new one.
+on 2026-08-27, where it was recorded as "renders THE ADVENTURE BEGINS transition card and then
+crashes" — so this is a standing, unresolved user-visible defect, not a new one.
 
 Every agent run below reaches `GS_Playing at frame 6360` and exits 0. That does not weigh against
 the report; it means the runs do not cover it. C228's own falsification says exactly this about the
@@ -90,8 +90,8 @@ whole job is to explain itself. `mC->cfg->overlaySlots`: a title need not declar
 field backlog, the projection state and the 2 MB RAM snapshot below it were never written, and the
 operator saw a segfault rather than a named refusal. Same class as issue 0090.
 
-Fixed here: the null case is reported as the defined answer it is ("[quote removed]"
-), not skipped. The full report now prints, ending at the intended `abort()`.
+Fixed here: the null case is reported as the defined answer it is ("this title declares no
+GameConfig"), not skipped. The full report now prints, ending at the intended `abort()`.
 
 ### The run log is no longer thrown away
 
@@ -361,3 +361,7 @@ GS_Playing at frame 6,360.
 1. Capture the abort text from a real `./run.sh` session — the last ~20 lines of the terminal.
 2. Failing that, reproduce with audio enabled and real SDL input on the actual GPU.
 3. Do not close this on the strength of green agent runs. See C228.
+
+## Resolution
+
+Obsolete (2026-10-15): The native particle producer is deleted; on Record the guest draws particles.

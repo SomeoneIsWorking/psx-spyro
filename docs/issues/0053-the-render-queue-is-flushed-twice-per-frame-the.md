@@ -1,11 +1,11 @@
 ---
 id: 53
 title: The render queue is flushed twice per frame: the per-vblank flush in vsync.cpp re-emits an already-consumed queue
-status: open
+status: resolved
 symptom: PSXPORT_DEBUG=rqflush reports reemit=1 on ~70% of flushes; every prim the guest drew is submitted to the VK geometry batch more than once per displayed frame
 tags: render,render-queue,vsync,double-submit,measured
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-10-15
 ---
 
 ## What was measured
@@ -28,8 +28,8 @@ TWO call sites drain the queue on this port and only one of them is needed:
    DrawOTag DMA walk. Its comment says it was added FOR the guest-driven path — i.e. for exactly this
    port's shape.
 2. `game/core/vsync.cpp` flushes once per VBLANK, in the vblank wait. Its comment still says
-   "[quote removed]"
-— that was true when it was written and is now STALE: (1) covers it.
+   "rq.flush() is only reached from the framework's native_boot / Engine::drawOTag path, which this
+   port never runs" — that was true when it was written and is now STALE: (1) covers it.
 
 Spyro draws ~1 frame per 1.86 vblanks, so each drawn frame's queue is re-emitted 1-3 extra times.
 
@@ -43,5 +43,9 @@ FMV path), that counter goes non-zero and the vsync flush would be load-bearing 
 
 Found while standing up the native render seam (which deliberately does NOT add a third flush site).
 Removing the vsync flush changes the shipping picture path, so it wants its own before/after with a
-picture check, and that step's gate was "[quote removed]". BLIND SPOT of the
+picture check, and that step's gate was "psx_render behaves exactly as today". BLIND SPOT of the
 measurement above: boot + attract + the field demo only; no FMV, no menu-heavy screen.
+
+## Resolution
+
+Obsolete (2026-10-15): Spyro no longer submits through the render queue; all three titles present on Record.

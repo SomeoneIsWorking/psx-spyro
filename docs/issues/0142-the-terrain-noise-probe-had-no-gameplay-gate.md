@@ -1,14 +1,14 @@
 ---
 id: 0142
 title: The terrain-noise probe had no gameplay gate and published a terrain verdict from a boot logo
-status: open
-symptom: reported "[quote removed]"
-for the frame it captured, and the four-leg cross that verdict belongs to was
+status: resolved
+symptom: reported "16:9 legs ground 14.3% vs buildings 19.9%
+  -- coherent" for the frame it captured, and the four-leg cross that verdict belongs to was
   recorded as evidence about the pool-water defect. The captured frame was the UNIVERSAL
   INTERACTIVE boot logo.
 tags: instrument,diagnostics,terrain,noise,water,refusal
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-15
 ---
 
 ## What the instrument actually measured
@@ -20,10 +20,10 @@ capture, opened as an image, is **the UNIVERSAL INTERACTIVE boot logo**.
 A boot logo has no ground and no buildings. Both "regions" were scenery, and the tool reported a
 verdict about terrain texture noise from a frame containing no terrain. **The four-leg cross the
 tool exists to perform — separating the projection from the temporal pass — was computed over four
-copies of a logo**, and its conclusion ("[quote removed]") rested on that.
+copies of a logo**, and its conclusion ("neither enhancement causes the noise") rested on that.
 
 **This is the workspace's recorded failure mode in its purest form: an instrument returning a
-confident number about the wrong thing.** reported "[quote removed]" for
+confident number about the wrong thing.** reported "0 primitives carried depth" for
 counters it never reached; a GTE reader returned garbage with no denominator; the boot-audit printed
 an undeclared knob. Here the shape is a *plausible ratio* — 14.3 vs 19.9 is within a factor of two
 and reads as a careful measurement — computed from scenery.
@@ -81,3 +81,7 @@ different direction held for longer. Six routes were tried and all six refused.
 **Falsifier for this issue:** a `drive.py` route that reaches a frame the pool probe measures
 (`>= 2500` connected blue px, box aspect `>= 0.45`) closes it, and the same frame measured on both
 sides of the fix is what closes the water defect itself.
+
+## Resolution
+
+Obsolete (2026-10-15): The terrain-noise probe no longer exists.

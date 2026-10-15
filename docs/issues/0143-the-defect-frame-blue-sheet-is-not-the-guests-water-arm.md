@@ -1,7 +1,7 @@
 ---
 id: 0143
 title: The "pool water" in the defect frame is a 50%-blended screen rectangle, and the guest's water arm is unreachable in Artisans
-status: open
+status: resolved
 symptom: `docs/issues/0138` and the fix at `c229e45` rest on two claims: the pool is a grid of
   low-poly world faces carrying material bit 2, and the defect frame's blue sheet is those faces'
   per-face colour. Both were measured against the resident level and neither holds. A translucent
@@ -9,7 +9,7 @@ symptom: `docs/issues/0138` and the fix at `c229e45` rest on two claims: the poo
   0 of 1783 low-poly faces in Artisans' Home carry material bit 2.
 tags: render,water,blend,probe
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-15
 ---
 
 > **The attribution this issue left open is now closed, and its answer is not either named candidate.**
@@ -110,7 +110,7 @@ verdict about the wrong quantity.
 
 The **auto-selection** is worse still, and its own output says so. In this level it selects the
 **sky**: every one of the 16 fan captures and 4 of the 8 seek captures from the gem tour returned
-"[quote removed]" over a region at `y=8..51`, which is the top of the frame.
+"VERDICT: PER-BLOCK VARIANCE PRESENT" over a region at `y=8..51`, which is the top of the frame.
 
 ## 4. Issue 0140's falsifier, answered on live data
 
@@ -123,7 +123,7 @@ resident low-poly geometry of Artisans' Home:
 
 **The falsifier does not fire.** The port's derived blend mode is 0 (`B/2+F/2`, average) for every
 low-poly face in this level, which is what the guest's code nibble 1 asks for, so the two encodings
-coincide here -- 0140's first outcome, "[quote removed]". The scope is stated
+coincide here -- 0140's first outcome, "right by coincidence of encoding". The scope is stated
 because it is the whole scope: **one level, the low-poly path, live data at arrival**. No water face
 exists to test, and the high-poly path reads a different field entirely
 (`classify((int8_t)materialWord, (materialWord >> 8) & 3)`).
@@ -154,3 +154,7 @@ exists to test, and the high-poly path reads a different field entirely
 3. The census of §2 re-run over `WAD.WAD`'s other level entries, to say whether ANY Spyro 1 level
    carries a face with material bit 2. That is the question `c229e45` actually needs answered, and
  's reader already walks the resident form of it.
+
+## Resolution
+
+Obsolete (2026-10-15): The native world renderer is deleted; on Record the guest draws the pool.
