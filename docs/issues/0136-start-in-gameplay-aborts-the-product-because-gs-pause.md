@@ -14,7 +14,7 @@ updated: 2026-10-15
 Operator, 2026-09-27, with a backtrace from the player build:
 
     SpyroRenderer::renderScene -> SpyroRenderer::abortUnimplemented -> abort (SIGABRT, signal 06)
-    SpyroRenderer::drawFrame -> spyro1::Spyro1FrameDriver::stepFrame -> FrameLoopShell::step -> main
+    SpyroRenderer::drawFrame -> spyro1::FrameDriver::stepFrame -> FrameLoopShell::step -> main
 
 `[render:error] NATIVE RENDER NOT IMPLEMENTED` precedes it. **This is the reason Spyro 1 does not currently
 count as playable, and it was found only because the operator hit it, not by a gate.**
@@ -59,7 +59,7 @@ That is a latent version of this same defect and it is reachable without the pla
 ## Why this also explains "Start should skip transitions but doesn't work"
 
 `TransitionSkip::classify` returns `Cancellation::None` when it does not authorise, and its own comment says
-the press then "[quote removed]". **What reads it
+the press then "falls through to whatever reads input next rather than counting as a skip". **What reads it
 next is the menu.** So the two operator reports are one defect: the press does not skip, and then it kills
 the process.
 
