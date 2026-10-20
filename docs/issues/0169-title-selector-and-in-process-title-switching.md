@@ -14,8 +14,8 @@ updated: 2026-10-03
 over the three catalog titles. An entry is enabled only when `scratch/assets/<slug>/<serial>` exists and
 authenticates through `selectExecutableFile`; a disabled entry shows why (`Not provisioned`,
 `Identity mismatch ...`). Pad/keyboard (Left/Right, Cross/Start) and the control channel
-(`picker`, `pick <slug>`, `select <slug>|left|right`, `picker shot <path>`) choose; a running title
-returns through the ESC menu row "[quote removed]" or the control command `session return`;
+(`picker`, `pick <slug>`, `select <slug>|left|right`; `pshot <path>` captures the selector) choose; a running title
+returns through the ESC menu row "Return to Title Selection" or the control command `session return`;
 both only record a request in `SessionControl`, and the host ends the session by destroying its `Game`.
 Nothing is written into guest state.
 
@@ -39,7 +39,7 @@ showing THAT title's own attract demo from its own live session.
   appears before the others catch up). Every other session is paused: it holds the frame it last
   presented and does not step, so it cannot be fast-forwarded later.
 - **Boot on first need.** A session is booted the first time it is needed, so a panel with no picture is
-  genuinely empty rather than a placeholder; `hasPicture()` is what the compositor asks.
+  genuinely empty rather than a placeholder; `PanelSessions::panelReady` is the one visibility test.
 - **Widths animate.** `PickerLayout` holds a per-panel share and walks it toward the target (selected
   ~50%, others ~25%, normalized so the panels always tile the surface). Panels are PARALLELOGRAMS: the
   slant is applied about each panel's own centre, so panel i's right edge and panel i+1's left edge are
@@ -58,8 +58,7 @@ showing THAT title's own attract demo from its own live session.
   confirm press is delivered to that guest as a real pad press (`pressOnce`), so the demo leaves for its
   title screen the way it does on the disc. `session return` and the ESC row still work, and returning
   rebuilds the picker from a fresh probe.
-- **Headless.** `picker shot <path>` writes the COMPOSITED frame (no single session's present shot can
-  see a frame the host assembled from three). `tools/picker_look.py` drives and captures it.
+- **Headless.** `pshot <path>` on the selector's endpoint writes the selector's own present image (issue 0197).
 
 ### Framework changes this required (psxport)
 
@@ -153,12 +152,12 @@ touched unit: clean.
   a 16×16 grid carries colour) with LOCAL COHERENCE (neighbouring samples agree), so a publisher's logo on
   black and a field of uninitialised colourful VRAM both fail, and the panel also has to be past its own
   boot prefix.
-- **"[quote removed]" is the TITLE's question, not ours.**
+- **"Is that picture the TITLE's, or its publisher card?" is the TITLE's question, not ours.**
   `TitleSession::showsTitlePicture()` asks the session's own `FrameDriver::pastBootPrefix()`, which for a
   Spyro title is its retail boot prefix (logos, publisher cards, loading screens) having returned. Pixel
   heuristics were tried here and are wrong twice over: Insomniac's sphere SPINS for minutes, so "it moved"
   cannot separate a card from a demo, and Spyro 1's demo over a wide landscape changes few cells, so
-  "[quote removed]" cannot either — the first test hid every panel, the second showed cards. What
+  "half the frame changed" cannot either — the first test hid every panel, the second showed cards. What
   a panel shows is the title's own business and the title answers it.
 - **The rotation never stops.** It used to hand every frame to the selected panel once all panels had
   content, which froze the others wherever they were — and a title's opening cards leave only by RUNNING.
@@ -167,7 +166,7 @@ touched unit: clean.
   background panel half the boot budget, the selected panel and any unready panel the whole of it. One
   guest still runs at a time.
 - **A held frame is refreshed, not kept forever.** The hold exists so a fade or a load screen cannot blank
-  a panel; it is not a way to stop time. Caching "[quote removed]" forever froze every panel on the
+  a panel; it is not a way to stop time. Caching "this panel has content" forever froze every panel on the
   first picture it ever had — which for Spyro 2 and Spyro 3 was the publisher card, permanently, and made
   every capture byte-identical minutes apart. The probe is asked again on each visit, is skipped when the
   present has not advanced, and replaces a held frame at most once every fifteen of that session's own
@@ -200,14 +199,14 @@ touched unit: clean.
 
 ## Answering the reported defects
 
-- **"[quote removed]"** — its session was presenting a frame
+- **"The selected panel is black while the others show pictures"** — its session was presenting a frame
   with no picture in it (between the guest's own screens). Fixed by the held frame above.
-- **"[quote removed]"** — it is Spyro 3's own memory-card prompt, drawn by
+- **"A stray inset rectangle over the right panel"** — it is Spyro 3's own memory-card prompt, drawn by
   the game inside its own picture. Its windowed shot (`cmp_windowed.ppm`, 512x240) shows the same prompt
   full-screen, so nothing foreign is composited into that pane.
-- **"[quote removed]"** — the guest's own border rows (see above), now measured
+- **"Panels have black bands top and bottom"** — the guest's own border rows (see above), now measured
   and cropped.
-- **"[quote removed]"** — not reproduced after the per-Core render-path
+- **"Margins show stale teal pictures after confirm"** — not reproduced after the per-Core render-path
   fix: the confirmed shot is the session's own picture (Spyro 2 at 684x240 with its own widescreen
   margins, Spyro 3 at 512x240 native). A confirmed session's picture is its own because its VRAM is the
   same VRAM it used as a panel; the pane never wrote to it.
