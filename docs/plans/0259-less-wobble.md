@@ -1,0 +1,23 @@
+# 0259 — Less wobble
+
+User, 2026-12-02 (Fedora): "[quote removed]". Spyro 1, 2 and 3.
+
+The wobble is the PlayStation's: textures warp across large near polygons because the record renderer interpolates
+texture coordinates in screen space as the console does (`noperspective` in psxport's `record.vert`/`record.frag`;
+issue 0213 closed the near-stone shimmer as that), and vertices step with the GTE's fixed-point precision.
+
+## Design
+
+A setting (default off; off in the faithful mode and under oracle comparison) for steadier geometry:
+
+1. **Perspective-correct textures.** Polygons whose vertices carry a view depth (`GtePlace.z`) interpolate their
+   texture coordinates (and colour) perspective-correct in the record shaders; a polygon with any unknown depth stays
+   affine. Texture windows, CLUTs and the in-pass blend are unchanged.
+2. **Steady vertices.** Where the vertex step still shows, the draw sites that project geometry (terrain, mobys)
+   project in float from the guest's own model and camera instead of rounding through the GTE's integer results, as
+   psx-tomba's `ViewClip::placeExact` does, keeping the guest's culls and sort.
+
+## Proof
+
+Issue 0213's near path stones in Artisans and a moving moby, consecutive presents at 8x with fps60: on, the texel grid
+holds its shape as the camera moves; off, byte-identical to the current build (two runs). Cost against the off run.
