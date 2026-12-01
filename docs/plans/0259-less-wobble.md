@@ -21,3 +21,11 @@ A setting (default off; off in the faithful mode and under oracle comparison) fo
 
 Issue 0213's near path stones in Artisans and a moving moby, consecutive presents at 8x with fps60: on, the texel grid
 holds its shape as the camera moves; off, byte-identical to the current build (two runs). Cost against the off run.
+
+## Step 1 built (2026-12-02)
+
+psxport 04b3ea77: the `perspective` setting (menu "Perspective Textures", `PSXPORT_PERSPECTIVE`) textures every
+depth-tested triangle perspective-correct (psxport `docs/presentation.md`, Perspective textures). Spyro 1, Artisans
+start (`warp Artisans/Artisans/start`), the near wall over eight consecutive presents while Spyro turns and walks
+(fps60, 8x, 4K sink): on, its stripes stay straight and converge into the distance; off, the lower stripes bend at the
+triangle seam and the bend moves between presents. Step 2 waits on whether vertex steps still show with it on.
