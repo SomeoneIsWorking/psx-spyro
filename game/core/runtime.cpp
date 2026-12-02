@@ -5,6 +5,7 @@
 #include "core/stick_camera.h"
 #include "frame_pacer.h"
 #include "game.h"
+#include "render/real_shadows.h"
 #include "render/terrain/terrain_vegetation.h"
 
 #include <array>
@@ -12,8 +13,8 @@
 namespace spyro {
 namespace {
 
-const std::array<psx::game::TitleIntSetting, 2> kTitleSettings{
-    rightStickCameraSetting(), guest_terrain::moreVegetationSetting()};
+const std::array<psx::game::TitleIntSetting, 3> kTitleSettings{
+    rightStickCameraSetting(), guest_terrain::moreVegetationSetting(), real_shadows::setting()};
 
 } // namespace
 

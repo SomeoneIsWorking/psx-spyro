@@ -135,8 +135,13 @@ constexpr std::uint32_t kBinCount = 0x800u;
 // and its blended camera.
 class ReplayScope {
 public:
-  explicit ReplayScope(NativeState &state) : state_(state) {}
+  ReplayScope(NativeState &state, const Core &core)
+      : state_(state), lighting_(core.shadowScenes.lighting()) {}
   ~ReplayScope() {
+    // A draw from the light runs inside a replay whose own draw still reads them.
+    if (lighting_) {
+      return;
+    }
     state_.replayAngles.clear();
     state_.replayCamera.reset();
   }
@@ -147,6 +152,7 @@ public:
 
 private:
   NativeState &state_;
+  bool lighting_;
 };
 
 // g_Camera's projection (+0x00) and view (+0x14) matrices: nine halfwords each, the pad after them
@@ -364,7 +370,7 @@ bool DrawSection::drawState(Core &core, psx::present::GuestRedraw &redraw) {
 
 std::optional<std::uint32_t> DrawSection::draw(Core &core,
                                                psx::present::GuestRedraw &redraw) const {
-  const ReplayScope scope(nativeState(core));
+  const ReplayScope scope(nativeState(core), core);
   nativeState(core).drawnRecords.beginDraw(actors::DrawnRecords::Draw::Replay);
   const std::uint32_t db = core.mem_r32(guest::kCurDb) == guest::kDb0 ? guest::kDb1 : guest::kDb0;
   const std::uint32_t poly = core.mem_r32(db + guest::kDbPolyBuffer);
@@ -379,8 +385,10 @@ std::optional<std::uint32_t> DrawSection::draw(Core &core,
   if (!step(redraw, kCameraUpdateMatrices)) {
     return std::nullopt;
   }
-  // The guest built the matrices from whole angles; a blended camera with fractions carries them.
-  if (const std::optional<spyro::guest_camera::Angles> &camera = nativeState(core).replayCamera) {
+  // The guest built the matrices from whole angles; a blended camera with fractions carries them, a
+  // light's has none.
+  if (const std::optional<spyro::guest_camera::Angles> &camera = nativeState(core).replayCamera;
+      camera && !core.shadowScenes.lighting()) {
     const spyro::guest_camera::Matrices matrices = terrain::kTerrainImage.camera(core, *camera);
     writeMatrix(redraw, kProjectionMatrix, matrices.projection);
     writeMatrix(redraw, kViewMatrix, matrices.view);

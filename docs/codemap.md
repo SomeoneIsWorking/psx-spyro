@@ -34,6 +34,7 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `game/render/screen_overlays.*` — cinematic letterbox override shared by all three images; in a replay the letterbox's moving edge is placed between the row read and the row drawn
 - `game/render/overlay_pair.*` — the overlay pair's link leaf all three images share (`0x800168DC`, `0x8001B390`, `0x8004E758`), native: links the packet and names it crop UI unless its return is a whole-screen draw; the S2/S3 text layouts, which link their glyph chains inline, named UI whole
 - `game/render/packet_layers.*` — the named screen-space packets (`spyro::Session::layers`, the titles' `psx::present::CropUiLayers` and `OutlineGlyphs`): crop widescreen UI and each outline font's glyphs, swapped at the flatten; a whole-frame UI state names every packet UI
+- `game/render/real_shadows.*` — real shadows (plan 0258) shared by the titles: the `real_shadows` settings row, the camera a draw projects through as psxport's `SceneCamera`, the shadow-scene entry the flatten links first; blob shadows give way to it
 - `game/render/text_font.h` — Spyro 2/3's 2D font page and HUD digit font as psxport's outline text draws them (plan 0207): the cell-to-codepoint table, the button cells, the faces
 - `game/render/field/effect_pools.*` — S2/S3 effects pass pools (sprites, glows, beams, trails, vertex meshes, particles): one field's records read, paired by slot and moved for the replay
 - `game/render/field/keyframe_blend.*` — moby / Spyro animation keyframe pair and progress (S2/S3 nibbles, S1 64ths and 16ths), pose between two fields and across an animation switch
@@ -81,10 +82,11 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `titles/spyro1/render/portal*` — S1 portal drawer: outline, far fill, near sky cut to the outline, sky spin
 - `titles/spyro1/render/moby_shadow*` — S1 moby shadows (RenderMobyShadows)
 - `titles/spyro1/render/drop_shadow*` — S1 Spyro drop shadow
+- `titles/spyro1/render/light_aim.*` — S1 shadow light: the draw section's camera put at the world light (`g_anWorldLightDirVec`) looking at Spyro, LOD depths pushed out
 - `titles/spyro1/render/flame*` — S1 flame breath (DrawSpyroHornStrikeTrails): tip fans and arc ribbons
 - `titles/spyro1/render/rescue_star*` — S1 dragon-rescue star burst over a freed dragon
 - `titles/spyro1/render/glow*` — S1 glow fans and sparkles, their emitter and sparkle pools
-- `titles/spyro1/render/ordering_table.*` — S1 LinkOTPrimitives / ordering table slots
+- `titles/spyro1/render/ordering_table.*` — S1 LinkOTPrimitives / ordering table slots; the frame's shadow-scene entry
 - `titles/spyro1/render/hud_anchor.*` — S1 HUD anchor class per HUD record
 - `titles/spyro1/render/screen_overlays.h` — S1 facts for the shared letterbox
 - `titles/spyro1/render/particle*` — S1 particles / emit list
