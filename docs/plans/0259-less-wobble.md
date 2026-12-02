@@ -29,3 +29,13 @@ depth-tested triangle perspective-correct (psxport `docs/presentation.md`, Persp
 start (`warp Artisans/Artisans/start`), the near wall over eight consecutive presents while Spyro turns and walks
 (fps60, 8x, 4K sink): on, its stripes stay straight and converge into the distance; off, the lower stripes bend at the
 triangle seam and the bend moves between presents. Step 2 waits on whether vertex steps still show with it on.
+
+## Step 2 built (2026-12-02)
+
+With perspective on, Spyro 1 at the Artisans start (`warp Artisans/Artisans/start`) turning in place over twelve
+presents (fps60, 8x): a fence corner slides evenly with no snapping, and what vertex step remains is the GTE's
+truncation of each vertex's view position to whole near units (Beetle `gte.c` `TransformXY` placing from IR1/IR2).
+psxport's `steady_vertices` setting (menu "Steady Vertices", default off; psxport `docs/presentation.md`, Steady
+vertices) places vertices from the untruncated position: edges move 1 to 2 pixels at 8x against off, no cracks open
+between polygons, two runs on are identical. It is its own row because perspective textures need native depth and
+steady vertices do not.
