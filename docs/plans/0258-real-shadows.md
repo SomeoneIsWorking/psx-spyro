@@ -30,3 +30,10 @@ re-runs the title's draw section in the replay sandbox with the camera inputs se
 along it at the field around the camera's view: the guest's own culls then keep what the light sees, and that run's
 polygons, at their places and view depth from the light, are the shadow map's depth. Receivers look a pixel's view
 position up in it through the two cameras. Casters are never taken from the camera's draw.
+
+## Framework (2026-12-02)
+
+psxport's shadow pass landed with Tomba 2 (`docs/presentation.md` Shadows). Spyro still needs a `ShadowAim` per
+title and a shadow-scene entry in its draw. That depends on two things not yet built: view depth on its records,
+because its `GtePlace` depth is biased; and the light direction RE'd per level.
+
