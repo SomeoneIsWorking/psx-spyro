@@ -31,9 +31,31 @@ along it at the field around the camera's view: the guest's own culls then keep 
 polygons, at their places and view depth from the light, are the shadow map's depth. Receivers look a pixel's view
 position up in it through the two cameras. Casters are never taken from the camera's draw.
 
-## Framework (2026-12-02)
+## Built: Spyro 1 (2026-12-02)
 
-psxport's shadow pass landed with Tomba 2 (`docs/presentation.md` Shadows). Spyro still needs a `ShadowAim` per
-title and a shadow-scene entry in its draw. That depends on two things not yet built: view depth on its records,
-because its `GtePlace` depth is biased; and the light direction RE'd per level.
+Setting `real_shadows` (Mods, "Real shadows", default off), shared by the three titles (`game/render/real_shadows`).
 
+- **Light.** Spyro 1's one world light, `g_anWorldLightDirVec` {-0x9D5, -0x99A, -0xB20} (`InitLightVectorConstants`
+  0x80058C7C), which the moby shading loads into the GTE light matrix; the sun lies the other way, about 39 degrees
+  up. No level replaces it.
+- **Aim** (`titles/spyro1/render/light_aim`). While playing, the light's eye sits on the light's line through Spyro,
+  three times the camera's distance from him back. It writes the camera position and the builder's roll and pitch
+  halfwords (yaw 0), and pushes the LOD table's near and far depths out by that distance plus the camera's, so what
+  lay within them of the camera stays within them. The draw section keeps the replayed camera out of a light draw,
+  and the portal fills and skies do not cast.
+- **Scene entry.** The flatten (`ordering_table`) starts the frame's chain with the current scene and the camera the
+  frame drew through (`sceneCamera`: the guest matrix turns (-y, -z, x) of a world offset >> 2).
+- **Blobs.** The guest's drop shadow and moby blob shadows draw nothing while real shadows are on.
+- **Framework.** True depth for casters and receivers (`GtePlace::nearer`, psxport `docs/presentation.md` Shadows):
+  Spyro's draw sites sort his polygons near the eye, which left their depth at 0.
+
+Seen at the Artisans start (16:9, 8x): Spyro and the fences cast long shadows away from the sun, the fences shade
+their own far faces, Spyro's shadow climbs a fence beside him, and his blob is gone. The motion is even across
+60 fps presents.
+
+Still open:
+
+- Ground behind the light's eye or outside the map's +-480x+-360 reach of the light's screen (far hills, the castle)
+  takes no shadow.
+- Spyro 2 and 3: their light direction is not found in the decomps yet; each needs it RE'd, then an aim and the
+  flatten's scene entry.

@@ -12,6 +12,7 @@
 #include "spyro1/core/frame/skip_map.h"
 #include "spyro1/core/frame/transition_skip.h"
 #include "spyro1/core/guest_globals.h"
+#include "spyro1/render/light_aim.h"
 
 #include <cstdint>
 #include <optional>
@@ -71,7 +72,9 @@ private:
   FrameDraw draw_;
   DrawSection section_;
   DrawMotion motion_;
-  psx::present::ReplayFrame replay_{section_, motion_.tracks(), motion_.sources()};
+  light::LightAim lightAim_;
+  psx::present::ReplayFrame replay_{
+      section_, motion_.tracks(), motion_.sources(), nullptr, &lightAim_};
   spyro::FrameCut cut_;
   std::uint32_t gameplayFrame_ = 0;
   std::uint32_t stage_ = 0; // DrawSection::stage at the last draw

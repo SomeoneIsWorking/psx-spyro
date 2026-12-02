@@ -89,9 +89,11 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/level_transition_update.cpp
   titles/spyro1/core/frame/frame_driver.cpp
   titles/spyro1/render/ordering_table.cpp
+  titles/spyro1/render/light_aim.cpp
   titles/spyro1/core/frame/flyby_card.cpp
   game/render/packet_layers.cpp
   game/render/overlay_pair.cpp
+  game/render/real_shadows.cpp
   titles/spyro1/core/input/input_phase.cpp
   titles/spyro1/core/frame/transition_skip.cpp
   titles/spyro1/core/runtime/runtime.cpp

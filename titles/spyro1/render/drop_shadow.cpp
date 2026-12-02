@@ -6,6 +6,7 @@
 #include "render/field/guest_packet.h"
 #include "render/field/guest_render_globals.h"
 #include "render/field/guest_word.h"
+#include "render/real_shadows.h"
 #include "render/terrain/guest_depth_bins.h"
 #include "spyro1/render/actor_facts.h"
 
@@ -47,7 +48,8 @@ DropShadow::DropShadow(Core &core, const psx::present::EmitMemory &memory)
     : core_(core), memory_(memory) {}
 
 bool DropShadow::draw() {
-  if (asSigned(memory_.mem_r32(shadow_block::kSuppress)) > 0) {
+  if (asSigned(memory_.mem_r32(shadow_block::kSuppress)) > 0 ||
+      spyro::real_shadows::replacesBlobs(core_)) {
     v0_ = memory_.mem_r32(shadow_block::kAnchor + 4);
     v1_ = memory_.mem_r32(shadow_block::kAnchor + 8);
     return false;

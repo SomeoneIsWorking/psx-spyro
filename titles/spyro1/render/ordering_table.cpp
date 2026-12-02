@@ -2,7 +2,9 @@
 
 #include "core.h"
 #include "native_dispatch.h"
+#include "render/real_shadows.h"
 #include "render/terrain/guest_depth_bins.h"
+#include "spyro1/core/guest_globals.h"
 #include "spyro1/core/native_state.h"
 #include "spyro1/render/terrain_facts.h"
 
@@ -11,8 +13,13 @@ namespace {
 
 void flattenOverride(Core *core) {
   OrderingTable::assignSlots(*core, core->r[4]);
+  const std::uint32_t bins = core->r[4];
   if (psx::cpu::callOriginalOrPropagate(*core, OrderingTable::kFlatten)) {
     spyro::session(*core).vegetation.link(*core, core->r[2]);
+    if (bins != 0) {
+      spyro::real_shadows::linkScene(
+          *core, core->r[2], spyro::real_shadows::sceneCamera(*core, terrain::kRenderGlobals));
+    }
   }
 }
 

@@ -368,7 +368,10 @@ void pullTowardPair(TerrainFrame &frame, const GridPull &pull) {
         blend(at.y, pa.y + pb.y),
         psx::gte::screenBlendDepth({{at.z, selfWeight / 256.0f},
                                     {pa.z, pairsWeight / 256.0f},
-                                    {pb.z, pairsWeight / 256.0f}})}});
+                                    {pb.z, pairsWeight / 256.0f}}),
+        0.0f,
+        0,
+        at.nearer}});
 }
 
 std::uint32_t quadNeighbourEdges(TerrainFrame &frame,

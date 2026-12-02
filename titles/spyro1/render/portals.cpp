@@ -816,6 +816,10 @@ constexpr psx::cpu::GuestCallSite kLevelSky =
 
 void drawPortals(Core *core) {
   Core &guest = *core;
+  // The opening's fill and the skies through it and around the level cast no shadow.
+  if (guest.shadowScenes.lighting()) {
+    return;
+  }
   const spyro::PreservedReturnAddress returnAddress(guest);
   const sky::Rotations rotations =
       nearSkyRotations(guest, terrain::TerrainImage::cameraAngles(guest), advanceSkySpin(guest));

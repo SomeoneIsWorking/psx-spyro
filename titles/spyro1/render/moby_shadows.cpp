@@ -8,6 +8,7 @@
 #include "render/field/guest_view_slope.h"
 #include "render/field/guest_word.h"
 #include "render/field/moby_record.h"
+#include "render/real_shadows.h"
 #include "render/terrain/guest_depth_bins.h"
 #include "spyro1/core/guest_globals.h"
 #include "spyro1/render/actor_facts.h"
@@ -193,7 +194,9 @@ void drawShadows(Core *core) {
   const psx::present::EmitMemory memory(guest);
   MobyShadows shadows(guest, memory, spyro::presentedBounds(guest, terrain::kSharedFacts));
   shadows.begin();
-  const std::uint32_t end = guest.mem_r32(actors::kShadowListEnd);
+  const std::uint32_t end = spyro::real_shadows::replacesBlobs(guest)
+                                ? actors::kShadowList
+                                : guest.mem_r32(actors::kShadowListEnd);
   for (std::uint32_t entry = actors::kShadowList; entry != end; entry += 8) {
     shadows.draw(guest.mem_r32(entry), guest.mem_r32(entry + 4));
   }

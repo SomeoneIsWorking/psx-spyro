@@ -170,7 +170,9 @@ void ResplitPass::loadPoints(std::uint32_t primitive,
                          {(pa.x + pb.x) * 0.5f,
                           (pa.y + pb.y) * 0.5f,
                           psx::gte::screenBlendDepth({{pa.z, 0.5f}, {pb.z, 0.5f}}),
-                          pa.back}});
+                          pa.back,
+                          0,
+                          pa.nearer}});
     memory_.mem_w32(cell + point::kColour, blend(colours[mid.first], colours[mid.second]));
     memory_.mem_w16(cell + point::kUv, uvMidpoint(uvs[mid.first], uvs[mid.second]));
   }
