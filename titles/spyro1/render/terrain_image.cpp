@@ -22,7 +22,8 @@ TerrainImage::camera(Core &core, const spyro::guest_camera::Angles &angles) cons
 }
 
 spyro::guest_camera::Angles TerrainImage::cameraAngles(Core &core) {
-  if (const std::optional<spyro::guest_camera::Angles> &replay = nativeState(core).replayCamera) {
+  if (const std::optional<spyro::guest_camera::Angles> &replay = nativeState(core).replayCamera;
+      replay && !core.shadowScenes.lighting()) {
     return *replay;
   }
   const std::uint32_t angles = kRenderGlobals.cameraAngles;

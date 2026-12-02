@@ -20,8 +20,8 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # anything globally, it is to run the tools on the environment that declares them.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/.venv/bin/python3")
   message(FATAL_ERROR
-          "[quote removed]"
-          "[quote removed]")
+          "no project Python environment at ${CMAKE_SOURCE_DIR}/.venv; create it with "
+          "`uv sync --frozen` rather than installing tools into a system interpreter")
 endif()
 set(Python3_EXECUTABLE "${CMAKE_SOURCE_DIR}/.venv/bin/python3"
     CACHE FILEPATH "Project interpreter" FORCE)
@@ -89,9 +89,11 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/level_transition_update.cpp
   titles/spyro1/core/frame/frame_driver.cpp
   titles/spyro1/render/ordering_table.cpp
+  titles/spyro1/render/light_aim.cpp
   titles/spyro1/core/frame/flyby_card.cpp
   game/render/packet_layers.cpp
   game/render/overlay_pair.cpp
+  game/render/real_shadows.cpp
   titles/spyro1/core/input/input_phase.cpp
   titles/spyro1/core/frame/transition_skip.cpp
   titles/spyro1/core/runtime/runtime.cpp
