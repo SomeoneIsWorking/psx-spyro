@@ -12,6 +12,9 @@ namespace spyro1::light {
 
 class LightAim final : public psx::present::ShadowAim {
 public:
+  [[nodiscard]] std::optional<psx::present::ShadowScene> scene(Core & /*core*/) override {
+    return std::nullopt;
+  }
   [[nodiscard]] std::optional<psx::present::ShadowLight>
   aim(Core &core, psx::present::GuestRedraw &redraw) const override;
 };
