@@ -27,7 +27,9 @@ using guest::kDeltaTime;
 using guest::kDemoMode;
 using guest::kDemoTypeCutscene;
 using guest::kDemoTypeLevel;
+using guest::kDragonCutsceneApproachLength;
 using guest::kDragonCutsceneCameraLength;
+using guest::kDragonCutsceneSoundVoice;
 using guest::kDragonCutsceneState;
 using guest::kDragonCutsceneTicks;
 using guest::kDragonStateSpeech;
@@ -52,9 +54,12 @@ using guest::kSpuCdVolumeLeft;
 using guest::kSpuMusicFadeCurrent;
 using guest::kSpuMusicFadeTarget;
 using guest::kTitleModeDemo;
+using guest::kTitleModeInit;
 using guest::kTitlescreenDemoType;
 using guest::kTitlescreenMode;
 using guest::kTitlescreenStage;
+using guest::kTitlescreenSubState;
+using guest::kTitlescreenTick;
 using guest::kTitleStageActive;
 
 // GS_ExitLevel: func_8002C664 is the glide's whole terminal, so it is dispatched, not copied.
@@ -96,6 +101,32 @@ constexpr std::uint32_t kCruiseEnd = 0x100u;
 constexpr std::int32_t kIntroSkipFirstTick = 241;
 constexpr std::int32_t kIntroSkipTailTicks = 32;
 constexpr std::int32_t kIntroSkipFadeTicks = 16;
+
+// TitlescreenUpdate's opening flyby skip: in TSM_Init substate 2, once the layout tick (advanced
+// by 2 first) is past 300 and short of 1100, a held Start or Cross runs StopSound(voice, 4), sets
+// the tick to 1170 and zeroes m_Tick.
+constexpr std::uint32_t kTitleSubStateFlyby = 2u;
+constexpr std::int32_t kTitleIntroTickStep = 2;
+constexpr std::int32_t kTitleIntroSkipEnd = 1100;
+constexpr std::int32_t kTitleIntroSkipTo = 1170;
+constexpr std::uint32_t kStopSound = 0x80056200u;
+constexpr std::uint32_t kStopSoundFade = 4u;
+constexpr std::uint64_t kStopSoundCycles = 1u << 20;
+
+// func_8002F3E4's per-state tick tests. m_State 0 leaves at 0x30; m_State 1 changes Spyro's
+// animation as the tick crosses length - 0x10, places him at the dragon as it crosses length, and
+// leaves at length + 0x20; m_State 2 leaves at 0x10 once its load (m_Stage) reaches 3; m_State 3
+// leaves at 0x18.
+constexpr std::uint32_t kDragonStateFadeIn = 0u;
+constexpr std::uint32_t kDragonStateApproach = 1u;
+constexpr std::uint32_t kDragonStateRelease = 2u;
+constexpr std::uint32_t kDragonStateCrystalFade = 3u;
+constexpr std::int32_t kDragonFadeInEnd = 0x30;
+constexpr std::int32_t kDragonApproachTurn = 0x10;
+constexpr std::int32_t kDragonApproachTail = 0x20;
+constexpr std::int32_t kDragonReleaseEnd = 0x10;
+constexpr std::int32_t kDragonCrystalFadeEnd = 0x18;
+constexpr std::int32_t kNoDragonTarget = -1;
 
 constexpr std::uint32_t kSkipButtons = kPadStart | kPadCross;
 
@@ -158,6 +189,49 @@ bool introCutsceneRefusesPress(const TransitionState &state) {
          state.cutsceneTick < state.cutsceneDuration * 2 - kIntroSkipTailTicks;
 }
 
+bool titleIntroFlyby(const TransitionState &state) {
+  return state.stage == kGamestateTitleScreen && state.titleMode == kTitleModeInit &&
+         state.titleSubState <= kTitleSubStateFlyby &&
+         (state.titleSubState < kTitleSubStateFlyby || state.titleIntroTick < kTitleIntroSkipEnd);
+}
+
+bool dragonRescue(const TransitionState &state) {
+  return state.stage == kGamestateDragon && state.dragonState <= kDragonStateSpeech;
+}
+
+// The next tick the update must reach; each one-shot branch of m_State 1 gets its own update.
+std::int32_t dragonApproachTarget(const TransitionState &state) {
+  if (state.stage != kGamestateDragon) {
+    return kNoDragonTarget;
+  }
+  const std::int32_t next = state.dragonTicks + state.deltaTime;
+  std::int32_t target = kNoDragonTarget;
+  switch (state.dragonState) {
+  case kDragonStateFadeIn:
+    target = kDragonFadeInEnd;
+    break;
+  case kDragonStateApproach:
+    for (const std::int32_t step : {state.dragonApproachLength - kDragonApproachTurn,
+                                    state.dragonApproachLength,
+                                    state.dragonApproachLength + kDragonApproachTail}) {
+      if (next < step) {
+        target = step;
+        break;
+      }
+    }
+    return target;
+  case kDragonStateRelease:
+    target = kDragonReleaseEnd;
+    break;
+  case kDragonStateCrystalFade:
+    target = kDragonCrystalFadeEnd;
+    break;
+  default:
+    return kNoDragonTarget;
+  }
+  return next < target ? target : kNoDragonTarget;
+}
+
 // func_8002F3E4 m_State 4 leaves for 5 at 0x80030D54 (voice stopped, camera on the track's last
 // frame) once m_CutsceneTicks reaches twice the camera length; its own Cross skip takes that
 // branch.
@@ -196,6 +270,12 @@ Cancellation classify(const TransitionState &state) {
   if (introCutsceneRefusesPress(state)) {
     return Cancellation::IntroCutscene;
   }
+  if (titleIntroFlyby(state) && state.titleSubState == kTitleSubStateFlyby) {
+    return Cancellation::TitleIntroFlyby;
+  }
+  if (dragonApproachTarget(state) != kNoDragonTarget) {
+    return Cancellation::DragonApproach;
+  }
   if (dragonSpeaking(state)) {
     return Cancellation::DragonSpeech;
   }
@@ -209,6 +289,7 @@ void TransitionSkip::observe(Core &core) {
       .titleMode = core.mem_r32(kTitlescreenMode),
       .titleState = core.mem_r32(kTitlescreenStage),
       .demoType = core.mem_r32(kTitlescreenDemoType),
+      .titleSubState = core.mem_r32(kTitlescreenSubState),
       .loadStage = core.mem_r32(kLoadStage),
       .musicFlags = core.mem_r32(kCdMusicFlags),
       .musicFadeTarget = static_cast<std::int32_t>(core.mem_r32(kSpuMusicFadeTarget)),
@@ -225,9 +306,17 @@ void TransitionSkip::observe(Core &core) {
     state.cutsceneDuration =
         static_cast<std::int32_t>(core.mem_r32(layout + kCutsceneLayoutDuration));
   }
+  if (state.stage == kGamestateTitleScreen && state.titleMode == kTitleModeInit) {
+    state.titleIntroTick = static_cast<std::int32_t>(
+        core.mem_r32(core.mem_r32(kCutsceneLayout) + kCutsceneLayoutCurrentTick) +
+        kTitleIntroTickStep);
+  }
   if (state.stage == kGamestateDragon) {
     state.dragonState = core.mem_r32(kDragonCutsceneState);
     state.dragonTicks = static_cast<std::int32_t>(core.mem_r32(kDragonCutsceneTicks));
+    state.dragonApproachLength =
+        static_cast<std::int32_t>(core.mem_r32(kDragonCutsceneApproachLength));
+    state.deltaTime = static_cast<std::int32_t>(core.mem_r32(kDeltaTime));
     state.dragonCameraLength = static_cast<std::int32_t>(core.mem_r32(kDragonCutsceneCameraLength));
   }
 
@@ -244,6 +333,20 @@ void TransitionSkip::observe(Core &core) {
     state.skipPressed = cruisePress_.held();
   } else {
     cruisePress_.clear();
+  }
+  // The title data's load runs before the flyby takes a press.
+  if (titleIntroFlyby(state)) {
+    titlePress_.observe(state.skipPressed);
+    state.skipPressed = titlePress_.held();
+  } else {
+    titlePress_.clear();
+  }
+  // One press walks every state to the speech's end, an update or more each.
+  if (dragonRescue(state)) {
+    dragonPress_.observe(state.skipPressed);
+    state.skipPressed = dragonPress_.held();
+  } else {
+    dragonPress_.clear();
   }
 
   const Cancellation cancellation = classify(state);
@@ -353,7 +456,39 @@ void TransitionSkip::cancel(Core &core, Cancellation cancellation, const Transit
                  duration);
     return;
   }
+  case Cancellation::TitleIntroFlyby:
+    titlePress_.clear();
+    psx::cpu::dispatchGuestWithArgumentsToReturn(
+        core,
+        kStopSound,
+        std::array<std::uint32_t, 2>{core.mem_r32(kDragonCutsceneSoundVoice), kStopSoundFade},
+        psx::cpu::ExecutionBudget::fromCycles(kStopSoundCycles),
+        "transition-title-flyby-stop-sound");
+    core.mem_w32(core.mem_r32(kCutsceneLayout) + kCutsceneLayoutCurrentTick,
+                 static_cast<std::uint32_t>(kTitleIntroSkipTo - kTitleIntroTickStep));
+    core.mem_w32(kTitlescreenTick, 0u);
+    ++cancellations_;
+    lucent::info("transition",
+                 "title flyby skipped ({}) at tick {}; tick -> {}",
+                 cancellations_,
+                 state.titleIntroTick,
+                 kTitleIntroSkipTo);
+    return;
+  case Cancellation::DragonApproach: {
+    // The update adds g_DeltaTime before its tests.
+    const std::int32_t target = dragonApproachTarget(state);
+    core.mem_w32(kDragonCutsceneTicks, static_cast<std::uint32_t>(target - state.deltaTime));
+    ++cancellations_;
+    lucent::info("transition",
+                 "dragon state {} brought to tick {} ({}) from {}",
+                 state.dragonState,
+                 target,
+                 cancellations_,
+                 state.dragonTicks + state.deltaTime);
+    return;
+  }
   case Cancellation::DragonSpeech:
+    dragonPress_.clear();
     core.mem_w32(kDragonCutsceneTicks, static_cast<std::uint32_t>(state.dragonCameraLength * 2));
     ++cancellations_;
     lucent::info("transition",

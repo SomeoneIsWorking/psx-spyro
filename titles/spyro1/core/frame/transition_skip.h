@@ -16,6 +16,9 @@ struct TransitionState {
   std::uint32_t titleMode = 0;
   std::uint32_t titleState = 0;
   std::uint32_t demoType = 0;
+  // TSM_Init's substate and the opening flyby's layout tick as this update will see it (+2).
+  std::uint32_t titleSubState = 0;
+  std::int32_t titleIntroTick = 0;
   std::uint32_t loadStage = 0;
   // The loader's music fade (guest_globals.h kCdMusicFlags, kSpuMusicFade*).
   std::uint32_t musicFlags = 0;
@@ -29,10 +32,13 @@ struct TransitionState {
   std::uint32_t cutsceneIdx = 0;
   std::int32_t cutsceneTick = 0;
   std::int32_t cutsceneDuration = 0;
-  // GS_Dragon's m_State, m_CutsceneTicks and camera track length.
+  // GS_Dragon's m_State, m_CutsceneTicks, walk-up length and camera track length, and the
+  // g_DeltaTime the update adds to the ticks first.
   std::uint32_t dragonState = 0;
   std::int32_t dragonTicks = 0;
+  std::int32_t dragonApproachLength = 0;
   std::int32_t dragonCameraLength = 0;
+  std::int32_t deltaTime = 0;
   bool skipPressed = false;
 };
 
@@ -45,6 +51,8 @@ enum class Cancellation : std::uint8_t {
   CutsceneTransitionIntroCard,
   BalloonistCruise,
   IntroCutscene,
+  TitleIntroFlyby,
+  DragonApproach,
   DragonSpeech,
 };
 
@@ -57,6 +65,17 @@ bool flybyCardUp(const TransitionState &state);
 
 // The intro cutscene before tick 241, where its own skip refuses Start and Cross.
 bool introCutsceneRefusesPress(const TransitionState &state);
+
+// TSM_Init's opening flyby (substate 2) before its skip window closes; the guest itself takes a
+// held press only from tick 300.
+bool titleIntroFlyby(const TransitionState &state);
+
+// GS_Dragon from its fade-in through the speech (m_State 0 to 4): one press ends them in turn.
+bool dragonRescue(const TransitionState &state);
+
+// The m_CutsceneTicks value the next update must reach so m_State 0 to 3 takes its next one-shot
+// branch or its terminal; -1 when none is pending (reached, or m_State 2 waiting on its load).
+std::int32_t dragonApproachTarget(const TransitionState &state);
 
 // GS_Dragon's speech (m_State 4) before its camera track ends.
 bool dragonSpeaking(const TransitionState &state);
@@ -81,6 +100,8 @@ public:
   void dropHeldPress() {
     flybyPress_.clear();
     cruisePress_.clear();
+    titlePress_.clear();
+    dragonPress_.clear();
   }
 
 private:
@@ -92,6 +113,10 @@ private:
   spyro::PressLatch flybyPress_;
   // A press during the cruise, held until the stream reaches its terminal stage.
   spyro::PressLatch cruisePress_;
+  // A press while the title data loads, held until the flyby (substate 2) starts.
+  spyro::PressLatch titlePress_;
+  // A press during the rescue, held over the updates that walk m_State 0 to 4 to their ends.
+  spyro::PressLatch dragonPress_;
 };
 
 } // namespace spyro1
