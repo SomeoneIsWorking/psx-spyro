@@ -1,11 +1,11 @@
 ---
 id: 193
 title: Spyro 3 gameplay misses vsync on about a tenth of presents
-status: fixed
+status: resolved
 symptom: Sunrise Spring after `warp 10` has ~11% of present intervals over 1.5 vsync periods, up to 25% in a window
 tags: spyro3,pace,present,playcheck
 created: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-05
 ---
 
 ## Observed

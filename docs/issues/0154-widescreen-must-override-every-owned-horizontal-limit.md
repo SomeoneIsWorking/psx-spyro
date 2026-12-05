@@ -1,3 +1,10 @@
+---
+id: 0154
+title: Widescreen must override every owned horizontal limit
+status: resolved
+created: 2026-10-08
+updated: 2026-12-05
+---
 # 0154 — Widescreen must override every owned horizontal limit
 
 **Status:** implemented in the native renderer and `wide_clip_plan.h`, both now deleted. Spyro 1's
@@ -80,8 +87,8 @@ both aspects.
 
 ## Correction to 0152
 
-Issue 0152 reported that the shaded pass "[quote removed]", that `view[2] - (-0x1100)`
-"[quote removed]", and that the pass therefore staged **no** shadow — and on that
+Issue 0152 reported that the shaded pass "compares the negated depth", that `view[2] - (-0x1100)`
+"is negative for every visible Moby", and that the pass therefore staged **no** shadow — and on that
 basis it *reverted* a correct fix and pinned the wrong behaviour with a negative test.
 
 **That reasoning was circular.** It was read off this project's own prose comment, which had already

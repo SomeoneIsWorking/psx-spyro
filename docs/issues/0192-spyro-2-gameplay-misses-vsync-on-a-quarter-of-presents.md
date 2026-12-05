@@ -1,11 +1,11 @@
 ---
 id: 192
 title: Spyro 2 gameplay misses vsync on about a quarter of presents
-status: fixed
+status: resolved
 symptom: Summer Forest after `warp 10` has ~27% of present intervals over 1.5 vsync periods at full audio rate
 tags: spyro2,pace,present,playcheck
 created: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-05
 ---
 
 ## Observed

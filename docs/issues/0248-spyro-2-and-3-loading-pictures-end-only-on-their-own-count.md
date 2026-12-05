@@ -1,3 +1,10 @@
+---
+id: 0248
+title: Spyro 2 and 3 loading pictures, the new-game card among them, end only on their own count
+status: open
+created: 2026-11-12
+updated: 2026-12-05
+---
 # 0248 — Spyro 2 and 3 loading pictures, the new-game card among them, end only on their own count
 
 Status: open; Spyro 2's and Spyro 3's level pictures end without a press and are never drawn, the story cards

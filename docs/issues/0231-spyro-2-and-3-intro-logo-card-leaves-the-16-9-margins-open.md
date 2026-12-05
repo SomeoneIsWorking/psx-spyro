@@ -1,3 +1,10 @@
+---
+id: 0231
+title: Spyro 2 and 3's intro logo card leaves the 16:9 margins open
+status: resolved
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0231 — Spyro 2 and 3's intro logo card leaves the 16:9 margins open
 
 Status: fixed (2026-11-04, spyro23c).

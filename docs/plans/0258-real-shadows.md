@@ -1,3 +1,10 @@
+---
+id: 0258
+title: Real shadows
+status: in-progress
+created: 2026-12-02
+updated: 2026-12-05
+---
 # 0258 — Real shadows
 
 User, 2026-12-02 (Fedora): "[quote removed]", after asking for sun, clouds

@@ -1,3 +1,10 @@
+---
+id: 0246
+title: Spyro 1 flight results hold the in-between of each reveal frame
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0246 — Spyro 1 flight results hold the in-between of each reveal frame
 
 Status: fixed (2026-11-11). Owner: psxport `runtime/psx/present/guest_redraw.*` (`GuestRedraw::applied`) over

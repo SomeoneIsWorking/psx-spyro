@@ -1,14 +1,14 @@
 ---
 id: 0152
 title: Widescreen wrote the widened answer into guest RAM, so the aspect setting changed gameplay state
-status: fixed
+status: resolved
 symptom: the same deterministic gameplay route, run at 4:3 and at 16:9, leaves guest main RAM
   differing in exactly 9 bytes — seven in the world sector broad-visibility table at 0x800771C8 and
   two in a world animation channel at 0x800B370C
 state_items: S019
 tags: widescreen,guest-state,projection,sectors,particles
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-05
 ---
 
 The native renderer and `wide_clip_plan.h` this fix lived in are deleted; Spyro 1's widened culls on
@@ -211,8 +211,8 @@ black→drawn, 0 drawn→black**. The cause is not the culling and not the shado
 `+0x51` store this change begins performing.
 
 The pre-change port never wrote `moby+0x51` at all. It now writes it, with the guest's own 4:3
-answer — which is exactly what the design asked for ("[quote removed]"
-). Measured over the recorded 4:3 route, **24** `+0x51` bytes go `0x00 → 0x01` against the
+answer — which is exactly what the design asked for ("any guest byte such as moby +0x51 keeps the
+4:3 answer"). Measured over the recorded 4:3 route, **24** `+0x51` bytes go `0x00 → 0x01` against the
 pre-change build, inside the level Moby array at `0x8016D3E8` (for example `0x8016DDE0`). The guest
 reads that byte at `0x80051FEC` to build its update list, so more Mobys update, and the ground band
 moves. Fidelity improves; widescreen is not involved.

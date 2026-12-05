@@ -1,10 +1,11 @@
 ---
 id: 169
 title: Spyro 2 and 3 title routes reached gameplay at different fields run to run because every run shared one memory card, not because of host time
+status: resolved
 symptom: Spyro 3's route reached gameplay at field 4740 in two of three runs and 4890 in one (one 150-field press period later); Spyro 2's at 3340 once and 3190 after
 tags: spyro2,spyro3,determinism,memory-card,drive,title-route
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-05
 ---
 
 ## Answer
@@ -75,7 +76,7 @@ cause is held by `drive_environment_card`; the check catches whatever else makes
 ## Found on the way
 
 Rebasing the framework pin onto psxport main (Toy Story 2's `c42a9f46`) broke both routes: Spyro 2 faulted at guest pc
-`0x8007EF78` ("[quote removed]", field 3306) and Spyro 3 never left its loading state.
+`0x8007EF78` ("invalid load/store at address PC 0x10000000", field 3306) and Spyro 3 never left its loading state.
 Bisected on psxport: `996a400d` good, `c42a9f46` bad. Cause: `cd_read_stock_sync` stores a sector unnotified and reports
 the range once per sector, but reported `{buf, buf + bytes}` for every sector, so translated code in sectors 2..n of a
 module load was never invalidated (the per-byte stores it replaced had hidden it). Fixed in the framework with a test

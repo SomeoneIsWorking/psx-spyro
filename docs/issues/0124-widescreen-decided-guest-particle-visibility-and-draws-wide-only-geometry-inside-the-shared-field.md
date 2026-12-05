@@ -1,16 +1,17 @@
 ---
 id: 124
 title: Widescreen decided guest particle visibility, and still draws wide-only geometry inside the shared field of view
-status: fixed
+status: resolved
 symptom: the same deterministic gameplay frame emits 8 field-particle primitives at 4:3 and 20 at 16:9, and a solid (248,96,0) quad appears 261 px deep inside the shared field of view where the 4:3 frame draws grass
 state_items: S019
 tags: widescreen,particles,guest-state,parity
 created: 2026-09-19
+updated: 2026-12-05
 ---
 
 ## How this was found
 
-S019's gap said "[quote removed]". Widening that
+S019's gap said "only the courtyard and the intro card are covered by captures". Widening that
 sample with `tools/drive.py gameplay --seek-class 83 --seek-arrived N` (deterministic: the same
 invocation twice produced a byte-identical PPM) over six distinct scenes, every pair reads WIDENED
 rather than STRETCHED by `external/psxport/tools/port/widescreen_pair.py`:

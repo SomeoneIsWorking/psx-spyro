@@ -1,3 +1,10 @@
+---
+id: 0253
+title: "Spyro 1's exit glide: backdrop darkening steps a tick"
+status: open
+created: 2026-11-14
+updated: 2026-12-05
+---
 # 0253 — Spyro 1's exit glide: backdrop darkening steps a tick
 
 Status: open (pass 0 only). Owner: `titles/spyro1/core/frame/draw_section.cpp` (`DrawSection::drawExitLevel`) and

@@ -1,3 +1,10 @@
+---
+id: 0209
+title: Spyro 1 hub in-betweens hold on unpaired particles
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
 # 0209 — Spyro 1 hub in-betweens hold on unpaired particles
 
 Status: closed (2026-10-27). Owner: psxport `runtime/psx/present/frame_composer.cpp` (identity).

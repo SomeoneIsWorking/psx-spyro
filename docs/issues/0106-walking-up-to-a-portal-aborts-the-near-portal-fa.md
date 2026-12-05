@@ -1,3 +1,10 @@
+---
+id: 0106
+title: "Walking up to a portal aborts: the near-portal family emits no faces"
+status: resolved
+created: 2026-10-08
+updated: 2026-12-05
+---
 # 0106 — Walking up to a portal aborts: the near-portal family emits no faces
 
 Status: resolved — obsolete (2026-10-15): the native cyclorama is deleted and on Record the guest draws portals

@@ -1,3 +1,10 @@
+---
+id: 0249
+title: Spyro 1's loading picture lasts its own fade and stage cadence
+status: open
+created: 2026-11-12
+updated: 2026-12-05
+---
 # 0249 — Spyro 1's loading picture lasts its own fade and stage cadence
 
 Status: open; the stages after the music gate run in one update, a press ends the music fade. Owners:

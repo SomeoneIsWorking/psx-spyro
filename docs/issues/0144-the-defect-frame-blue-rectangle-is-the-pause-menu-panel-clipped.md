@@ -1,7 +1,7 @@
 ---
 id: 0144
 title: The defect frame's blue rectangle is the pause menu's panel, clipped to 147 of its 232 columns by the port's own widescreen clip
-status: fixed
+status: resolved
 symptom: `docs/issues/0143` established that the blue in the defect frame is a screen-space 50%-blend
   of constant RGB(0,56,192) and named two unattributed screen-space producers, `func_80018F30` and
   `func_8001860C`. Both are excluded, and neither is the answer: the rectangle is the **pause menu's
@@ -10,14 +10,14 @@ symptom: `docs/issues/0143` established that the blue in the defect frame is a s
   gives it is a guest-space constant used as a drawn-space bound.
 tags: render,overlay,pause,widescreen,probe
 created: 2026-09-28
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## 1. Which producer draws it: 1 of 4 candidates tried owns it, and it is not one of the two named
 
 `PSXPORT_MUTE_FN`, which 0143 names as the instrument, **no longer exists**. It was removed from
-`spyro/core/native_render.cpp:149` by psxport `06993273` ("[quote removed]"
-, 2026-09-04); `grep -rn MUTE_FN` over the whole framework tree returns nothing.
+`spyro/core/native_render.cpp:149` by psxport `06993273` ("Replace static recompilation with
+Lightrec runtime", 2026-09-04); `grep -rn MUTE_FN` over the whole framework tree returns nothing.
 Two of the claims that used it (C138, C147) are therefore no longer reproducible as written. The
 substitutes below are all still present and all report their denominators.
 
@@ -165,7 +165,7 @@ what put the rectangle on the screen.
 - the whole 2D overlay blinks together: an off present shows no panel, no border and no caption
   (`scratch/sheet/c-dbg0.png` against `c-dbg2.png`).
 
-0143's "[quote removed]" is this cadence, not a broken
+0143's "**0 of 104** captures from 7 independent runs produced it" is this cadence, not a broken
 route. The leading mechanism is double buffering: `PSXPORT_PRIMRGB` reports the panel's
 `display_bbox` y alternating **67 / −173** while its raw `bbox` y stays 67, i.e. the quad is submitted
 at an absolute framebuffer y on both fields while `s_disp_y` alternates 0/240, so on the field whose

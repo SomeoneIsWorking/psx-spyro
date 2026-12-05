@@ -1,3 +1,10 @@
+---
+id: 0225
+title: Bug report replays do not reach the reported screen
+status: open
+created: 2026-11-03
+updated: 2026-12-05
+---
 # 0225 — Bug report replays do not reach the reported screen
 
 Status: fixed for new reports (2026-11-03), except the pillarboxed first presents after a load (Remaining); the three 2026-10-31 reports stay unreproducible. Owner: the bug report capture and pad replay (psxport `docs/presentation.md` Bug report capture,

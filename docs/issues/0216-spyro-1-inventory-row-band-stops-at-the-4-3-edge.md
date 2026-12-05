@@ -1,3 +1,10 @@
+---
+id: 0216
+title: Spyro 1 inventory row band stops at the 4:3 edge
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0216 — Spyro 1 inventory row band stops at the 4:3 edge
 
 Status: fixed (2026-10-28). Owner: `titles/spyro1/render/inventory_band.*`.

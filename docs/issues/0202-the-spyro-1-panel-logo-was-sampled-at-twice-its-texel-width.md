@@ -1,3 +1,10 @@
+---
+id: 0202
+title: the Spyro 1 panel logo was sampled at twice its texel width
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0202: the Spyro 1 panel logo was sampled at twice its texel width
 
 Status: fixed

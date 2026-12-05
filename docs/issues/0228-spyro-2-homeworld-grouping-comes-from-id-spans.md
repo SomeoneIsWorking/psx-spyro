@@ -1,3 +1,10 @@
+---
+id: 0228
+title: Spyro 2's warp groups levels under homeworlds by id span, not by guest data
+status: resolved
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0228 — Spyro 2's warp groups levels under homeworlds by id span, not by guest data
 
 Status: closed (2026-11-04). Owner: `titles/spyro2/core/warp.cpp:spyro2::Warp::worlds`.

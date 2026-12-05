@@ -1,3 +1,10 @@
+---
+id: 0217
+title: The frame loop is not owned
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0217 — The frame loop is not owned
 
 Status: resolved (2026-11-12). Owner: `titles/spyro1/core/frame/frame_driver.cpp, game/core/boot_prefix_frame_driver.cpp, game/core/field_owner.cpp`.
