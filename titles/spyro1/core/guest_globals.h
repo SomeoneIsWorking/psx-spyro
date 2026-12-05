@@ -200,7 +200,8 @@ inline constexpr std::uint32_t kDragonCutsceneFade = kDragonCutscene + 0x44u;  /
 inline constexpr std::uint32_t kDragonCutsceneTicks = kDragonCutscene + 0x3Cu; // m_CutsceneTicks
 // unk_0x40: m_State 1's walk-up length in ticks (0x40..0x80), set on leaving m_State 0.
 inline constexpr std::uint32_t kDragonCutsceneApproachLength = kDragonCutscene + 0x40u;
-inline constexpr std::uint32_t kDragonCutsceneSoundVoice = kDragonCutscene + 0x54u; // m_SoundVoice
+// m_SoundVoice (g_bSceneSfxVoiceMarker): the scene voice line's row, also the title flyby's.
+inline constexpr std::uint32_t kSceneVoice = kDragonCutscene + 0x54u;
 // unk_0x4C: the camera track's length in frames; a state runs it over twice as many ticks.
 inline constexpr std::uint32_t kDragonCutsceneCameraLength = kDragonCutscene + 0x4Cu;
 // m_State 4: the rescued dragon speaks.
