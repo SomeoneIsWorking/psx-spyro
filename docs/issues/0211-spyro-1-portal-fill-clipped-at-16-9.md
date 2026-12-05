@@ -1,3 +1,10 @@
+---
+id: 0211
+title: Spyro 1 portal fill clipped at 16:9
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
 # 0211 — Spyro 1 portal fill clipped at 16:9
 
 Status: closed (2026-10-27). Owner: `titles/spyro1/render/portals.cpp` (`Portals`).

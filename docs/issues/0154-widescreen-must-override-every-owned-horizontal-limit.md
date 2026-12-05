@@ -1,3 +1,10 @@
+---
+id: 0154
+title: Widescreen must override every owned horizontal limit
+status: resolved
+created: 2026-10-08
+updated: 2026-12-05
+---
 # 0154 — Widescreen must override every owned horizontal limit
 
 **Status:** implemented in the native renderer and `wide_clip_plan.h`, both now deleted. Spyro 1's

@@ -1,3 +1,10 @@
+---
+id: 0218
+title: Spyro 2 and 3 sky leaves the 16:9 margins empty
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0218 — Spyro 2 and 3 sky leaves the 16:9 margins empty
 
 Status: fixed (2026-10-28). Owner: `game/render/field/guest_sky_drawer.*`.

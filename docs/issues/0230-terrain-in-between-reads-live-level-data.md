@@ -1,3 +1,10 @@
+---
+id: 0230
+title: A terrain in-between reads level data the game has since overwritten
+status: resolved
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0230 — A terrain in-between reads level data the game has since overwritten
 
 Status: fixed (2026-11-04). Owner: `game/render/terrain/terrain_state_producer.*` (`TerrainStateProducer::composition`)

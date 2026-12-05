@@ -1,3 +1,10 @@
+---
+id: 0262
+title: Spyro 1 screen should be skippable earlier
+status: resolved
+created: 2026-12-05
+updated: 2026-12-05
+---
 # 0262 — Spyro 1 screen should be skippable earlier
 
 User, 2026-12-03, Fedora (feedback report `20261203-201221-should-be-skippable-earlier`, Spyro the Dragon): "Should be skippable earlier"

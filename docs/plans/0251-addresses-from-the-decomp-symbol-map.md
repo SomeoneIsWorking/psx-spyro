@@ -1,3 +1,10 @@
+---
+id: 0251
+title: Guest addresses from the decomp symbol map
+status: planned
+created: 2026-11-13
+updated: 2026-12-05
+---
 # 0251 — Guest addresses from the decomp symbol map
 
 Workspace rule (re-harness, 2026-11-13): RE knowledge lives in the decomp repository; the port reads guest addresses

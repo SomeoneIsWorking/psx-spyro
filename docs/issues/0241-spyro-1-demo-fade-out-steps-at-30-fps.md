@@ -1,3 +1,10 @@
+---
+id: 0241
+title: Spyro 1 attract demo fade-out steps at 30 fps
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0241 — Spyro 1 attract demo fade-out steps at 30 fps
 
 Status: fixed 2026-11-11. Owner: `titles/spyro1/core/frame/screen_fade.*` (`ScreenFade::level`), read by

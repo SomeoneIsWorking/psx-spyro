@@ -1,3 +1,10 @@
+---
+id: 0242
+title: Spyro 2's new-game story rain is drawn at the later tick in every in-between
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0242 — Spyro 2's new-game story rain is drawn at the later tick in every in-between
 
 Status: fixed. Owner: `game/render/field/effect_pools.cpp` (`particlesBetween`, the particle pairing rule; `game/core/draw_motion.cpp` `installEffectSpawns`).

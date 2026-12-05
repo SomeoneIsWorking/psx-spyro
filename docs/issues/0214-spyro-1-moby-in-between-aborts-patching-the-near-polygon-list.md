@@ -1,3 +1,10 @@
+---
+id: 0214
+title: Spyro 1 aborts in a moby in-between that patches the near polygon list
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0214 — Spyro 1 aborts in a moby in-between that patches the near polygon list
 
 Status: fixed (2026-10-28). Owner: `titles/spyro1/render/actor_emitter_producer.cpp` (`ActorEmitterProducer::render`).

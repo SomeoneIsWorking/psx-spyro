@@ -1,3 +1,10 @@
+---
+id: 0221
+title: "Spyro 2: a moby at the frustum edge loses its polygons in the 16:9 margins"
+status: resolved
+created: 2026-11-03
+updated: 2026-12-05
+---
 # 0221 — Spyro 2: a moby at the frustum edge loses its polygons in the 16:9 margins
 
 Status: fixed 2026-11-03. Owner: the moby walk's class (`guest_moby_visibility.cpp:MobyWalk::edgeTestsCullMargin`);

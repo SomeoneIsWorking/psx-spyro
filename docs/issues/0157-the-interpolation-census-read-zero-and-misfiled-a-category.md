@@ -1,12 +1,12 @@
 ---
 id: 157
 title: The interpolation census read zero in every layer and misfiled 184,138 items, and both were its own defects
-status: fixed
+status: resolved
 symptom: the first per-category interpolation census reported 0 interpolated items in actors, world, particles and HUD on a route that was emitting millions, and filed 184,138 paired-actor and player items under world geometry
 state_items: S020
 tags: fidelity,interpolation,diagnostics,dead-tap,census
 created: 2026-09-29
-updated: 2026-10-01
+updated: 2026-12-05
 ---
 
 `game/render/temporal/interp_census.*` accounts every captured queue item of a logic frame into five

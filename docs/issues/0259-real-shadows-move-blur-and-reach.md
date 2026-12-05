@@ -1,3 +1,10 @@
+---
+id: 0259
+title: "Real shadows: tree shadows move with the player, Spyro's is too blurry, the distance is wrong"
+status: open
+created: 2026-12-02
+updated: 2026-12-05
+---
 # 0259 — Real shadows: tree shadows move with the player, Spyro's is too blurry, the distance is wrong
 
 User, 2026-12-02 (device not named): "real shadows behave weird like trees shadow moves while I'm moving around,

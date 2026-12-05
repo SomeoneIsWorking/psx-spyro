@@ -1,7 +1,7 @@
 ---
 id: 0144
 title: The defect frame's blue rectangle is the pause menu's panel, clipped to 147 of its 232 columns by the port's own widescreen clip
-status: fixed
+status: resolved
 symptom: `docs/issues/0143` established that the blue in the defect frame is a screen-space 50%-blend
   of constant RGB(0,56,192) and named two unattributed screen-space producers, `func_80018F30` and
   `func_8001860C`. Both are excluded, and neither is the answer: the rectangle is the **pause menu's
@@ -10,7 +10,7 @@ symptom: `docs/issues/0143` established that the blue in the defect frame is a s
   gives it is a guest-space constant used as a drawn-space bound.
 tags: render,overlay,pause,widescreen,probe
 created: 2026-09-28
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## 1. Which producer draws it: 1 of 4 candidates tried owns it, and it is not one of the two named

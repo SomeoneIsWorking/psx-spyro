@@ -1,3 +1,10 @@
+---
+id: 0206
+title: Spyro 1 title screen in-betweens are shown whole
+status: resolved
+created: 2026-10-21
+updated: 2026-12-05
+---
 # 0206: Spyro 1 title screen in-betweens are shown whole
 
 Status: closed (2026-11-11). Owner: `titles/spyro1/core/frame/draw_section.cpp:drawTitle`, `title_slide.*`.

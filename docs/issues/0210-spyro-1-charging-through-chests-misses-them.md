@@ -1,3 +1,10 @@
+---
+id: 0210
+title: Spyro 1 charging through chests misses them
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
 # 0210 — Spyro 1 charging through chests misses them
 
 Status: closed (2026-10-27). Owner: `titles/spyro1/core/moby/native_moby_collision.cpp` (`testBoxShape`).

@@ -1,3 +1,10 @@
+---
+id: 0200
+title: dithering is on
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0200: dithering is on
 
 Status: fixed

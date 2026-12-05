@@ -1,3 +1,10 @@
+---
+id: 0259
+title: Less wobble
+status: in-progress
+created: 2026-12-02
+updated: 2026-12-05
+---
 # 0259 — Less wobble
 
 User, 2026-12-02 (Fedora): "Also want real shadows for Spyro and less wobbling for Spyro". Spyro 1, 2 and 3.

@@ -1,13 +1,13 @@
 ---
 id: 0148
 title: The attract demo crashed in the native player producer because an override lost an immediate's sign
-status: fixed
+status: resolved
 symptom: Left idle, the product plays the attract demo and dies after about 3 minutes with
   `FATAL: UNMAPPED RAM read8 @ 0x01EEDE6C`, deterministically, with or without any instrument armed.
 state_items: S011
 tags: crash,render,producer,attract,repro
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## Reproduction

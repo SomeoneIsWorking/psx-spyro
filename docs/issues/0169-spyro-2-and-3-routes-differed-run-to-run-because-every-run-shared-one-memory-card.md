@@ -1,10 +1,11 @@
 ---
 id: 169
 title: Spyro 2 and 3 title routes reached gameplay at different fields run to run because every run shared one memory card, not because of host time
+status: resolved
 symptom: Spyro 3's route reached gameplay at field 4740 in two of three runs and 4890 in one (one 150-field press period later); Spyro 2's at 3340 once and 3190 after
 tags: spyro2,spyro3,determinism,memory-card,drive,title-route
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-05
 ---
 
 ## Answer

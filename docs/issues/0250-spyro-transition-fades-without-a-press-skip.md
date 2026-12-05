@@ -1,3 +1,10 @@
+---
+id: 0250
+title: Spyro transition fades and flights that a press does not end yet
+status: open
+created: 2026-11-12
+updated: 2026-12-05
+---
 # 0250 — Spyro transition fades and flights that a press does not end yet
 
 Status: open; the Spyro 2/3 level fade-in, the fade-out loop before a load, Spyro 2's load hold, the Exit

@@ -1,12 +1,12 @@
 ---
 id: 0146
 title: The pause menu's panel and border were on 4 of 8 presents because they were placed without the drawing offset
-status: fixed
+status: resolved
 symptom: At both aspects the pause menu's 2D overlay showed on 2 presents, vanished for 2, and so on
   (4 of 8 at 16:9, 8 of 16 at 4:3; issue 0144 section 5). At 60 fps it would read as flicker.
 tags: render,overlay,pause,double-buffer,fps60
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## Which it was: the port, not the guest

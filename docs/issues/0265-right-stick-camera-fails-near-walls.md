@@ -1,3 +1,10 @@
+---
+id: 0265
+title: Right-stick camera fails near walls
+status: open
+created: 2026-12-05
+updated: 2026-12-05
+---
 # 0265 — Right-stick camera fails near walls
 
 User, 2026-12-03, Fedora (feedback report `20261203-201247-rs-camera-not-working-when-too-close-to-walls`, Spyro the Dragon): "RS camera not working when too close to walls"

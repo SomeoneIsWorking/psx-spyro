@@ -1,3 +1,10 @@
+---
+id: 0203
+title: a state saved mid-call resumes the guest at the wrong PC
+status: resolved
+created: 2026-10-21
+updated: 2026-12-05
+---
 # 0203 — a state saved mid-call resumes the guest at the wrong PC
 
 **Status:** fixed. **Owner:** `game/core/boot_prefix_frame_driver.cpp` (`BootPrefixFrameDriver`), with
