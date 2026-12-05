@@ -1,7 +1,7 @@
 ---
 id: 0225
 title: Bug report replays do not reach the reported screen
-status: open
+status: wontfix
 created: 2026-11-03
 updated: 2026-12-05
 ---
@@ -56,3 +56,7 @@ Shown: replay to 3009, B report, load of its `state.bin` in a new process: the f
   attaching a mismatched `psx.png` (`scratch/depth3/r0224-sheet.png`).
 - `spyro-at x y z heading` sets Spyro's heading (target and current words at +0xCC and +0x11C), and `where` prints the
   position and heading. The +0x0C bytes it printed before are his body rotation, which the camera does not follow.
+
+## Transcripts (2026-12-05)
+
+On 2026-11-12 the user said of the old issue list: "[quote removed]" and "[quote removed]"; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "[quote removed]". Report states load (the fix above); what is left, the two pillarboxed presents after a load, was found by an agent run and no user report names it. Closed under that instruction.

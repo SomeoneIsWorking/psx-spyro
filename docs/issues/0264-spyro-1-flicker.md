@@ -22,3 +22,7 @@ elsewhere. Every present from fence 1760 to the end (`fps60dump`, ires 0, fps60,
 block that differs from both neighbours while they agree (`scratch/fan/flicker.py`, every present and real presents
 only): the only hits are Sparx's wings, which beat down and up across consecutive presents with each in-between
 halfway (`r0264/sparx6.png`), not a flicker. Next: a report with a mark, or a state that loads.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only the reproduction attempt above; no user word since the report. Stays open.
