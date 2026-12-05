@@ -73,6 +73,7 @@ inline constexpr std::uint32_t kWorldFogColour = 0x80078A50u;
 inline constexpr std::uint32_t kTitlescreenState = 0x80078D78u;
 inline constexpr std::uint32_t kTitlescreenMode = kTitlescreenState + 0x00u;     // m_Mode
 inline constexpr std::uint32_t kTitlescreenStage = kTitlescreenState + 0x04u;    // m_State
+inline constexpr std::uint32_t kTitlescreenTick = kTitlescreenState + 0x08u;     // m_Tick
 inline constexpr std::uint32_t kTitlescreenSubTick = kTitlescreenState + 0x0Cu;  // m_SubTick
 inline constexpr std::uint32_t kTitlescreenSubState = kTitlescreenState + 0x10u; // m_SubState
 inline constexpr std::uint32_t kTitlescreenDemoType = kTitlescreenState + 0x1Cu; // m_DemoType
@@ -197,6 +198,9 @@ inline constexpr std::uint32_t kDragonCutscene = 0x80077030u;
 inline constexpr std::uint32_t kDragonCutsceneState = kDragonCutscene + 0x28u; // m_State
 inline constexpr std::uint32_t kDragonCutsceneFade = kDragonCutscene + 0x44u;  // m_Fade
 inline constexpr std::uint32_t kDragonCutsceneTicks = kDragonCutscene + 0x3Cu; // m_CutsceneTicks
+// unk_0x40: m_State 1's walk-up length in ticks (0x40..0x80), set on leaving m_State 0.
+inline constexpr std::uint32_t kDragonCutsceneApproachLength = kDragonCutscene + 0x40u;
+inline constexpr std::uint32_t kDragonCutsceneSoundVoice = kDragonCutscene + 0x54u; // m_SoundVoice
 // unk_0x4C: the camera track's length in frames; a state runs it over twice as many ticks.
 inline constexpr std::uint32_t kDragonCutsceneCameraLength = kDragonCutscene + 0x4Cu;
 // m_State 4: the rescued dragon speaks.
