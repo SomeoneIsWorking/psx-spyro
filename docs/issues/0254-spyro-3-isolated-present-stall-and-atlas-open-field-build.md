@@ -53,3 +53,7 @@ frame driver never opened a frame. `BootPrefixFrameDriver::stepFrame` now meters
 update turns as `game-logic`, draw turns and the step's present as `present`. r4: 1236 frames, `frame` p50 249.6
 p99 268.4 max 1147.3 Minsn, `present` p50 186.6 max 447.0, `game-logic` p50 8.5 max 700.3; 2453 record presents,
 draws p50 1119 max 2296.
+
+## Transcripts (2026-12-05)
+
+The transcripts show the Atlas field build fixed (psxport `6e9eeb74`, on psxport main) and nothing further on the isolated stall. Stays open.

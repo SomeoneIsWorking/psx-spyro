@@ -163,3 +163,7 @@ Measured 2026-11-12 (each buffer's mean colour and the shown picture per step, `
   is dropped and the card runs its own count (`s2k`).
 - Paced at `ires=0`, `fps60=1`, 3840x2160 (`scratch/loadpress/paced_*`): `warp` start to gameplay Spyro 2
   2.324 s -> 2.225 s, Spyro 3 2.427 s -> 2.225 s, presents p50 16.75 ms with and without the press.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only agent passes on this issue; the user has not said whether the level pictures or story cards still hold. Stays open.

@@ -1,7 +1,7 @@
 ---
 id: 0207
 title: Spyro 2 and 3 front-end frames have no producers
-status: open
+status: wontfix
 created: 2026-10-21
 updated: 2026-12-05
 ---
@@ -114,3 +114,7 @@ The Fix above (`field_redraw`, `loading_picture`, screen-draw installs) was repl
 (979f5af8, `docs/plans/spyro23-replay.md`); every item but the Atlas is closed. Spyro 3's state 4 draw `0x8001DD1C`
 is replayed whole (`titles/spyro3/core/draw_section.cpp` `kHandlers`), but no motion track carries the menu's
 opening counter, and no run since shows the Atlas opening landing halfway. Open for that.
+
+## Transcripts (2026-12-05)
+
+On 2026-11-12 the user said of the old issue list: "Those are ancient bugs, clear the issue list first I don't think they are there" and "I will use the bug report tool if I see a bug"; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "partial". What is left, the Spyro 3 Atlas opening, was found by an agent run, not reported by the user; the transcripts hold no user report of it. Closed under that instruction.

@@ -83,3 +83,7 @@ step 1424, taken at 1426, stage 4 at 1427 instead of 1431, gameplay at 1438 inst
 frames instead of 19). Paced (`paced_press.log`, `paced_nopress.log`): `warp` change to arrival 0.643 s ->
 0.510 s, presents p50 16.75 ms in both. The press edge is latched per field by
 `FieldOwner::takePresentationSkip`, since a logic frame spans two fields and the edge of the first was lost.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only agent passes on this issue; no user word on it since. Stays open.

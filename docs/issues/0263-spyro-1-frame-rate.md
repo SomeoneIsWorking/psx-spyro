@@ -24,3 +24,7 @@ near the report either. What the run shows is host cost: `cpu frame` p50 128 Min
 replay 35, game logic 6), the same layers psx-tomba 0105 measures at 250 Minsn in Tomba 2's town. The guest's own
 code is about 5% of it. Pacing was not measured (host loaded by other agents); the fix is psxport plan 0219's, owned
 in psxport.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 "Tomba! 2 has terrible performance still" is the same cost. Stays open.

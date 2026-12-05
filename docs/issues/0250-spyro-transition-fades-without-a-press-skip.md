@@ -111,3 +111,7 @@ Per screen: decompile its owner, find the count or tick its own test leaves on, 
 value the guest's next update leaves from, keeping the draw buffers whole (issue 0248: two full frames and an
 even number of dropped updates). Prove each with frame sheets at both press parities and a paced run, as 0248
 does. A screen with no such exit stays unskippable and is recorded here.
+
+## Transcripts (2026-12-05)
+
+The transcripts hold the user's 2026-11-12 "You don't need to skip a fade and death respawn" (under Not wanted) and the 2026-12-02 "Spyro skipable things should be skipable earlier" (issue 0260); nothing says the screens left here are done. Stays open.

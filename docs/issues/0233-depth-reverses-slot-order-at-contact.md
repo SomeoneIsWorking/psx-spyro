@@ -1,7 +1,7 @@
 ---
 id: 0233
 title: "Spyro 1: native depth reverses slot order where surfaces touch"
-status: open
+status: wontfix
 created: 2026-11-04
 updated: 2026-12-05
 ---
@@ -55,3 +55,7 @@ over the grass hill in front of it (155 px at 8x). The tree is drawn over nearer
 unmarking that producer leaves the picture equal); slot order then hides it with a later, farther grass polygon, which
 with depth loses to the nearer terrain's depth. Marking mobys with the one-bin margin does not change it. Next: trace
 which producer draws the tree and the grass polygon that retail lets cover its base.
+
+## Transcripts (2026-12-05)
+
+On 2026-11-12 the user said of the old issue list: "Those are ancient bugs, clear the issue list first I don't think they are there" and "I will use the bug report tool if I see a bug"; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "fixed (2026-11-04)". The terrain fix is at HEAD (psxport `record_raster_setup.cpp` depth groups); what is left, a far tree trunk at Stone Hill `0/1/3`, was found by an agent run and no user report names it. Closed under that instruction.
