@@ -29,7 +29,6 @@ using guest::kDemoTypeCutscene;
 using guest::kDemoTypeLevel;
 using guest::kDragonCutsceneApproachLength;
 using guest::kDragonCutsceneCameraLength;
-using guest::kDragonCutsceneSoundVoice;
 using guest::kDragonCutsceneState;
 using guest::kDragonCutsceneTicks;
 using guest::kDragonStateSpeech;
@@ -50,10 +49,13 @@ using guest::kPadBufferedInputStride;
 using guest::kPadCross;
 using guest::kPadHeld;
 using guest::kPadStart;
+using guest::kSceneVoice;
 using guest::kSpuCdVolumeLeft;
 using guest::kSpuMusicFadeCurrent;
 using guest::kSpuMusicFadeTarget;
 using guest::kTitleModeDemo;
+using guest::kTitleLogoIn;
+using guest::kTitleLogoInTick;
 using guest::kTitleModeInit;
 using guest::kTitlescreenDemoType;
 using guest::kTitlescreenMode;
@@ -102,21 +104,19 @@ constexpr std::int32_t kIntroSkipFirstTick = 241;
 constexpr std::int32_t kIntroSkipTailTicks = 32;
 constexpr std::int32_t kIntroSkipFadeTicks = 16;
 
-// TitlescreenUpdate's opening flyby skip: in TSM_Init substate 2, once the layout tick (advanced
-// by 2 first) is past 300 and short of 1100, a held Start or Cross runs StopSound(voice, 4), sets
-// the tick to 1170 and zeroes m_Tick.
-constexpr std::uint32_t kTitleSubStateFlyby = 2u;
+// Titlescreen_Update's opening flyby skip (open-spyro): in TSM_Init's logo-in sub-state, once the
+// layout tick (advanced by 2 first) is past 300 and short of 1100, a held Start or Cross runs
+// StopSoundVoiceByIndex(voice, VOICE_RELEASE) and sets the tick to the logo-in tick.
 constexpr std::int32_t kTitleIntroTickStep = 2;
 constexpr std::int32_t kTitleIntroSkipEnd = 1100;
-constexpr std::int32_t kTitleIntroSkipTo = 1170;
-constexpr std::uint32_t kStopSound = 0x80056200u;
-constexpr std::uint32_t kStopSoundFade = 4u;
+constexpr std::uint32_t kStopSoundVoiceByIndex = 0x80056200u;
+constexpr std::uint32_t kVoiceRelease = 4u;
 constexpr std::uint64_t kStopSoundCycles = 1u << 20;
 
-// func_8002F3E4's per-state tick tests. m_State 0 leaves at 0x30; m_State 1 changes Spyro's
-// animation as the tick crosses length - 0x10, places him at the dragon as it crosses length, and
-// leaves at length + 0x20; m_State 2 leaves at 0x10 once its load (m_Stage) reaches 3; m_State 3
-// leaves at 0x18.
+// DragonRescue_Update's per-state tick tests (open-spyro dragon_rescue.h): AURA leaves at
+// RESCUE_AURA_FRAMES; SWEEP turns Spyro RESCUE_LAND_LEAD_FRAMES before the sweep length, lands him
+// at it and leaves RESCUE_SETTLE_FRAMES after; LOAD_WAIT leaves at RESCUE_LOAD_MIN_FRAMES once the
+// stream is done; TURN leaves at RESCUE_TURN_FRAMES.
 constexpr std::uint32_t kDragonStateFadeIn = 0u;
 constexpr std::uint32_t kDragonStateApproach = 1u;
 constexpr std::uint32_t kDragonStateRelease = 2u;
@@ -191,8 +191,8 @@ bool introCutsceneRefusesPress(const TransitionState &state) {
 
 bool titleIntroFlyby(const TransitionState &state) {
   return state.stage == kGamestateTitleScreen && state.titleMode == kTitleModeInit &&
-         state.titleSubState <= kTitleSubStateFlyby &&
-         (state.titleSubState < kTitleSubStateFlyby || state.titleIntroTick < kTitleIntroSkipEnd);
+         state.titleSubState <= kTitleLogoIn &&
+         (state.titleSubState < kTitleLogoIn || state.titleIntroTick < kTitleIntroSkipEnd);
 }
 
 bool dragonRescue(const TransitionState &state) {
@@ -270,7 +270,7 @@ Cancellation classify(const TransitionState &state) {
   if (introCutsceneRefusesPress(state)) {
     return Cancellation::IntroCutscene;
   }
-  if (titleIntroFlyby(state) && state.titleSubState == kTitleSubStateFlyby) {
+  if (titleIntroFlyby(state) && state.titleSubState == kTitleLogoIn) {
     return Cancellation::TitleIntroFlyby;
   }
   if (dragonApproachTarget(state) != kNoDragonTarget) {
@@ -460,19 +460,19 @@ void TransitionSkip::cancel(Core &core, Cancellation cancellation, const Transit
     titlePress_.clear();
     psx::cpu::dispatchGuestWithArgumentsToReturn(
         core,
-        kStopSound,
-        std::array<std::uint32_t, 2>{core.mem_r32(kDragonCutsceneSoundVoice), kStopSoundFade},
+        kStopSoundVoiceByIndex,
+        std::array<std::uint32_t, 2>{core.mem_r32(kSceneVoice), kVoiceRelease},
         psx::cpu::ExecutionBudget::fromCycles(kStopSoundCycles),
         "transition-title-flyby-stop-sound");
     core.mem_w32(core.mem_r32(kCutsceneLayout) + kCutsceneLayoutCurrentTick,
-                 static_cast<std::uint32_t>(kTitleIntroSkipTo - kTitleIntroTickStep));
+                 static_cast<std::uint32_t>(kTitleLogoInTick - kTitleIntroTickStep));
     core.mem_w32(kTitlescreenTick, 0u);
     ++cancellations_;
     lucent::info("transition",
                  "title flyby skipped ({}) at tick {}; tick -> {}",
                  cancellations_,
                  state.titleIntroTick,
-                 kTitleIntroSkipTo);
+                 kTitleLogoInTick);
     return;
   case Cancellation::DragonApproach: {
     // The update adds g_DeltaTime before its tests.
