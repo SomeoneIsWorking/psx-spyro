@@ -1,3 +1,10 @@
+---
+id: spyro1-motion-tracks
+title: Spyro 1 motion tracks for the replayed gameplay draw section
+status: in-progress
+created: 2026-11-10
+updated: 2026-12-05
+---
 # Spyro 1 motion tracks for the replayed gameplay draw section
 
 Inputs the section reads that change between logic frames, for route D

@@ -1,3 +1,10 @@
+---
+id: 0199
+title: fades do not cover the widescreen margins
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0199: fades do not cover the widescreen margins
 
 Status: fixed

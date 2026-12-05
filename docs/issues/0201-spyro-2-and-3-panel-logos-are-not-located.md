@@ -1,3 +1,10 @@
+---
+id: 0201
+title: Spyro 2 and 3 panel logos are not located
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0201 — Spyro 2 and 3 panel logos are not located
 
 **Status:** fixed (2026-11-03). **Owner:** `game/core/title_logo.cpp`, `titles/spyro{2,3}/core/logo_facts.h`.

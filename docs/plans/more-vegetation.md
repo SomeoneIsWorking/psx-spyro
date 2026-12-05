@@ -1,3 +1,10 @@
+---
+id: more-vegetation
+title: More vegetation (G006)
+status: in-progress
+created: 2026-11-12
+updated: 2026-12-05
+---
 # More vegetation (G006)
 
 Denser grass, plants and flowers in Spyro 1, 2 and 3, grown where each level already grows them, drawn

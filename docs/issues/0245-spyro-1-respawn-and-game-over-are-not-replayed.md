@@ -1,3 +1,10 @@
+---
+id: 0245
+title: Spyro 1's respawn and game over are not replayed
+status: wontfix
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0245 — Spyro 1's respawn and game over are not replayed
 
 Status: closed, not a defect (2026-11-11). Owner: `titles/spyro1/core/frame/draw_section.cpp`.

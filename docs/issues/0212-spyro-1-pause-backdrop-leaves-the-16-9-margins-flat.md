@@ -1,3 +1,10 @@
+---
+id: 0212
+title: Spyro 1 pause backdrop leaves the 16:9 margins flat
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
 # 0212 — Spyro 1 pause backdrop leaves the 16:9 margins flat
 
 Status: fixed (2026-10-28). The backdrop fills the margins, and the pause in-betweens are composed (border lines below). Owner: `titles/spyro1/render/pause_backdrop.*` over psxport's read-back texture (`docs/presentation.md`).

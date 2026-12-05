@@ -1,3 +1,10 @@
+---
+id: 0244
+title: Spyro 1's pause and inventory animate at 30 fps
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0244 — Spyro 1's pause and inventory animate at 30 fps
 
 Status: fixed. Owner: `titles/spyro1/core/frame/draw_section.cpp`.

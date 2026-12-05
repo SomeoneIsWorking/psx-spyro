@@ -1,3 +1,10 @@
+---
+id: 0138
+title: the pool water is a translucent world-chunk face, and the port was drawing it with a per-block colour the guest throws away
+status: resolved
+created: 2026-10-08
+updated: 2026-12-05
+---
 # 0138 — the pool water is a translucent world-chunk face, and the port was drawing it with a per-block colour the guest throws away
 
 `scratch/screenshots/field-16x9-interp.png` (684x240) shows the Artisans pool rendering as
@@ -134,3 +141,11 @@ offset formula and prints every instruction word, and on the vendored listing at
 `external/spyro-1/asm/renderers/r_environment.s`, whose printed words the same tool reproduces. The
 Ghidra run is corroboration for the water constant specifically and is **not** trusted for anything
 else.
+
+## Resolution (2026-12-05)
+
+Root cause: the port's world LQ recipe coloured a translucent world face (material bit 2) from the chunk's authored
+colour array, which the guest's `RenderWorldChunks` (`0x800258F0`) loads and then discards for a constant `0xE100`
+colour word. Fixed first in `world_lq_recipe.cpp:appendFace`; the native world recipe was then deleted
+(b0495fb0, Spyro 1 on Record), and the retail `RenderWorldChunks` draws the water faces itself, so the port no longer
+has a colour of its own to get wrong.

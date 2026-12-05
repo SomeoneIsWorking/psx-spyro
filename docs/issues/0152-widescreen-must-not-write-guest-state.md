@@ -1,14 +1,14 @@
 ---
 id: 0152
 title: Widescreen wrote the widened answer into guest RAM, so the aspect setting changed gameplay state
-status: fixed
+status: resolved
 symptom: the same deterministic gameplay route, run at 4:3 and at 16:9, leaves guest main RAM
   differing in exactly 9 bytes — seven in the world sector broad-visibility table at 0x800771C8 and
   two in a world animation channel at 0x800B370C
 state_items: S019
 tags: widescreen,guest-state,projection,sectors,particles
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-05
 ---
 
 The native renderer and `wide_clip_plan.h` this fix lived in are deleted; Spyro 1's widened culls on

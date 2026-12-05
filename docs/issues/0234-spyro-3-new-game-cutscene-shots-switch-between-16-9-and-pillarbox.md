@@ -1,3 +1,10 @@
+---
+id: 0234
+title: Spyro 3's new-game cutscene switches between 16:9 and a 4:3 pillarbox shot by shot
+status: wontfix
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0234 — Spyro 3's new-game cutscene switches between 16:9 and a 4:3 pillarbox shot by shot
 
 Status: closed (2026-11-04, spyro23d): the pillarboxed shots are authored 4:3 pictures, kept at 4:3 by decision.

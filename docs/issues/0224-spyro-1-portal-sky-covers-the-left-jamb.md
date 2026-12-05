@@ -1,3 +1,10 @@
+---
+id: 0224
+title: "Spyro 1: the Toasty portal's sky covers its left inner jamb"
+status: resolved
+created: 2026-11-03
+updated: 2026-12-05
+---
 # 0224 — Spyro 1: the Toasty portal's sky covers its left inner jamb
 
 Status: fixed (2026-11-10). Owner: `titles/spyro1/render/portals.cpp` (`Portals`, `0x80050BD0`).

@@ -1,3 +1,10 @@
+---
+id: 0213
+title: Spyro 1 ground textures near the camera vibrate
+status: wontfix
+created: 2026-10-27
+updated: 2026-12-05
+---
 # 0213 — Spyro 1 ground textures near the camera vibrate
 
 Status: closed, retail behaviour (2026-10-28, console compared). Owner: the guest's camera follow.

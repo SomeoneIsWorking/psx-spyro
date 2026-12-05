@@ -1,3 +1,10 @@
+---
+id: 0197
+title: title select is low-resolution, slow and wrongly sized
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0197: title select is low-resolution, slow and wrongly sized
 
 Status: fixed headless; the real-window check (real-time pacing, the player's display resolution) is still owed
@@ -68,3 +75,11 @@ boots; Spyro 1/2/3 `warp 10` gameplay in `gameplay-montage.png`):
 - `pick spyro2`: `spyro2 confirmed at panel 1`, its boot prefix returns and its title frame is captured.
 - Paced run (`--paced`): 1437 pacing calls in 24 s settled, 59.9 Hz; every gap over 30 ms is a `pshot`
   PNG write; a selection change resumes the new panel's pacer with no gap.
+
+## Resolution (2026-12-05)
+
+Root causes were the live selector panels: each showed a retained copy refreshed on a gate (psxport 0162) and was
+cover-cropped and magnified (psxport 0163), and each live panel paid the record raster's ires cost. psxport
+7f0b2db9 (static title picker from each title's disc art) deleted the live panels (`panel_sessions.cpp`,
+`panel_logo.cpp`) for pictures drawn once from the disc, and 97c979ac reads Spyro's wordmarks from each disc's WAD;
+the selector runs in-process (issue 0169, title selector). None of the three causes exists at HEAD.

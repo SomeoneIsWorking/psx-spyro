@@ -1,3 +1,10 @@
+---
+id: 0232
+title: "Spyro 2: the storybook load called from play without its caller's tail faults in departing overlay code"
+status: wontfix
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0232 — Spyro 2: the storybook load called from play without its caller's tail faults in departing overlay code
 
 Status: not a player defect (2026-11-04); recorded because the 0230 route first ran into it.

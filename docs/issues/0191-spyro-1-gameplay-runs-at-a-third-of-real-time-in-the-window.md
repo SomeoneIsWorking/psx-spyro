@@ -1,11 +1,11 @@
 ---
 id: 191
 title: Spyro 1 gameplay runs at about a third of real time in the window
-status: fixed
+status: resolved
 symptom: Artisans after `warp 10` produces ~16000 audio samples/s of 44100 and misses vsync on almost every present
 tags: spyro1,pace,present,playcheck
 created: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-05
 ---
 
 ## Observed

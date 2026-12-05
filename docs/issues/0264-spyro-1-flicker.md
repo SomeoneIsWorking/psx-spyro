@@ -1,3 +1,10 @@
+---
+id: 0264
+title: Spyro 1 flicker
+status: open
+created: 2026-12-05
+updated: 2026-12-05
+---
 # 0264 — Spyro 1 flicker
 
 User, 2026-12-03, Fedora (feedback report `20261203-201154-flicker`, Spyro the Dragon): "flicker"

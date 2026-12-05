@@ -1,3 +1,10 @@
+---
+id: 0243
+title: "Spyro 1's dragon rescue: the shrinking dragon steps at 30 fps"
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0243 — Spyro 1's dragon rescue: the shrinking dragon steps at 30 fps
 
 Status: fixed. Owner: `titles/spyro1/core/frame/draw_section.cpp` (the GS_Dragon step).

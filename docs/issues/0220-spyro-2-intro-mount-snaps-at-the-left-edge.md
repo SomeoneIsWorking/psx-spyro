@@ -1,3 +1,10 @@
+---
+id: 0220
+title: "Spyro 2 intro: Ripto's mount snaps at its in-between leaving the left edge"
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0220 — Spyro 2 intro: Ripto's mount snaps at its in-between leaving the left edge
 
 Status: fixed 2026-10-29. Owner: `game/render/field/keyframe_blend.*` (`across`), called from

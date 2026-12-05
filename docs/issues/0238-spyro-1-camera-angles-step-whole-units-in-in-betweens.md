@@ -1,3 +1,10 @@
+---
+id: 0238
+title: "Spyro 1: the camera's angles step whole 12-bit units in in-betweens"
+status: resolved
+created: 2026-11-10
+updated: 2026-12-05
+---
 # 0238 — Spyro 1: the camera's angles step whole 12-bit units in in-betweens
 
 Status: closed (2026-11-11). Owner: the camera track (`titles/spyro1/core/frame/draw_motion.*` `CameraMotion`)

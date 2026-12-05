@@ -1,3 +1,10 @@
+---
+id: 0247
+title: Spyro 3 loads keep the drive wait for their code checksum
+status: resolved
+created: 2026-11-12
+updated: 2026-12-05
+---
 # 0247 — Spyro 3 loads keep the drive wait for their code checksum
 
 Status: fixed (2026-11-12). Owner: `titles/spyro3/core/loader_checksum.cpp`, `titles/spyro3/core/runtime.cpp` (`kCdCompletion`).

@@ -1,3 +1,10 @@
+---
+id: spyro23-replay
+title: Spyro 2 and 3 gameplay in-betweens on ReplayFrame
+status: in-progress
+created: 2026-11-10
+updated: 2026-12-05
+---
 # Spyro 2 and 3 gameplay in-betweens on ReplayFrame
 
 What it takes to replace `field_redraw` (the dispatcher redrawn at a blended camera, saved per flatten as producer

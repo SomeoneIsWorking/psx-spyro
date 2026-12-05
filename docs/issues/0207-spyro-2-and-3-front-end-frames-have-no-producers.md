@@ -1,3 +1,10 @@
+---
+id: 0207
+title: Spyro 2 and 3 front-end frames have no producers
+status: open
+created: 2026-10-21
+updated: 2026-12-05
+---
 # 0207: Spyro 2 and 3 front-end frames have no producers
 
 Status: partial — the title screens, the loading pictures and the Spyro 3 demo compose; the fade seam
@@ -100,3 +107,10 @@ splits the presents by game state and simulates a 60.00 Hz display. Before the c
   `0x80067570` indexed by `0x8006FBD0`), not yet traced. Proper fix: key `FUN_80058408`'s packets as
   constant elements and give the menu's opening its producer from the words it reads.
   Pass 10 (issue 0196) did not reach it: still open, unchanged.
+
+## Status (2026-12-05)
+
+The Fix above (`field_redraw`, `loading_picture`, screen-draw installs) was replaced by replaying the draw body
+(979f5af8, `docs/plans/spyro23-replay.md`); every item but the Atlas is closed. Spyro 3's state 4 draw `0x8001DD1C`
+is replayed whole (`titles/spyro3/core/draw_section.cpp` `kHandlers`), but no motion track carries the menu's
+opening counter, and no run since shows the Atlas opening landing halfway. Open for that.

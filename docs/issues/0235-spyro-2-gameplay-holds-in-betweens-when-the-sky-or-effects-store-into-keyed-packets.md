@@ -1,3 +1,10 @@
+---
+id: 0235
+title: Spyro 2 gameplay holds in-betweens when the sky or effects store into keyed packets
+status: resolved
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0235 — Spyro 2 gameplay holds in-betweens when the sky or effects store into keyed packets
 
 Status: closed (2026-11-04, spyro2e): fixed in psxport `runtime/psx/gpu/ordering_table.cpp`.

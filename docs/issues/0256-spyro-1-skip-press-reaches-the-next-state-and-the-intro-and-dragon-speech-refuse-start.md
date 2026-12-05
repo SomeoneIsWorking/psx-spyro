@@ -1,3 +1,10 @@
+---
+id: 0256
+title: Spyro 1's skip press reaches the next state; the intro and the dragon speech refuse Start
+status: resolved
+created: 2026-11-17
+updated: 2026-12-05
+---
 # 0256: Spyro 1's skip press reaches the next state; the intro and the dragon speech refuse Start
 
 Status: resolved (Spyro 1). Owner: `titles/spyro1/core/frame/transition_skip.cpp`.

@@ -1,3 +1,10 @@
+---
+id: 0236
+title: "Spyro 1 Stone Hill ram: the in-between shows the later pose"
+status: resolved
+created: 2026-11-10
+updated: 2026-12-05
+---
 # 0236 — Spyro 1 Stone Hill ram: the in-between shows the later pose
 
 Status: closed (2026-11-10). Owner: `game/render/field/keyframe_blend.cpp:between`.

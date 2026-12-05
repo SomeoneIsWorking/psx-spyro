@@ -1,3 +1,10 @@
+---
+id: 0219
+title: Spyro 2 attract demo holds an in-between at each fade
+status: resolved
+created: 2026-10-28
+updated: 2026-12-05
+---
 # 0219 — Spyro 2 attract demo holds an in-between at each fade
 
 Status: fixed 2026-10-29. Owner: `game/core/frame_cut.*` (`FrameCut::onFrameTail`).

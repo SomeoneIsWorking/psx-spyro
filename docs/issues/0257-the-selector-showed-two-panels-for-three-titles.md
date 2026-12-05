@@ -1,3 +1,10 @@
+---
+id: 0257
+title: The selector showed two panels for three titles
+status: resolved
+created: 2026-11-27
+updated: 2026-12-05
+---
 # 0257 — The selector showed two panels for three titles
 
 Status: fixed (2026-11-25, psxport 7f0b2db9 and 97c979ac). Owner: psxport `PickerSession`/`PickerPanes`

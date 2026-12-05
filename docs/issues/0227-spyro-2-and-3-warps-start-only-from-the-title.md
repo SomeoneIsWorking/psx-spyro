@@ -1,3 +1,10 @@
+---
+id: 0227
+title: Spyro 2 and 3 warps have only level starts, applied from the title screen
+status: resolved
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0227 — Spyro 2 and 3 warps have only level starts, applied from the title screen
 
 Status: closed (2026-11-04; reopened by review the same day, closed again). Owner: `titles/spyro2/core/warp.*:spyro2::Warp`, `titles/spyro3/core/warp.*:spyro3::Warp`.

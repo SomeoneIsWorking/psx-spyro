@@ -1,3 +1,10 @@
+---
+id: 0239
+title: "Spyro 1: a t = 1 gameplay replay differs from its real draw in a few yellow squares"
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0239 — Spyro 1: a t = 1 gameplay replay differs from its real draw in a few yellow squares
 
 Status: closed (2026-11-11), shown fixed in frames. Owner: psxport `Gp0RecordTap`.

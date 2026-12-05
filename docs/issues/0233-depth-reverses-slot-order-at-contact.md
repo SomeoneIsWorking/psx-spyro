@@ -1,3 +1,10 @@
+---
+id: 0233
+title: "Spyro 1: native depth reverses slot order where surfaces touch"
+status: open
+created: 2026-11-04
+updated: 2026-12-05
+---
 # 0233 — Spyro 1: native depth reverses slot order where surfaces touch
 
 Status: fixed (2026-11-04) for terrain against terrain; an object over nearer terrain is open (Remaining). Owner:

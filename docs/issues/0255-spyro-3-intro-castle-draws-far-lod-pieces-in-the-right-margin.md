@@ -1,3 +1,10 @@
+---
+id: 0255
+title: Spyro 3's intro castle breaks apart in the right 16:9 margin
+status: wontfix
+created: 2026-11-15
+updated: 2026-12-05
+---
 # 0255 — Spyro 3's intro castle breaks apart in the right 16:9 margin
 
 Status: closed (2026-11-15): not a defect. The margin towers are the game's own far LOD for distant sectors,

@@ -1,3 +1,10 @@
+---
+id: 0198
+title: the transition before the new-game cutscene is not skippable
+status: resolved
+created: 2026-10-20
+updated: 2026-12-05
+---
 # 0198: the transition before the new-game cutscene is not skippable
 
 Status: resolved (Spyro 1); Spyro 2 is issue 0204, Spyro 3 is issue 0205

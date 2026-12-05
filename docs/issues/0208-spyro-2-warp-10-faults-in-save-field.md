@@ -1,3 +1,10 @@
+---
+id: 0208
+title: Spyro 2 `warp 10` faults in `field_redraw::saveField`
+status: resolved
+created: 2026-10-22
+updated: 2026-12-05
+---
 # 0208 — Spyro 2 `warp 10` faults in `field_redraw::saveField`
 
 Status: fixed (2026-10-27). Owner: `game/render/field/field_redraw.cpp`.

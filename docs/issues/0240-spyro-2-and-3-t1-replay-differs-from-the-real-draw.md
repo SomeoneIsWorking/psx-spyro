@@ -1,3 +1,10 @@
+---
+id: 0240
+title: "Spyro 2 and 3: a t = 1 gameplay replay differs from its real draw"
+status: resolved
+created: 2026-11-11
+updated: 2026-12-05
+---
 # 0240 — Spyro 2 and 3: a t = 1 gameplay replay differs from its real draw
 
 Status: closed (2026-11-11), shown fixed in frames. Owner: psxport `Gp0RecordTap`; `game/render/field/keyframe_blend.cpp`.
