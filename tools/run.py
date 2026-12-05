@@ -35,7 +35,7 @@ def provision_titles(discdump: Path) -> dict[provision_title.ProvisionSpec, Path
 def launch(prepare_only: bool) -> None:
     launcher.preflight()
     discs = provision_titles(launcher.build_discdump(ROOT, os.environ))
-    build = launcher.build_product(ROOT, "spyro_port", os.environ)
+    program = launcher.build_product(ROOT, "spyro_port", os.environ)
     if prepare_only:
         launcher.say(f"built and ready; titles provisioned: {', '.join(spec.slug for spec in discs)}")
         return
@@ -44,7 +44,7 @@ def launch(prepare_only: bool) -> None:
     env.setdefault("PSXPORT_FULLSCREEN", "1")
     for spec, disc in discs.items():
         env[spec.disc_env] = str(disc)
-    launcher.exec_product(build / "bin" / "spyro_port", [], env, ROOT)
+    launcher.exec_product(program, [], env, ROOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
