@@ -26,3 +26,7 @@ to 1491 of that run.
   the GPU, so each channel shows its 5-bit truncation. The real colour climbs about one 5-bit level a tick, so an
   in-between matches one neighbour per channel and the screen's luminance steps at in-betweens as well as at real
   presents (`scratch/s0253/exit_glide_fill_crops.png`). Logic RAM at step 1485 is identical with fps60 on and off.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only the agent passes that wrote this file; no user word on the exit glide. Stays open.

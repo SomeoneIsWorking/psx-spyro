@@ -25,3 +25,6 @@ not been looked at yet.
 
 Still open: Spyro's own shadow is too blurry, and the shadow distance.
 
+## Transcripts (2026-12-05)
+
+The transcripts show the moving-shadow fix (2026-12-03, recorded above) and no user check of it; blur and distance have no work. Stays open.

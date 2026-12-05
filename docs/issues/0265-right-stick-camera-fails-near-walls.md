@@ -37,3 +37,7 @@ about 6 degrees and made the distance pump on a 15-step cycle. Reverted.
 While the stick turns the camera and the orbit is blocked at the wall plane, raise the elevation toward overhead
 so the yaw keeps turning over Spyro instead of through the wall, and let the target bring it back down once the
 stick is released.
+
+## Transcripts (2026-12-05)
+
+The transcripts show only the reproduction and the reverted attempt above; no fix has landed. Stays open.
