@@ -69,6 +69,14 @@ public:
     return right_;
   }
 
+  // The window's first row and the row past its last, as the vertical tests above hold them.
+  [[nodiscard]] constexpr std::int32_t topRow() const {
+    return static_cast<std::int32_t>(vertical_.top) >> 16;
+  }
+  [[nodiscard]] constexpr std::int32_t bottomRow() const {
+    return static_cast<std::int32_t>(vertical_.bottom) >> 16;
+  }
+
   // `(sxy & 0xFE00) != 0`: x < left || x >= right.
   [[nodiscard]] constexpr bool outsideHorizontal(std::uint32_t sxy) const {
     const std::int32_t x = guest_word::asSigned(guest_word::signedHalf(sxy));

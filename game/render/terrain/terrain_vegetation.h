@@ -5,6 +5,7 @@
 #pragma once
 
 #include "gp0_primitive_decode.h"
+#include "host_packets.h"
 #include "render/terrain/vegetation_ground.h"
 #include "title_settings.h"
 
@@ -113,15 +114,28 @@ private:
   static std::array<Blade, kBladesPerTuft> bladesOf(std::uint32_t seed);
   struct Built {
     std::uint32_t anchor = 0;
-    psx::gpu::PacketBuffer<9> packet;
+    float depth = 0.0f; // view depth of the blade's base
+    psx::gpu::HostTriangle triangle;
   };
+  // Tufts are kept in cells of kCellSize vertex units, so a draw reads only those within reach.
+  static constexpr std::int32_t kCellSize = 1024;
+  [[nodiscard]] std::size_t cellOf(std::int32_t x, std::int32_t z) const;
 
   void place(Core &core, const VegetationFacts &facts, const VegetationLevel &level);
 
   std::uint32_t placedLevel_ = 0xFFFFFFFFu;
   std::uint32_t placedTable_ = 0;
-  std::vector<Tuft> tufts_;
+  std::vector<Tuft> tufts_; // in cell order
+  // Cell c holds tufts_[cellStart_[c] .. cellStart_[c + 1]); cells run over x then z from the
+  // origin.
+  std::vector<std::uint32_t> cellStart_;
+  std::int32_t originX_ = 0;
+  std::int32_t originZ_ = 0;
+  std::int32_t cellsX_ = 0;
+  std::int32_t cellsZ_ = 0;
   std::vector<Built> built_;
+  std::vector<std::uint32_t> order_; // built_ indices, farthest first
+  std::vector<psx::gpu::HostTriangle> run_; // link's blades of one anchor
 };
 
 } // namespace spyro::guest_terrain
