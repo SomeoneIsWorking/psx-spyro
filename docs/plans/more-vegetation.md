@@ -3,7 +3,7 @@ id: more-vegetation
 title: More vegetation (G006)
 status: in-progress
 created: 2026-11-12
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # More vegetation (G006)
 
@@ -102,7 +102,27 @@ and the scenery mobys that are plants (trees, bushes and flowers drawn as mobys 
    against the off one puts the added samples in `RecordPlanner::Builder::addTriangle` (16%),
    `PlaceWeld::weld` and its sort of every sited vertex (14%), with the blade build itself at 9%.
    Cutting further needs blades the planner and the weld can take more cheaply (a framework change).
-5. Tables for the remaining levels, then the setting in the menu. **Menu done**; tables partial (State).
+   **Cost cut (2026-12-09, Stone Hill `warp 0/1/0`, 2,500 steps, `perf-units`, 4,455 terrain draws, on and off in
+   one build):** present phase total 283.6 G on / 176.7 G off before, 197.3 G on / 165.6 G off after (+19%); GPU
+   draws p99 1,407 -> 879 (off 535), triangles p99 14.2 k -> 7.3 k. Where it went: (1) `FrameRecord`'s entry variant
+   was 9,140 bytes because `SkyScene` (9 KB) was an alternative, so appending every primitive, blade or not, copied
+   9 KB (memmove was 29-35% of cycles, off or on): `SkyScene` is now held by reference (`present::SkyEntry`, entry 336
+   bytes), which also took the off run's present total 176.7 -> 165.6 G; (2) a blade wholly past the drawn window (the
+   title's margins and rows) is never built, and a tuft whose bounding sphere is behind the near plane or past an edge
+   builds none of its four; (3) tufts are kept in 1,024-unit cells, so a draw reads only the cells within reach;
+   (4) blades are `DepthOrder::Object` in their own bin, linked after the bin's anchor farthest first through
+   `HostPackets::insertTrianglesAfter` (screen-space triangles with their site; `GtePlace::placed` keeps `PlaceWeld`
+   off them), so a bin's blades are one draw that paints over what the guest's ordering table drew before it (as
+   `Model` they tested and marked and cost four draws a bin); each blade stays in its own bin; (5) beyond 0.4-0.5 of
+   the reach a tuft's last two blades thin out. Blades per present 5,997 -> 2,310. Profile of on against off, share of
+   the added cycles: record planner setup 16% (`addTriangle` 9%, `addPolygon` and `commit` 7%), GPU driver submission
+   of the added draws 10%, memmove 7%, `Vegetation::draw` 4%. Extracting the planner's triangle setup would remove
+   only the `addPolygon`/`commit` share, so it was not done. Placement runs once per level (one 425 Minsn present at
+   the level's load).
+   **Next cost step:** the remaining +19% exists because the blades are placed on the CPU every present (project,
+   cull, build, plan). The fix is static per-level blade geometry kept on the GPU and transformed there with the
+   camera, so the CPU present cost stops depending on blade count.
+5. Tables for the remaining levels, then the setting in the menu. **Menu done; Spyro 1 tables done 2026-12-09** (State).
 
 The setting is `more_vegetation` (saved, off by default, `enh_int`, so off in a comparison run);
 `vegetation_density` (tufts per million square vertex units) and `vegetation_distance` (vertex units)
@@ -114,7 +134,22 @@ On each step-2 level, reached through its warp: frames with the setting on and o
 the marked textures, none on paths, water or at gameplay objects; halfway motion in the in-betweens;
 logic state identical with the setting on and off at a fixed frame.
 
-## State (2026-11-17)
+## State (2026-12-09)
+
+Evidence (`scratch/veg/shots/crop-0-0-0-on-off.png`, `crop-0-2-0-on-off.png`, Artisans Home and Dark Hollow, ires 0, fps60, sink 3840x2160): two runs a side give
+identical pictures within a side, and guest RAM after 900 steps is sha256-identical on against off (and across the runs). Tomba 2 against a
+build of the lane's base commits, two runs each, presents 300 and 500: identical. Tables were read from the placement census and the spawn
+shots (`lv-sheet.png`); levels 33, 42-44 and 64 were not looked at away from their spawn.
+
+Steps 3 and 4 are drawn; step 4's cost is in State above (next step: blades on the GPU). Step 5, Spyro 1: levels 10 (Artisans
+Home), 11, 12, 13, 30, 32, 33, 34, 42, 43, 44, 50, 61 and 64 have tables. Reviewed with no grass to grow: Peace Keepers'
+20-25 (desert, ice), Beast Makers' 40, 41 and 45 (cyan stone, and 45's textures read with a wrong palette in the listing),
+Dream Weavers' 51-55 (mint-green cloud ground that could not be told from lawn on the crops: unreviewed), Gnasty's 60,
+62 and 63 (metal; 63's olive texture 21 unreviewed). Not reached by `warp` in 800 steps, so not censused: 14 (Toasty),
+16, 26, 36, 46, 56, 65 (boss and flight slots). Level 31's olive earth (texture 43) is not judged lawn. Spyro 2 and 3
+have one level each and no further tables yet.
+
+## State (2026-11-17, superseded)
 
 Steps 3 and 4 are drawn and batched; step 4's remaining cost is in the framework's record planner and
 place weld. Step 5: Spyro 1 has Stone Hill, Town Square, Magic Crafters and Dream Weavers (its near

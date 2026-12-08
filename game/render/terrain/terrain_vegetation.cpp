@@ -15,6 +15,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
+#include <ranges>
 #include <optional>
 #include <unordered_set>
 
@@ -48,6 +50,9 @@ constexpr float kBladeLeanMin = 0.15f;
 constexpr float kBladeLeanSpan = 0.35f;
 // Nearer than this, a blade's projection outgrows its texture's detail.
 constexpr float kNearDepth = 96.0f;
+// The shares of a tuft's reach it keeps all its blades to and drops its second half of them from.
+constexpr float kFullTuft = 0.4f;
+constexpr float kThinTuft = 0.5f;
 // The blades' draw site and model: KSEG2, where no guest function or render-list entry lies.
 constexpr std::uint32_t kBladeSite = 0xC0000000u;
 
@@ -292,6 +297,24 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
     }
     ++census[static_cast<std::size_t>(tuft.status)];
   }
+  // Cell order, so a draw visits only the cells within reach of the camera.
+  if (tufts_.empty()) {
+    cellStart_.assign(1, 0);
+    cellsX_ = cellsZ_ = 0;
+  } else {
+    const auto [minX, maxX] = std::ranges::minmax(tufts_ | std::views::transform(&Tuft::x));
+    const auto [minZ, maxZ] = std::ranges::minmax(tufts_ | std::views::transform(&Tuft::z));
+    originX_ = minX;
+    originZ_ = minZ;
+    cellsX_ = (maxX - minX) / kCellSize + 1;
+    cellsZ_ = (maxZ - minZ) / kCellSize + 1;
+    std::ranges::stable_sort(tufts_, {}, [this](const Tuft &t) { return cellOf(t.x, t.z); });
+    cellStart_.assign(static_cast<std::size_t>(cellsX_ * cellsZ_) + 1, 0);
+    for (const Tuft &tuft : tufts_) {
+      ++cellStart_[cellOf(tuft.x, tuft.z) + 1];
+    }
+    std::partial_sum(cellStart_.begin(), cellStart_.end(), cellStart_.begin());
+  }
   const auto tally = [&census](Status status) {
     return census[static_cast<std::size_t>(status)];
   };
@@ -313,8 +336,14 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
                ground.triangles());
 }
 
+std::size_t Vegetation::cellOf(std::int32_t x, std::int32_t z) const {
+  return static_cast<std::size_t>((z - originZ_) / kCellSize) * static_cast<std::size_t>(cellsX_) +
+         static_cast<std::size_t>((x - originX_) / kCellSize);
+}
+
 void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   built_.clear();
+  order_.clear();
   Core &core = frame.core;
   if (facts.levels.empty() || psx::config::enh_int(cv_more_vegetation) == 0) {
     return;
@@ -330,9 +359,9 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     placedLevel_ = levelId;
     placedTable_ = table;
   }
-  // One model: a blade tests against the terrain and objects before it and paints over earlier
-  // blades in order, so a bin's blades draw as one run whatever they overlap.
-  core.depthTest.mark(kBladeSite, psx::present::DepthOrder::Model);
+  // An Object: a blade paints over what the ordering table drew before its bin's anchor and writes its depth, as the
+  // guest's own bucket order has it, and a bin's blades draw as one run in the order they were linked.
+  core.depthTest.mark(kBladeSite, psx::present::DepthOrder::Object);
   const float reach = static_cast<float>(psx::config::enh_int(cv_vegetation_distance));
   const auto size = static_cast<float>(facts.bladeHeight);
   const psx::gte::RotationWords rw = frame.rotation();
@@ -384,73 +413,153 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       static_cast<std::uint32_t>(psx::gpu::HostPackets::kPacketCapacity / 2);
   std::uint32_t inReach = 0;
   const bool map = lucent::channel_on("vegetationmap");
-  for (const Tuft &tuft : tufts_) {
-    const bool grows = tuft.status == Status::Grown;
-    if (!grows && !map) {
-      continue;
+  // A blade wholly past one edge of the drawn window is never built.
+  const auto left = static_cast<float>(frame.bounds.left());
+  const auto right = static_cast<float>(frame.bounds.right());
+  const auto top = static_cast<float>(frame.bounds.topRow());
+  const auto bottom = static_cast<float>(frame.bounds.bottomRow());
+  // The anchor of each bin: the first packet at or past it. A blade stays in its own bin, so it paints where the
+  // guest's ordering table puts the terrain of that depth.
+  std::array<std::uint32_t, depth_bins::kBins> anchors{};
+  std::array<bool, depth_bins::kBins> anchorKnown{};
+  const auto anchorOf = [&](std::uint32_t bin) {
+    if (!anchorKnown[bin]) {
+      anchorKnown[bin] = true;
+      for (std::uint32_t b = bin; b < depth_bins::kBins && anchors[bin] == 0; ++b) {
+        anchors[bin] = frame.memory.mem_r32(frame.markSlot(b));
+      }
     }
-    const float dx = static_cast<float>(tuft.x) - camera[1];
-    const float dy = static_cast<float>(tuft.y) - camera[2];
-    const float dz = static_cast<float>(tuft.z) - camera[0];
-    const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
-    if (distance >= reach) {
-      continue;
-    }
-    ++inReach;
-    // Full height to half the reach, then down to nothing at it, so the edge never pops.
-    const float grown = std::min(1.0f, 2.0f * (1.0f - distance / reach));
-    for (const Blade &blade : tuft.blades) {
-      if (built_.size() == capacity) {
-        break;
+    return anchors[bin];
+  };
+  const float tuftRadius =
+      std::hypot(kTuftSpread + kBladeHalfWidth + (kBladeLeanMin + kBladeLeanSpan) *
+                                                     (kBladeHeightMin + kBladeHeightSpan),
+                 kBladeHeightMin + kBladeHeightSpan) *
+      size;
+  const auto cellRange = [&](std::int32_t origin, std::int32_t cells, float centre) {
+    const auto lo = static_cast<std::int32_t>(std::floor((centre - reach - origin) / kCellSize));
+    const auto hi = static_cast<std::int32_t>(std::floor((centre + reach - origin) / kCellSize));
+    return std::pair{std::max(lo, 0), std::min(hi, cells - 1)};
+  };
+  const auto [firstX, lastX] = cellRange(originX_, cellsX_, camera[1]);
+  const auto [firstZ, lastZ] = cellRange(originZ_, cellsZ_, camera[0]);
+  for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
+    for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
+      const std::size_t cell = static_cast<std::size_t>(cz * cellsX_ + cx);
+      for (std::uint32_t at = cellStart_[cell]; at < cellStart_[cell + 1]; ++at) {
+        const Tuft &tuft = tufts_[at];
+        const bool grows = tuft.status == Status::Grown;
+        if (!grows && !map) {
+          continue;
+        }
+        const float dx = static_cast<float>(tuft.x) - camera[1];
+        const float dy = static_cast<float>(tuft.y) - camera[2];
+        const float dz = static_cast<float>(tuft.z) - camera[0];
+        const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (distance >= reach) {
+          continue;
+        }
+        ++inReach;
+        // The tuft's blades all lie within tuftRadius of its base: a base whose sphere is behind
+        // the near plane or past one edge of the window by more than its screen radius builds none.
+        {
+          const float vx = camera[1] - static_cast<float>(tuft.x);
+          const float vy = camera[2] - static_cast<float>(tuft.y);
+          const float vz = static_cast<float>(tuft.z) - camera[0];
+          const float rz = rot[6] * vx + rot[7] * vy + rot[8] * vz;
+          if (rz + tuftRadius < kNearDepth) {
+            continue;
+          }
+          if (rz > tuftRadius) {
+            // A point within the radius moves on the screen by at most h R (1 + |r| / rz) / (rz - R).
+            const float rx = rot[0] * vx + rot[1] * vy + rot[2] * vz;
+            const float ry = rot[3] * vx + rot[4] * vy + rot[5] * vz;
+            const float sx = ofx + h * rx / rz;
+            const float sy = ofy + h * ry / rz;
+            const float k = h * tuftRadius / (rz - tuftRadius);
+            const float spreadX = k * (1.0f + std::abs(rx) / rz);
+            const float spreadY = k * (1.0f + std::abs(ry) / rz);
+            if (sx + spreadX < left || sx - spreadX >= right || sy + spreadY < top ||
+                sy - spreadY >= bottom) {
+              continue;
+            }
+          }
+        }
+        // Full height to half the reach, then down to nothing at it, so the edge never pops.
+        const float grown = std::min(1.0f, 2.0f * (1.0f - distance / reach));
+        // The tuft's last blades thin out between kFullTuft and kThinTuft of the reach, so the far
+        // field draws half the blades without a pop.
+        const float thick = std::clamp(
+            (kThinTuft - distance / reach) / (kThinTuft - kFullTuft), 0.0f, 1.0f);
+        for (std::size_t index = 0; index < tuft.blades.size(); ++index) {
+          const Blade &blade = tuft.blades[index];
+          const float blend = index < kBladesPerTuft / 2 ? 1.0f : thick;
+          if (built_.size() == capacity) {
+            break;
+          }
+          if (blend <= 0.0f) {
+            continue;
+          }
+          const float lean = blade.lean;
+          const float height = std::min(grown, blend) * size * blade.height;
+          const float ca = blade.cos;
+          const float sa = blade.sin;
+          const float bx = static_cast<float>(tuft.x) + kTuftSpread * size * ca;
+          const float bz = static_cast<float>(tuft.z) + kTuftSpread * size * sa;
+          const float by = static_cast<float>(tuft.y);
+          const float half = kBladeHalfWidth * size;
+          const auto l = project(bx - half * sa, by, bz + half * ca);
+          const auto r = project(bx + half * sa, by, bz - half * ca);
+          const auto tip = project(bx + lean * height * ca, by + height, bz + lean * height * sa);
+          if (!l || !r || !tip) {
+            continue;
+          }
+          const auto outside = [&](auto edge) {
+            return edge(l->place()) && edge(r->place()) && edge(tip->place());
+          };
+          if (outside([&](const GtePlace &p) { return p.x < left; }) ||
+              outside([&](const GtePlace &p) { return p.x >= right; }) ||
+              outside([&](const GtePlace &p) { return p.y < top; }) ||
+              outside([&](const GtePlace &p) { return p.y >= bottom; })) {
+            continue;
+          }
+          const std::uint32_t bin = std::min(
+              polygonBin(4 * static_cast<std::uint32_t>(l->place().z), 0), depth_bins::kBins - 1);
+          const std::uint32_t anchor = anchorOf(bin);
+          if (anchor == 0) {
+            continue;
+          }
+          const std::uint32_t column = blade.column;
+          const std::uint32_t base = tuft.uv & 0xFFFFu;
+          const std::uint32_t clut = tuft.uv & 0xFFFF0000u;
+          const std::uint32_t tpage = tuft.page & 0xFFFF0000u;
+          const std::uint32_t colour =
+              map ? kMapTints[static_cast<std::size_t>(tuft.status)] : tuft.colour;
+          const std::uint32_t tipColour =
+              map ? colour
+                  : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
+                        std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
+                        std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
+          Built &built = built_.emplace_back();
+          built.anchor = anchor;
+          built.depth = l->place().z;
+          built.triangle = {.corner = {*l, *r, *tip},
+                            .colour = {colour, colour, tipColour},
+                            .texel = {static_cast<std::uint16_t>(base + 0x1F00u + column),
+                                      static_cast<std::uint16_t>(base + 0x1F00u + column + 3),
+                                      static_cast<std::uint16_t>(base + 0x0800u + column + 1)},
+                            .clut = static_cast<std::uint16_t>(clut >> 16),
+                            .texPage = static_cast<std::uint16_t>(tpage >> 16)};
+        }
       }
-      const float lean = blade.lean;
-      const float height = grown * size * blade.height;
-      const float ca = blade.cos;
-      const float sa = blade.sin;
-      const float bx = static_cast<float>(tuft.x) + kTuftSpread * size * ca;
-      const float bz = static_cast<float>(tuft.z) + kTuftSpread * size * sa;
-      const float by = static_cast<float>(tuft.y);
-      const float half = kBladeHalfWidth * size;
-      const auto left = project(bx - half * sa, by, bz + half * ca);
-      const auto right = project(bx + half * sa, by, bz - half * ca);
-      const auto tip = project(bx + lean * height * ca, by + height, bz + lean * height * sa);
-      if (!left || !right || !tip) {
-        continue;
-      }
-      const std::uint32_t bin = std::min(
-          polygonBin(4 * static_cast<std::uint32_t>(left->place().z), 0), depth_bins::kBins - 1);
-      std::uint32_t anchor = 0;
-      for (std::uint32_t b = bin; b < depth_bins::kBins && anchor == 0; ++b) {
-        anchor = frame.memory.mem_r32(frame.markSlot(b));
-      }
-      if (anchor == 0) {
-        continue;
-      }
-      const std::uint32_t column = blade.column;
-      const std::uint32_t base = tuft.uv & 0xFFFFu;
-      const std::uint32_t clut = tuft.uv & 0xFFFF0000u;
-      const std::uint32_t tpage = tuft.page & 0xFFFF0000u;
-      const std::uint32_t colour =
-          map ? kMapTints[static_cast<std::size_t>(tuft.status)] : tuft.colour;
-      const std::uint32_t tipColour =
-          map ? colour
-              : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
-                    std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
-                    std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
-      Built &built = built_.emplace_back();
-      built.anchor = anchor;
-      psx::gpu::PacketBuffer<9> &packet = built.packet;
-      packet.store(0, colour | kGt3Code);
-      packet.storeVertex(1, *left);
-      packet.store(2, clut | (base + 0x1F00u + column));
-      packet.store(3, colour);
-      packet.storeVertex(4, *right);
-      packet.store(5, tpage | (base + 0x1F00u + column + 3));
-      packet.store(6, tipColour);
-      packet.storeVertex(7, *tip);
-      packet.store(8, base + 0x0800u + column + 1);
     }
   }
+  // A model's parts paint over each other in order: farthest first.
+  order_.resize(built_.size());
+  std::iota(order_.begin(), order_.end(), 0u);
+  std::ranges::sort(order_, [this](std::uint32_t a, std::uint32_t b) {
+    return built_[a].depth != built_[b].depth ? built_[a].depth > built_[b].depth : a < b;
+  });
   lucent::debug("vegetation",
                 "camera ({}, {}, {}): {} tufts in reach, {} blades built",
                 camera[0],
@@ -466,10 +575,17 @@ void Vegetation::link(Core &core, std::uint32_t root) {
   }
   // A table flattened before and never walked keeps no stale tufts.
   core.hostPackets.discard(root);
-  for (const Built &built : built_) {
-    core.hostPackets.insertAfter(core, root, built.anchor, built.packet.view(), kBladeSite);
+  // Each anchor's blades go in as one run, farthest first.
+  for (std::size_t at = 0; at < order_.size();) {
+    const std::uint32_t anchor = built_[order_[at]].anchor;
+    run_.clear();
+    for (; at < order_.size() && built_[order_[at]].anchor == anchor; ++at) {
+      run_.push_back(built_[order_[at]].triangle);
+    }
+    core.hostPackets.insertTrianglesAfter(core, root, anchor, run_, kBladeSite);
   }
   built_.clear();
+  order_.clear();
 }
 
 } // namespace spyro::guest_terrain
