@@ -1,10 +1,12 @@
 // terrain_vegetation.h — added grass on the terrain faces a level's table marks (G006, plan
-// more-vegetation): placed once per level from the near sectors, drawn host-native each terrain
-// draw with the draw's camera, and inserted after the terrain of the same depth bin at the flatten
-// (psx::gpu::HostPackets). Writes no guest memory.
+// more-vegetation): placed once per level from the near sectors as ground cover the GPU keeps
+// (psx::present::GroundCover), and each terrain draw names the draw's camera and the cover's runs,
+// one after the terrain of each depth bin it reaches (psx::gpu::HostPackets). Writes no guest
+// memory.
 #pragma once
 
 #include "gp0_primitive_decode.h"
+#include "ground_cover.h"
 #include "host_packets.h"
 #include "render/terrain/vegetation_ground.h"
 #include "title_settings.h"
@@ -112,19 +114,41 @@ private:
   };
   // A tuft's blades from its seed.
   static std::array<Blade, kBladesPerTuft> bladesOf(std::uint32_t seed);
-  struct Built {
-    std::uint32_t anchor = 0;
-    float depth = 0.0f; // view depth of the blade's base
-    psx::gpu::HostTriangle triangle;
-  };
-  // Tufts are kept in cells of kCellSize vertex units, so a draw reads only those within reach.
-  static constexpr std::int32_t kCellSize = 1024;
+  // Tufts are kept in cells of kCellSize vertex units: a draw reads only those within reach, and
+  // the cover draws a cell's blades in each depth bin the cell spans.
+  static constexpr std::int32_t kCellSize = 512;
   [[nodiscard]] std::size_t cellOf(std::int32_t x, std::int32_t z) const;
+  // A cell's blades in the cover, the box they stand in and the box of their first base corners,
+  // which sort them into bins (vertex units).
+  struct Cell {
+    psx::present::CoverCell triangles;
+    std::array<float, 3> low{};
+    std::array<float, 3> high{};
+    std::array<float, 3> baseLow{};
+    std::array<float, 3> baseHigh{};
+  };
+  // A texture group's page and CLUT, and the texels its blades span.
+  struct Group {
+    std::uint32_t clut = 0;
+    std::uint32_t page = 0;
+    std::uint32_t uLow = 0xFF;
+    std::uint32_t uHigh = 0;
+    std::uint32_t vLow = 0xFF;
+    std::uint32_t vHigh = 0;
+  };
+  // A cover run and the bin anchor it is drawn after.
+  struct Run {
+    std::uint32_t anchor = 0;
+    psx::present::CoverRun run;
+  };
 
   void place(Core &core, const VegetationFacts &facts, const VegetationLevel &level);
+  // The cover of the placed tufts (the `vegetationmap` tints when `map`), grouped by cell.
+  void build(const VegetationFacts &facts, bool map);
 
   std::uint32_t placedLevel_ = 0xFFFFFFFFu;
   std::uint32_t placedTable_ = 0;
+  bool placedMap_ = false;
   std::vector<Tuft> tufts_; // in cell order
   // Cell c holds tufts_[cellStart_[c] .. cellStart_[c + 1]); cells run over x then z from the
   // origin.
@@ -133,9 +157,20 @@ private:
   std::int32_t originZ_ = 0;
   std::int32_t cellsX_ = 0;
   std::int32_t cellsZ_ = 0;
-  std::vector<Built> built_;
-  std::vector<std::uint32_t> order_; // built_ indices, farthest first
-  std::vector<psx::gpu::HostTriangle> run_; // link's blades of one anchor
+  std::shared_ptr<const psx::present::GroundCover> cover_;
+  std::vector<Cell> cells_; // by cellOf
+  std::vector<Group> groups_;
+  // The last draw's view, its runs in walk order (farthest bin first), and its cells by depth.
+  std::uint32_t view_ = 0;
+  std::vector<Run> runs_;
+  struct Seen {
+    std::uint32_t cell = 0;
+    float near = 0.0f;
+    float far = 0.0f;
+    std::array<float, 4> bound{};
+  };
+  std::vector<Seen> seen_;
+  std::vector<psx::present::CoverCell> viewCells_;
 };
 
 } // namespace spyro::guest_terrain

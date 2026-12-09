@@ -3,6 +3,7 @@
 #include "core.h"
 #include "enhancement_gate.h"
 #include "gte_registers.h"
+#include "host_entry_words.h"
 #include "host_packets.h"
 #include "render/field/guest_moby_visibility.h"
 #include "render/field/guest_render_globals.h"
@@ -15,9 +16,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <memory>
 #include <numeric>
-#include <ranges>
 #include <optional>
+#include <ranges>
 #include <unordered_set>
 
 namespace spyro::guest_terrain {
@@ -341,9 +344,109 @@ std::size_t Vegetation::cellOf(std::int32_t x, std::int32_t z) const {
          static_cast<std::size_t>((x - originX_) / kCellSize);
 }
 
+void Vegetation::build(const VegetationFacts &facts, bool map) {
+  auto cover = std::make_shared<psx::present::GroundCover>();
+  groups_.clear();
+  cells_.assign(static_cast<std::size_t>(cellsX_) * static_cast<std::size_t>(cellsZ_), {});
+  const auto size = static_cast<float>(facts.bladeHeight);
+  const float half = kBladeHalfWidth * size;
+  for (std::size_t c = 0; c < cells_.size(); ++c) {
+    Cell &cell = cells_[c];
+    cell.triangles.first = static_cast<std::uint32_t>(cover->triangles.size());
+    constexpr float kMax = std::numeric_limits<float>::max();
+    constexpr float kLowest = std::numeric_limits<float>::lowest();
+    cell.low = cell.baseLow = {kMax, kMax, kMax};
+    cell.high = cell.baseHigh = {kLowest, kLowest, kLowest};
+    const auto enclose = [](std::array<float, 3> &low,
+                            std::array<float, 3> &high,
+                            const std::array<float, 3> &point) {
+      for (std::size_t axis = 0; axis < 3; ++axis) {
+        low[axis] = std::min(low[axis], point[axis]);
+        high[axis] = std::max(high[axis], point[axis]);
+      }
+    };
+    for (std::uint32_t at = cellStart_[c]; at < cellStart_[c + 1]; ++at) {
+      const Tuft &tuft = tufts_[at];
+      if (tuft.status != Status::Grown && !map) {
+        continue;
+      }
+      const std::uint32_t clut = tuft.uv >> 16;
+      const std::uint32_t page = tuft.page >> 16;
+      auto group = std::ranges::find_if(groups_, [&](const Group &g) {
+        return g.clut == clut && g.page == page;
+      });
+      if (group == groups_.end()) {
+        groups_.push_back({.clut = clut, .page = page});
+        group = groups_.end() - 1;
+      }
+      const std::uint32_t colour =
+          map ? kMapTints[static_cast<std::size_t>(tuft.status)] : tuft.colour;
+      const std::uint32_t tipColour =
+          map ? colour
+              : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
+                    std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
+                    std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
+      const std::uint32_t base = tuft.uv & 0xFFFFu;
+      const std::array<float, 3> anchor{
+          static_cast<float>(tuft.x), static_cast<float>(tuft.y), static_cast<float>(tuft.z)};
+      for (std::size_t index = 0; index < tuft.blades.size(); ++index) {
+        const Blade &blade = tuft.blades[index];
+        const float height = size * blade.height;
+        const float bx = anchor[0] + kTuftSpread * size * blade.cos;
+        const float bz = anchor[2] + kTuftSpread * size * blade.sin;
+        const float by = anchor[1];
+        // The first half stands whole to half the reach and shrinks to nothing at it, so the edge
+        // never pops; the second half thins out between kFullTuft and kThinTuft of it.
+        const bool first = index < kBladesPerTuft / 2;
+        const std::array<std::uint32_t, 3> texels{base + 0x1F00u + blade.column,
+                                                  base + 0x1F00u + blade.column + 3,
+                                                  base + 0x0800u + blade.column + 1};
+        psx::present::CoverTriangle &triangle = cover->triangles.emplace_back();
+        triangle.anchor = anchor;
+        triangle.whole = first ? 0.5f : kFullTuft;
+        triangle.gone = first ? 1.0f : kThinTuft;
+        triangle.group = static_cast<std::uint32_t>(group - groups_.begin());
+        triangle.corners = {{
+            {.base = {bx - half * blade.sin, by, bz + half * blade.cos},
+             .colour = colour,
+             .texel = texels[0] & 0xFFFFu},
+            {.base = {bx + half * blade.sin, by, bz - half * blade.cos},
+             .colour = colour,
+             .texel = texels[1] & 0xFFFFu},
+            {.base = {bx, by, bz},
+             .colour = tipColour,
+             .rise = {blade.lean * height * blade.cos, height, blade.lean * height * blade.sin},
+             .texel = texels[2] & 0xFFFFu},
+        }};
+        enclose(cell.baseLow, cell.baseHigh, triangle.corners[0].base);
+        for (const psx::present::CoverCorner &corner : triangle.corners) {
+          enclose(cell.low,
+                  cell.high,
+                  {corner.base[0] + corner.rise[0],
+                   corner.base[1] + corner.rise[1],
+                   corner.base[2] + corner.rise[2]});
+          enclose(cell.low, cell.high, corner.base);
+          group->uLow = std::min(group->uLow, corner.texel & 0xFFu);
+          group->uHigh = std::max(group->uHigh, corner.texel & 0xFFu);
+          group->vLow = std::min(group->vLow, corner.texel >> 8);
+          group->vHigh = std::max(group->vHigh, corner.texel >> 8);
+        }
+      }
+    }
+    cell.triangles.count =
+        static_cast<std::uint32_t>(cover->triangles.size()) - cell.triangles.first;
+  }
+  lucent::info("vegetation",
+               "cover: {} blades in {} cells, {} texture groups",
+               cover->triangles.size(),
+               cells_.size(),
+               groups_.size());
+  cover_ = std::move(cover);
+  placedMap_ = map;
+}
+
 void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
-  built_.clear();
-  order_.clear();
+  runs_.clear();
   Core &core = frame.core;
   if (facts.levels.empty() || psx::config::enh_int(cv_more_vegetation) == 0) {
     return;
@@ -354,16 +457,23 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     return;
   }
   const std::uint32_t table = core.mem_r32(facts.sectorTable);
+  const bool map = lucent::channel_on("vegetationmap");
   if (levelId != placedLevel_ || table != placedTable_) {
     place(core, facts, *level);
     placedLevel_ = levelId;
     placedTable_ = table;
+    cover_.reset();
   }
-  // An Object: a blade paints over what the ordering table drew before its bin's anchor and writes its depth, as the
-  // guest's own bucket order has it, and a bin's blades draw as one run in the order they were linked.
+  if (!cover_ || map != placedMap_) {
+    build(facts, map);
+  }
+  if (cover_->triangles.empty()) {
+    return;
+  }
+  // An Object: a blade paints over what the ordering table drew before its bin's anchor and writes
+  // its depth, as the guest's own bucket order has it.
   core.depthTest.mark(kBladeSite, psx::present::DepthOrder::Object);
   const float reach = static_cast<float>(psx::config::enh_int(cv_vegetation_distance));
-  const auto size = static_cast<float>(facts.bladeHeight);
   const psx::gte::RotationWords rw = frame.rotation();
   const auto element = [&rw](std::uint32_t index) {
     const std::uint32_t word = rw[index / 2];
@@ -375,13 +485,6 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   for (std::uint32_t i = 0; i < 9; ++i) {
     rot[i] = element(i) / 4096.0f;
   }
-  const float h = static_cast<float>(core.gte().readControl(psx::gte::kH) & 0xFFFFu);
-  const float ofx =
-      static_cast<float>(static_cast<std::int32_t>(core.gte().readControl(psx::gte::kOfx))) /
-      65536.0f;
-  const float ofy =
-      static_cast<float>(static_cast<std::int32_t>(core.gte().readControl(psx::gte::kOfy))) /
-      65536.0f;
   const std::array<float, 3> camera{
       static_cast<float>(static_cast<std::int32_t>(frame.positionWord(0)) >>
                          guest_render_globals::kNearViewShift),
@@ -389,35 +492,137 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                          guest_render_globals::kNearViewShift),
       static_cast<float>(static_cast<std::int32_t>(frame.positionWord(2)) >>
                          guest_render_globals::kNearViewShift)};
-  // The detail pass's view vector of a vertex (guest_terrain_mesh.cpp SectorProjector): the
-  // packing's x and height pair with the camera's second and third words, its z with the first.
-  const auto project = [&](float x, float y, float z) -> std::optional<psx::gte::ProjectedVertex> {
-    const float vx = camera[1] - x;
-    const float vy = camera[2] - y;
-    const float vz = z - camera[0];
-    const float rx = rot[0] * vx + rot[1] * vy + rot[2] * vz;
-    const float ry = rot[3] * vx + rot[4] * vy + rot[5] * vz;
-    const float rz = rot[6] * vx + rot[7] * vy + rot[8] * vz;
-    if (rz < kNearDepth) {
-      return std::nullopt;
+  // The detail pass's view of a vertex (guest_terrain_mesh.cpp SectorProjector): R (cam1 - x,
+  // cam2 - y, z - cam0), so the view is R' p + R (cam1, cam2, -cam0) with R's first two columns
+  // negated.
+  psx::present::SceneCamera view;
+  for (std::size_t r = 0; r < 3; ++r) {
+    view.rotation[r * 3] = -rot[r * 3];
+    view.rotation[r * 3 + 1] = -rot[r * 3 + 1];
+    view.rotation[r * 3 + 2] = rot[r * 3 + 2];
+    view.translation[r] =
+        rot[r * 3] * camera[1] + rot[r * 3 + 1] * camera[2] - rot[r * 3 + 2] * camera[0];
+  }
+  view.focal = static_cast<float>(core.gte().readControl(psx::gte::kH) & 0xFFFFu);
+  view.centreX =
+      static_cast<float>(static_cast<std::int32_t>(core.gte().readControl(psx::gte::kOfx))) /
+      65536.0f;
+  view.centreY =
+      static_cast<float>(static_cast<std::int32_t>(core.gte().readControl(psx::gte::kOfy))) /
+      65536.0f;
+  const std::array<float, 3> eye{camera[1], camera[2], camera[0]};
+  const auto viewOf = [&view](float x, float y, float z) {
+    std::array<float, 3> out{};
+    for (std::size_t r = 0; r < 3; ++r) {
+      out[r] = view.rotation[r * 3] * x + view.rotation[r * 3 + 1] * y +
+               view.rotation[r * 3 + 2] * z + view.translation[r];
     }
-    const float sx = ofx + h * rx / rz;
-    const float sy = ofy + h * ry / rz;
-    if (std::abs(sx) > 1000.0f || std::abs(sy) > 1000.0f) {
-      return std::nullopt;
-    }
-    return psx::gte::ProjectedVertex::nearest(
-        GtePlace{.x = sx, .y = sy, .z = rz, .back = 0.0f, .model = kBladeSite});
+    return out;
   };
-  const std::uint32_t capacity =
-      static_cast<std::uint32_t>(psx::gpu::HostPackets::kPacketCapacity / 2);
-  std::uint32_t inReach = 0;
-  const bool map = lucent::channel_on("vegetationmap");
-  // A blade wholly past one edge of the drawn window is never built.
+  // The drawn window (the title's margins and rows): a cell wholly past it is not drawn.
   const auto left = static_cast<float>(frame.bounds.left());
   const auto right = static_cast<float>(frame.bounds.right());
   const auto top = static_cast<float>(frame.bounds.topRow());
   const auto bottom = static_cast<float>(frame.bounds.bottomRow());
+  const auto cellRange = [&](std::int32_t origin, std::int32_t cells, float centre) {
+    const auto lo = static_cast<std::int32_t>(std::floor((centre - reach - origin) / kCellSize));
+    const auto hi = static_cast<std::int32_t>(std::floor((centre + reach - origin) / kCellSize));
+    return std::pair{std::max(lo, 0), std::min(hi, cells - 1)};
+  };
+  const auto [firstX, lastX] = cellRange(originX_, cellsX_, eye[0]);
+  const auto [firstZ, lastZ] = cellRange(originZ_, cellsZ_, eye[2]);
+  seen_.clear();
+  for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
+    for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
+      const auto index = static_cast<std::uint32_t>(cz * cellsX_ + cx);
+      const Cell &cell = cells_[index];
+      if (cell.triangles.count == 0) {
+        continue;
+      }
+      float gap = 0.0f;
+      for (std::size_t axis = 0; axis < 3; ++axis) {
+        const float d = std::max({cell.low[axis] - eye[axis], 0.0f, eye[axis] - cell.high[axis]});
+        gap += d * d;
+      }
+      if (gap >= reach * reach) {
+        continue;
+      }
+      Seen seen{.cell = index,
+                .near = std::numeric_limits<float>::max(),
+                .far = std::numeric_limits<float>::lowest(),
+                .bound = {std::numeric_limits<float>::max(),
+                          std::numeric_limits<float>::max(),
+                          std::numeric_limits<float>::lowest(),
+                          std::numeric_limits<float>::lowest()}};
+      // Its blades sort by their first base corners' depth; they reach the screen within its box.
+      const auto boxCorner =
+          [](const std::array<float, 3> &low, const std::array<float, 3> &high, std::size_t k) {
+            return std::array<float, 3>{(k & 1) != 0 ? high[0] : low[0],
+                                        (k & 2) != 0 ? high[1] : low[1],
+                                        (k & 4) != 0 ? high[2] : low[2]};
+          };
+      std::array<std::array<float, 3>, 8> corners{};
+      float boxNear = std::numeric_limits<float>::max();
+      for (std::size_t k = 0; k < corners.size(); ++k) {
+        const std::array<float, 3> base = boxCorner(cell.baseLow, cell.baseHigh, k);
+        const float depth = viewOf(base[0], base[1], base[2])[2];
+        seen.near = std::min(seen.near, depth);
+        seen.far = std::max(seen.far, depth);
+        const std::array<float, 3> box = boxCorner(cell.low, cell.high, k);
+        corners[k] = viewOf(box[0], box[1], box[2]);
+        boxNear = std::min(boxNear, corners[k][2]);
+      }
+      if (seen.far < kNearDepth) {
+        continue;
+      }
+      if (boxNear >= kNearDepth) {
+        for (const std::array<float, 3> &p : corners) {
+          const float sx = view.centreX + view.focal * p[0] / p[2];
+          const float sy = view.centreY + view.focal * p[1] / p[2];
+          seen.bound = {std::min(seen.bound[0], sx),
+                        std::min(seen.bound[1], sy),
+                        std::max(seen.bound[2], sx),
+                        std::max(seen.bound[3], sy)};
+        }
+      } else {
+        seen.bound = {left, top, right, bottom};
+      }
+      seen.bound = {std::max(seen.bound[0], left),
+                    std::max(seen.bound[1], top),
+                    std::min(seen.bound[2] + 1.0f, right),
+                    std::min(seen.bound[3] + 1.0f, bottom)};
+      if (seen.bound[0] >= seen.bound[2] || seen.bound[1] >= seen.bound[3]) {
+        continue;
+      }
+      seen_.push_back(seen);
+    }
+  }
+  if (seen_.empty()) {
+    return;
+  }
+  // Farthest first: a run draws the cells its depth spans from its far side in.
+  std::ranges::sort(seen_, [](const Seen &a, const Seen &b) {
+    return a.far != b.far ? a.far > b.far : a.cell < b.cell;
+  });
+  float extent = 0.0f;
+  viewCells_.clear();
+  for (const Seen &seen : seen_) {
+    extent = std::max(extent, seen.far - seen.near);
+    viewCells_.push_back(cells_[seen.cell].triangles);
+  }
+  // A blade sorts by its first base corner's view depth as the guest's terrain does (polygonBin of
+  // four times it): bin b holds depths [kBinDepth b, kBinDepth (b + 1)).
+  constexpr float kBinDepth = 32.0f;
+  const auto binOf = [](float depth) {
+    return std::min(polygonBin(4 * static_cast<std::uint32_t>(std::max(depth, 0.0f)), 0),
+                    depth_bins::kBins - 1);
+  };
+  std::array<bool, depth_bins::kBins> reached{};
+  for (const Seen &seen : seen_) {
+    for (std::uint32_t b = binOf(seen.near); b <= binOf(seen.far); ++b) {
+      reached[b] = true;
+    }
+  }
   // The anchor of each bin: the first packet at or past it. A blade stays in its own bin, so it paints where the
   // guest's ordering table puts the terrain of that depth.
   std::array<std::uint32_t, depth_bins::kBins> anchors{};
@@ -431,161 +636,112 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     }
     return anchors[bin];
   };
-  const float tuftRadius =
-      std::hypot(kTuftSpread + kBladeHalfWidth + (kBladeLeanMin + kBladeLeanSpan) *
-                                                     (kBladeHeightMin + kBladeHeightSpan),
-                 kBladeHeightMin + kBladeHeightSpan) *
-      size;
-  const auto cellRange = [&](std::int32_t origin, std::int32_t cells, float centre) {
-    const auto lo = static_cast<std::int32_t>(std::floor((centre - reach - origin) / kCellSize));
-    const auto hi = static_cast<std::int32_t>(std::floor((centre + reach - origin) / kCellSize));
-    return std::pair{std::max(lo, 0), std::min(hi, cells - 1)};
-  };
-  const auto [firstX, lastX] = cellRange(originX_, cellsX_, camera[1]);
-  const auto [firstZ, lastZ] = cellRange(originZ_, cellsZ_, camera[0]);
-  for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
-    for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
-      const std::size_t cell = static_cast<std::size_t>(cz * cellsX_ + cx);
-      for (std::uint32_t at = cellStart_[cell]; at < cellStart_[cell + 1]; ++at) {
-        const Tuft &tuft = tufts_[at];
-        const bool grows = tuft.status == Status::Grown;
-        if (!grows && !map) {
-          continue;
-        }
-        const float dx = static_cast<float>(tuft.x) - camera[1];
-        const float dy = static_cast<float>(tuft.y) - camera[2];
-        const float dz = static_cast<float>(tuft.z) - camera[0];
-        const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
-        if (distance >= reach) {
-          continue;
-        }
-        ++inReach;
-        // The tuft's blades all lie within tuftRadius of its base: a base whose sphere is behind
-        // the near plane or past one edge of the window by more than its screen radius builds none.
-        {
-          const float vx = camera[1] - static_cast<float>(tuft.x);
-          const float vy = camera[2] - static_cast<float>(tuft.y);
-          const float vz = static_cast<float>(tuft.z) - camera[0];
-          const float rz = rot[6] * vx + rot[7] * vy + rot[8] * vz;
-          if (rz + tuftRadius < kNearDepth) {
-            continue;
-          }
-          if (rz > tuftRadius) {
-            // A point within the radius moves on the screen by at most h R (1 + |r| / rz) / (rz - R).
-            const float rx = rot[0] * vx + rot[1] * vy + rot[2] * vz;
-            const float ry = rot[3] * vx + rot[4] * vy + rot[5] * vz;
-            const float sx = ofx + h * rx / rz;
-            const float sy = ofy + h * ry / rz;
-            const float k = h * tuftRadius / (rz - tuftRadius);
-            const float spreadX = k * (1.0f + std::abs(rx) / rz);
-            const float spreadY = k * (1.0f + std::abs(ry) / rz);
-            if (sx + spreadX < left || sx - spreadX >= right || sy + spreadY < top ||
-                sy - spreadY >= bottom) {
-              continue;
-            }
-          }
-        }
-        // Full height to half the reach, then down to nothing at it, so the edge never pops.
-        const float grown = std::min(1.0f, 2.0f * (1.0f - distance / reach));
-        // The tuft's last blades thin out between kFullTuft and kThinTuft of the reach, so the far
-        // field draws half the blades without a pop.
-        const float thick = std::clamp(
-            (kThinTuft - distance / reach) / (kThinTuft - kFullTuft), 0.0f, 1.0f);
-        for (std::size_t index = 0; index < tuft.blades.size(); ++index) {
-          const Blade &blade = tuft.blades[index];
-          const float blend = index < kBladesPerTuft / 2 ? 1.0f : thick;
-          if (built_.size() == capacity) {
-            break;
-          }
-          if (blend <= 0.0f) {
-            continue;
-          }
-          const float lean = blade.lean;
-          const float height = std::min(grown, blend) * size * blade.height;
-          const float ca = blade.cos;
-          const float sa = blade.sin;
-          const float bx = static_cast<float>(tuft.x) + kTuftSpread * size * ca;
-          const float bz = static_cast<float>(tuft.z) + kTuftSpread * size * sa;
-          const float by = static_cast<float>(tuft.y);
-          const float half = kBladeHalfWidth * size;
-          const auto l = project(bx - half * sa, by, bz + half * ca);
-          const auto r = project(bx + half * sa, by, bz - half * ca);
-          const auto tip = project(bx + lean * height * ca, by + height, bz + lean * height * sa);
-          if (!l || !r || !tip) {
-            continue;
-          }
-          const auto outside = [&](auto edge) {
-            return edge(l->place()) && edge(r->place()) && edge(tip->place());
-          };
-          if (outside([&](const GtePlace &p) { return p.x < left; }) ||
-              outside([&](const GtePlace &p) { return p.x >= right; }) ||
-              outside([&](const GtePlace &p) { return p.y < top; }) ||
-              outside([&](const GtePlace &p) { return p.y >= bottom; })) {
-            continue;
-          }
-          const std::uint32_t bin = std::min(
-              polygonBin(4 * static_cast<std::uint32_t>(l->place().z), 0), depth_bins::kBins - 1);
-          const std::uint32_t anchor = anchorOf(bin);
-          if (anchor == 0) {
-            continue;
-          }
-          const std::uint32_t column = blade.column;
-          const std::uint32_t base = tuft.uv & 0xFFFFu;
-          const std::uint32_t clut = tuft.uv & 0xFFFF0000u;
-          const std::uint32_t tpage = tuft.page & 0xFFFF0000u;
-          const std::uint32_t colour =
-              map ? kMapTints[static_cast<std::size_t>(tuft.status)] : tuft.colour;
-          const std::uint32_t tipColour =
-              map ? colour
-                  : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
-                        std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
-                        std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
-          Built &built = built_.emplace_back();
-          built.anchor = anchor;
-          built.depth = l->place().z;
-          built.triangle = {.corner = {*l, *r, *tip},
-                            .colour = {colour, colour, tipColour},
-                            .texel = {static_cast<std::uint16_t>(base + 0x1F00u + column),
-                                      static_cast<std::uint16_t>(base + 0x1F00u + column + 3),
-                                      static_cast<std::uint16_t>(base + 0x0800u + column + 1)},
-                            .clut = static_cast<std::uint16_t>(clut >> 16),
-                            .texPage = static_cast<std::uint16_t>(tpage >> 16)};
-        }
+  // One run for each stretch of reached bins sharing an anchor, deepest (first walked) first.
+  for (std::uint32_t b = depth_bins::kBins; b-- > 0;) {
+    if (!reached[b] || anchorOf(b) == 0) {
+      continue;
+    }
+    const std::uint32_t anchor = anchorOf(b);
+    const std::uint32_t deepest = b;
+    while (b > 0 && reached[b - 1] && anchorOf(b - 1) == anchor) {
+      --b;
+    }
+    const float nearDepth = kBinDepth * static_cast<float>(b);
+    const float farDepth = deepest == depth_bins::kBins - 1
+                               ? std::numeric_limits<float>::infinity()
+                               : kBinDepth * static_cast<float>(deepest + 1);
+    // The cells it may draw from: those reaching past its near side, whose far side lies within
+    // one cell's depth of its far side.
+    const auto first = std::ranges::partition_point(seen_, [&](const Seen &s) {
+      return s.far >= farDepth + extent;
+    });
+    const auto end = std::ranges::partition_point(seen_, [&](const Seen &s) {
+      return s.far >= nearDepth;
+    });
+    std::array<float, 4> bound{std::numeric_limits<float>::max(),
+                               std::numeric_limits<float>::max(),
+                               std::numeric_limits<float>::lowest(),
+                               std::numeric_limits<float>::lowest()};
+    for (auto at = first; at < end; ++at) {
+      if (at->near < farDepth) {
+        bound = {std::min(bound[0], at->bound[0]),
+                 std::min(bound[1], at->bound[1]),
+                 std::max(bound[2], at->bound[2]),
+                 std::max(bound[3], at->bound[3])};
       }
     }
+    if (bound[0] >= bound[2]) {
+      continue;
+    }
+    runs_.push_back({.anchor = anchor,
+                     .run = {.firstCell = static_cast<std::uint32_t>(first - seen_.begin()),
+                             .cells = static_cast<std::uint32_t>(end - first),
+                             .nearDepth = nearDepth,
+                             .farDepth = farDepth,
+                             .bound = bound}});
   }
-  // A model's parts paint over each other in order: farthest first.
-  order_.resize(built_.size());
-  std::iota(order_.begin(), order_.end(), 0u);
-  std::ranges::sort(order_, [this](std::uint32_t a, std::uint32_t b) {
-    return built_[a].depth != built_[b].depth ? built_[a].depth > built_[b].depth : a < b;
-  });
+  if (runs_.empty()) {
+    return;
+  }
+  view_ = core.coverViews.add({.cover = cover_,
+                               .camera = view,
+                               .eye = eye,
+                               .reach = reach,
+                               .nearest = kNearDepth,
+                               .cells = viewCells_});
+  for (Run &run : runs_) {
+    run.run.view = view_;
+  }
   lucent::debug("vegetation",
-                "camera ({}, {}, {}): {} tufts in reach, {} blades built",
+                "camera ({}, {}, {}): {} cells seen, {} runs",
                 camera[0],
                 camera[1],
                 camera[2],
-                inReach,
-                built_.size());
+                seen_.size(),
+                runs_.size());
 }
 
 void Vegetation::link(Core &core, std::uint32_t root) {
-  if (built_.empty()) {
+  if (runs_.empty()) {
     return;
   }
   // A table flattened before and never walked keeps no stale tufts.
   core.hostPackets.discard(root);
-  // Each anchor's blades go in as one run, farthest first.
-  for (std::size_t at = 0; at < order_.size();) {
-    const std::uint32_t anchor = built_[order_[at]].anchor;
-    run_.clear();
-    for (; at < order_.size() && built_[order_[at]].anchor == anchor; ++at) {
-      run_.push_back(built_[order_[at]].triangle);
-    }
-    core.hostPackets.insertTrianglesAfter(core, root, anchor, run_, kBladeSite);
+  using psx::gpu::HostEntryWords;
+  // The scene and its groups' templates go first, where the walk meets the deepest run: each
+  // template a point (no area) naming its group's page, CLUT and the texels its blades span.
+  const std::uint32_t first = runs_.front().anchor;
+  const auto scene = HostEntryWords::coverScene(
+      {.view = view_, .groups = static_cast<std::uint32_t>(groups_.size())});
+  core.hostPackets.insertAfter(
+      core,
+      root,
+      first,
+      psx::gpu::PacketBuffer<HostEntryWords::kCoverSceneWords>(std::span(scene)).view(),
+      kBladeSite);
+  std::vector<psx::gpu::HostTriangle> templates;
+  const psx::gte::ProjectedVertex point = psx::gte::ProjectedVertex::nearest(
+      GtePlace{.x = 0.0f, .y = 0.0f, .z = kNearDepth, .back = 0.0f, .model = kBladeSite});
+  for (const Group &group : groups_) {
+    templates.push_back({.corner = {point, point, point},
+                         .colour = {0x808080u, 0x808080u, 0x808080u},
+                         .texel = {static_cast<std::uint16_t>(group.uLow | (group.vLow << 8)),
+                                   static_cast<std::uint16_t>(group.uHigh | (group.vHigh << 8)),
+                                   static_cast<std::uint16_t>(group.uLow | (group.vHigh << 8))},
+                         .clut = static_cast<std::uint16_t>(group.clut),
+                         .texPage = static_cast<std::uint16_t>(group.page)});
   }
-  built_.clear();
-  order_.clear();
+  core.hostPackets.insertTrianglesAfter(core, root, first, templates, kBladeSite);
+  for (const Run &run : runs_) {
+    const auto words = HostEntryWords::coverRun(run.run);
+    core.hostPackets.insertAfter(
+        core,
+        root,
+        run.anchor,
+        psx::gpu::PacketBuffer<HostEntryWords::kCoverRunWords>(std::span(words)).view(),
+        kBladeSite);
+  }
+  runs_.clear();
 }
 
 } // namespace spyro::guest_terrain

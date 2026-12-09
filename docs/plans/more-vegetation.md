@@ -119,9 +119,20 @@ and the scenery mobys that are plants (trees, bushes and flowers drawn as mobys 
    of the added draws 10%, memmove 7%, `Vegetation::draw` 4%. Extracting the planner's triangle setup would remove
    only the `addPolygon`/`commit` share, so it was not done. Placement runs once per level (one 425 Minsn present at
    the level's load).
-   **Next cost step:** the remaining +19% exists because the blades are placed on the CPU every present (project,
-   cull, build, plan). The fix is static per-level blade geometry kept on the GPU and transformed there with the
-   camera, so the CPU present cost stops depending on blade count.
+   **On the GPU (2026-12-09):** the blades are static ground cover kept on the GPU (psxport
+   `present::GroundCover`, `render::RecordCover`, `cover.vert`; presentation.md Ground cover). Placement builds the
+   level's cover once: each tuft's four blades as triangles with world corners (the tip a rise from its base), its
+   colour and texels, a texture group per (page, CLUT), grouped in 512-unit cells. Each terrain draw stores a
+   `CoverView` (the draw's camera, so an in-between's replay draws with its blended one), sorts the cells within reach
+   and on the window farthest first, and links one `CoverRun` after the anchor of each stretch of bins the cells' first
+   base corners reach that share an anchor; `cover.vert` keeps a blade only in the run whose depths hold its first base
+   corner (polygonBin of four times it, the guest terrain's), so each blade still draws in its own bin, as an Object.
+   The two fades (`grown` to the reach for the first two blades, `thick` between 0.4 and 0.5 of it for the last two)
+   run on the GPU from the anchor's distance. Stone Hill (`warp 0/1/0`, 2,500 steps, two runs a side, identical
+   within a side): present phase 168.9 G on / 166.1 G off (+1.7%; 199.3 G before), replay 115.0 / 113.9 G, render
+   thread 151.0 / 124.9 G (182.5 G before), GPU draws p99 1,167 / 535 (879 before: a run is one draw per plane it
+   reaches), candidate triangles p99 393 k on the GPU. The CPU's work a present is the cells within reach and the
+   runs; no blade is touched. Placement and the cover's one upload happen at the level's load.
 5. Tables for the remaining levels, then the setting in the menu. **Menu done; Spyro 1 tables done 2026-12-09** (State).
 
 The setting is `more_vegetation` (saved, off by default, `enh_int`, so off in a comparison run);
@@ -141,7 +152,12 @@ identical pictures within a side, and guest RAM after 900 steps is sha256-identi
 build of the lane's base commits, two runs each, presents 300 and 500: identical. Tables were read from the placement census and the spawn
 shots (`lv-sheet.png`); levels 33, 42-44 and 64 were not looked at away from their spawn.
 
-Steps 3 and 4 are drawn; step 4's cost is in State above (next step: blades on the GPU). Step 5, Spyro 1: levels 10 (Artisans
+GPU ground cover (`scratch/veg2/`: `0-1-0-offon.jpg`, `0-2-0-offon.jpg`, Stone Hill and Dark Hollow, off left, on right,
+ires 0, fps60, sink 3840x2160, 900 steps): two runs a side give identical pictures within a side; guest RAM is
+sha256-identical on against off and across runs (`ram-sha256.txt`). Tomba 2 against a build of the lane's base commits,
+two runs each, presents 300 and 500: identical (`tomba/lane-small.jpg`).
+
+Steps 3 and 4 are drawn; step 4's blades are GPU ground cover (cost in step 4). Step 5, Spyro 1: levels 10 (Artisans
 Home), 11, 12, 13, 30, 32, 33, 34, 42, 43, 44, 50, 61 and 64 have tables. Reviewed with no grass to grow: Peace Keepers'
 20-25 (desert, ice), Beast Makers' 40, 41 and 45 (cyan stone, and 45's textures read with a wrong palette in the listing),
 Dream Weavers' 51-55 (mint-green cloud ground that could not be told from lawn on the crops: unreviewed), Gnasty's 60,
