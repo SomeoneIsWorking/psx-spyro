@@ -133,6 +133,14 @@ and the scenery mobys that are plants (trees, bushes and flowers drawn as mobys 
    thread 151.0 / 124.9 G (182.5 G before), GPU draws p99 1,167 / 535 (879 before: a run is one draw per plane it
    reaches), candidate triangles p99 393 k on the GPU. The CPU's work a present is the cells within reach and the
    runs; no blade is touched. Placement and the cover's one upload happen at the level's load.
+   **Fewer draws (2026-12-09):** consecutive cover shapes draw as one, each shape's view and run read from a storage
+   buffer instead of a uniform, and the terrain's depth-group marks are held across a cover draw instead of flushed
+   before it (psxport presentation.md Ground cover). Stone Hill as above: render thread 141.5 G on / 125.2 G off
+   (+13%; it was 151.1 G), GPU draws p99 855 / 535 (1,167 before), pipeline binds p99 855 / 527 (1,151 before); the
+   pictures (Stone Hill presents 4500, 5001, 5502, 5803, 6001 and the run's end, Dark Hollow's end, two runs a side) and guest RAM are
+   identical to before the change (`scratch/veg3/`). The rest is about two draws and two pipeline switches a cover
+   draw while blades keep their bins (the terrain is a depth group, the cover an Object), each switch costing SDL's
+   descriptor-set rewrite.
 5. Tables for the remaining levels, then the setting in the menu. **Menu done; Spyro 1 tables done 2026-12-09** (State).
 
 The setting is `more_vegetation` (saved, off by default, `enh_int`, so off in a comparison run);
