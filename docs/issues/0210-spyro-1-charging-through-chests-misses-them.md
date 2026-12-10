@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: closed (2026-10-27). Owner: `titles/spyro1/core/moby/native_moby_collision.cpp` (`testBoxShape`).
 
 ## Observed
-Player report `20261023-181631-charging-through-chests-goes-through-them-instea`, pad frame 6795: Spyro charges into a
+Player report `20261023-181631`, pad frame 6795: Spyro charges into a
 basket chest (moby class 194) and passes through it; the chest stays whole.
 
 ## Reproduction

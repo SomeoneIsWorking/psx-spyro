@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: closed (2026-10-27). Owner: `titles/spyro1/render/portals.cpp` (`Portals`).
 
 ## Observed
-Player report `20261023-181428-portal-effect-gets-clipped`, pad frame 2463, mark x 0-10% y 22-40%: when the camera is
+Player report `20261023-181428`, pad frame 2463, mark x 0-10% y 22-40%: when the camera is
 inside a level portal's sky, the left margin shows the hub's terrain instead of the portal's sky.
 
 ## Reproduction

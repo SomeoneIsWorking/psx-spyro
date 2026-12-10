@@ -7,11 +7,11 @@ updated: 2026-12-05
 ---
 # 0263 — Spyro 1 frame rate
 
-User, 2026-12-03, Fedora (feedback report `20261203-201140-frame-rate-issues`, Spyro the Dragon): frame rate problems
+User, 2026-12-03, Fedora (feedback report `20261203-201140`, Spyro the Dragon): frame rate problems
 
 ## Reproduction
 
-The report folders (`~/.config/psxport/bug-reports/20261203-201140-frame-rate-issues` and the others named) hold the screenshot the user marked (`screen.png`),
+The report folders (`~/.config/psxport/bug-reports/20261203-201140` and the others named) hold the screenshot the user marked (`screen.png`),
 the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
 
 Status: open (2026-12-05). Owner: psxport's per-frame host cost (psxport plan 0219, psx-tomba issue 0105), not a

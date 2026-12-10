@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: fixed (2026-10-28). The backdrop fills the margins, and the pause in-betweens are composed (border lines below). Owner: `titles/spyro1/render/pause_backdrop.*` over psxport's read-back texture (`docs/presentation.md`).
 
 ## Observed
-Player report `20261023-181349-menu-judder-and-wide-margins`, pad frame 1501: in the pause menu the area outside the
+Player report `20261023-181349`, pad frame 1501: in the pause menu the area outside the
 retail 512-wide picture is flat green, while gameplay fills it. The same report notes judder on the menu.
 
 ## Cause
