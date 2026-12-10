@@ -19,7 +19,7 @@ Where retail's OT order itself pops an object over terrain, that is the oracle-e
 
 ## The report
 
-USER, 2026-09-19: in Spyro, gems that should be behind terrain draw on top.
+User, 2026-09-19: in Spyro, gems that should be behind terrain draw on top.
 
 This is a user-observed regression against the running product and outranks every contradictory
 local measurement below. Nothing here argues it away; what follows is only which explanations have
@@ -267,7 +267,7 @@ Both cores show Spyro at the same screen position and pose and the same camera, 
 two cores having diverged into different world states. The gems are being PLACED wrongly: the same
 records, drawn at the wrong world positions.
 
-That reframes the user's report. Gems drawn over terrain they belong behind are what a
+That reframes the user's report. gems behind terrain drawing on top is what a
 mis-placed gem looks like from the player's seat — a gem whose recovered position puts it in front
 of geometry it belongs behind. The depth buffer is doing exactly what it is told with the position
 it is given; the position is what is wrong. This is consistent with issue 0111's recorded residual,

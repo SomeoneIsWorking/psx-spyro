@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: resolved (Spyro 1). Owner: `titles/spyro1/core/frame/transition_skip.cpp`.
 
 ## Observed
-USER, 2026-11-17: skipping the screen just before play lets the Start press carry over and
+User, 2026-11-17: skipping the screen just before play lets the Start press carry over and
 open the pause menu; the first dragon cutscene cannot be skipped.
 
 ## Reproduced

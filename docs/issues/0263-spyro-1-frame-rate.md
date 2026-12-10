@@ -27,4 +27,4 @@ in psxport.
 
 ## Transcripts (2026-12-05)
 
-The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 report that Tomba! 2 still performs terribly is the same cost. Stays open.
+The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 Tomba! 2 still performs terribly is the same cost. Stays open.

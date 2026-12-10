@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0264 — Spyro 1 flicker
 
-User, 2026-12-03, Fedora (feedback report `20261203-201154-flicker`, Spyro the Dragon): "flicker"
+User, 2026-12-03, Fedora (feedback report `20261203-201154-flicker`, Spyro the Dragon): flicker (report title)
 
 ## Reproduction
 
