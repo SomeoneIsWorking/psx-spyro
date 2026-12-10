@@ -24,7 +24,7 @@ python3 tools/drive.py gameplay --hold up --hold-frames 90 --tap circle --after 
   --log scratch/logs/flame-session.log
 ```
 
-The operator reported it as "[quote removed]"; flaming and walking both end at the
+The operator reported a crash when Spyro breathes fire; flaming and walking both end at the
 same guest state, so the reported input is not the discriminator — entering GS_Dragon is.
 
 ## Root cause
@@ -148,7 +148,7 @@ painter-object preflight of the NEXT producer and the frame aborted with "enviro
 
 Measured after both fixes, over one breath in Artisans: parts 8, tips 8, ribbon quads 8..160, tip
 rejections 0..24 of 32, and the census decaying back to zero as the flame dies. `scratch/screenshots/
-flame.ppm` shows the flame drawn in front of Spyro. The operator's "[quote removed]" is
+flame.ppm` shows the flame drawn in front of Spyro. The operator's fire-breath crash is
 still the stage-8 abort below, not this one — the flame was not wired in when they saw it — but a
 player who breathes fire now gets a flame instead of nothing.
 
@@ -560,7 +560,7 @@ This issue records stage 8 (GS_Dragon). Stage 2 is a different producer with the
 stage=2/3/2 triple says the selector, not a transient, is what is unhandled.
 
 Consequence worth naming: this aborts the ORACLE, not just play. The picture oracle reported
-"[quote removed]" and then fell back to comparing its
+"native REPL exited (code 139) while waiting for '80000000:'" and then fell back to comparing its
 scripted checkpoints, so a run that looks like it produced comparisons actually lost its requested
 route first. Any picture evidence from a run that also contains this fatal must be re-read with that
 in mind -- including the 51.89% save_picker and 18.50% playing differences that run reported, which
@@ -610,7 +610,7 @@ partially implemented. The dispatch either recognises a stage or aborts, so this
 inventory, not a progress measure. It also says nothing about whether a route REACHES a given arm;
 that is a separate question per replay.
 
-Correction to this issue's earlier note: it said the abort "[quote removed]". That
+Correction to this issue's earlier note: it said the abort "aborts the ORACLE, not just play". That
 holds for the specific run recorded there, but it should not be read as every oracle run being at
 risk -- other picture-oracle runs over the same title completed 4,951 frames without hitting it. A
 run is at risk only if its route reaches one of the eight arms above.
@@ -618,7 +618,7 @@ run is at risk only if its route reaches one of the eight arms above.
 ## RESOLVED 2026-09-20 — stage 8 is reached during gameplay and renders, measured rather than assumed
 
 The documented repro at the top of this issue now exits 0. On its own that means nothing: this issue
-already warned that an inventory "[quote removed]", and a
+already warned that an inventory "says nothing about whether a route REACHES a given arm", and a
 clean run is equally consistent with a working dragon producer and with a run that never met a
 dragon. The log could not tell them apart — it records no stage selectors at all.
 
