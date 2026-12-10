@@ -1,11 +1,11 @@
 ---
 id: 0260
-title: Skippable sequences should skip earlier
+title: Skips arrive late
 status: open
 created: 2026-12-02
 updated: 2026-12-05
 ---
-# 0260 — Skippable sequences should skip earlier
+# 0260 — Skips arrive late
 
 User, 2026-12-02 (device not named): Spyro's skippable sequences should skip earlier.
 
