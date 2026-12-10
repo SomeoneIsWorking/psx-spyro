@@ -1,11 +1,11 @@
 ---
 id: 0262
-title: Spyro 1 screen should be skippable earlier
+title: Spyro 1 skip arrives late
 status: resolved
 created: 2026-12-05
 updated: 2026-12-05
 ---
-# 0262 — Spyro 1 screen should be skippable earlier
+# 0262 — Spyro 1 skip arrives late
 
 User, 2026-12-03, Fedora (feedback report `20261203-201221`, Spyro the Dragon): should skip earlier
 

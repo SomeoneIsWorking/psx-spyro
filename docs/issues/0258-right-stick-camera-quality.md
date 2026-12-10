@@ -1,11 +1,11 @@
 ---
 id: 0258
-title: The right-stick camera is not good
+title: Right-stick camera quality
 status: open
 created: 2026-12-02
 updated: 2026-12-05
 ---
-# 0258 — The right-stick camera is not good
+# 0258 — Right-stick camera quality
 
 User, 2026-12-02 (device not named): Spyro's stick camera is not good.
 

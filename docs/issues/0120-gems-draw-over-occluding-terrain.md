@@ -1,6 +1,6 @@
 ---
 id: 120
-title: User reports gems drawing on top of terrain that should occlude them
+title: Gems draw over terrain that should occlude them
 status: resolved
 related: 0105 (actor-vs-actor depth order, 5.07%). NOT established as the cause of this issue: that instrument walks retail's moby list and cannot see terrain. Both stay open until one measurement connects them.
 symptom: PARTLY FIXED 2026-09-19 — the missing world ordering bin is recovered and verified (415/415 authored bins match retail, r=+1.0000 with range), but the VISIBLE symptom is unchanged because the GPU depth test uses per-vertex pzToOrd(viewZ), which is degenerate across range (0.022290 vs 0.022285 for ranges 15197 vs 8336). in Spyro, gems that should be behind terrain draw on top (user, 2026-09-19) — REPRODUCED at the framebuffer: at f2400 of artisans-arrival, 116 px show a violet object in the native where the console shows grass (reverse direction only 41 px). Separately, retail's moby walker shows a 5.07% actor-vs-actor depth-order disagreement, which is issue 0105; that instrument cannot see terrain and does not evidence this symptom
@@ -327,7 +327,7 @@ shows red, or the gems on this row come from the paired-actor renderer rather th
 
 This is a denominator, not a verdict: the row is one scanline, and the captured frame is not
 guaranteed to be among the 10,615 reported (the row probe reports per render-queue frame, the
-capture is taken at the end of the play segment). Do not read it as "[quote removed]".
+capture is taken at the end of the play segment). Do not read it as "the shaded queue is innocent".
 Read it as: the next measurement should be on a
 `PSXPORT_ACTOR_SCENE_ORACLE=1 PSXPORT_ACTOR_SCENE_ORACLE_CLASS=83` run, which matches native and
 retail primitives by geometry and NAMES the producer of every unmatched one — exactly the question
@@ -513,8 +513,8 @@ the product, 2,666 reported frames at that row, 18,256 pixel-probe lines.
 
 The instrument reports the other answer, so its positives mean something: of the 2,666 rows, **191
 reported `0 of 19 pixel(s) covered`**, two reported partial coverage (12 and 15 of 19), and the rest
-reported 19 of 19. It distinguishes "[quote removed]" from "[quote removed]"
-— the uncovered case prints `------`, never black.
+reported 19 of 19. It distinguishes "nothing in the queue covered this pixel" from "something dark
+covered it" — the uncovered case prints `------`, never black.
 
 Who wins that row, over every reported frame:
 
@@ -628,8 +628,8 @@ Read `r_moby.s` 0x80022DA8-0x80022DB8:
 ```
 
 `max(TRZ - 256, 0) * 4` is exactly what the recipe implements, so the FORMULA is right. What is
-wrong is the operand: the recipe's own comment says "[quote removed]"
-, and that approximation makes the bias equal the quantity it is subtracted from. Retail
+wrong is the operand: the recipe's own comment says "TRZ is approximated by the actor's view-Z
+origin", and that approximation makes the bias equal the quantity it is subtracted from. Retail
 derives TRZ through 0x80022CCC-0x80022D18 -- a doubling, then an optional GTE `GPF` scaled by the
 byte at `0x57($fp)` and shifted right 5 -- before it reaches `ctc2`. The port skips all of that.
 
@@ -882,8 +882,8 @@ loses wherever two producers meet.
 
 ### FALSIFIED: a per-producer near plane
 
-`proj_params.h` documents exactly this failure ("[quote removed]"
-) and
+`proj_params.h` documents exactly this failure ("a frame in which producers disagree puts their faces
+on two different depth scales in ONE shared D32 buffer -- the shape of a wrong-occlusion report") and
 ships `PSXPORT_DEBUG=projplane` for it. Run over the same replay, 40,000 observations:
 
 ```
@@ -916,8 +916,8 @@ mechanism: it was 4 on all 200,000 faces (5 distinct mobys), moving the bin by a
 Within an authored painter domain the replay key IS the order -- it is retail's own OT, now verified
 655/655 -- so the depth buffer must only separate BINS and never contradict them. The framework
 already does exactly this for `sort_key` items: `rq_apply_ot_lifo_depths` gives a whole bucket one
-band depth, and its comment says why ("[quote removed]"
-). `frame_renderer_queue.cpp:1903` excludes `it.painter_object`, and every Spyro prim carries
+band depth, and its comment says why ("the depth buffer stops being a second opinion that has to be
+argued with"). `frame_renderer_queue.cpp:1903` excludes `it.painter_object`, and every Spyro prim carries
 one, so no Spyro face has ever reached it.
 
 Falsifier for the fix: the `ord x bin` table above must collapse to ONE constant across all eight
@@ -926,8 +926,8 @@ producers, the `8016F0C8` / `8016FA10` pair must invert to match retail, and the
 
 ### Instrument defect found while doing this
 
-`ProjParams::reportProjH` is documented in `proj_params.h` as saying "[quote removed]"
-, so that "they all agree" and "nobody measured" are different answers. The implementation
+`ProjParams::reportProjH` is documented in `proj_params.h` as saying "which plane was installed by
+whom", so that "they all agree" and "nobody measured" are different answers. The implementation
 prints only `projH {} -> {}` with no owner, so a run in which one producer never installs a plane is
 indistinguishable from one where all agree. The verdict above survives that gap only because the
 distribution is two-valued and every CHANGED line is a 0 -> 341 first install.
@@ -1103,11 +1103,11 @@ chasing a quantity that cannot reach the picture.
 ```
 
 computed from the submitted per-vertex depth. That number ranks nothing the player sees, and reading
-it as a remaining defect is what produced the "[quote removed]" section above and
+it as a remaining defect is what produced the "eight scales, one shared D32 buffer" section above and
 a day of work on a fix that moved no pixel. The tool now prints, immediately under the rate, that an
 authored painter domain's submitted depth does not reach the picture and that the authored-bin
 comparison is the one that decides -- and, when the bins are 100%, that the drawn order matches
-retail rather than the old "[quote removed]".
+retail rather than the old "look at the ordering rule and the depth buffer instead".
 
 ### What is still open
 
