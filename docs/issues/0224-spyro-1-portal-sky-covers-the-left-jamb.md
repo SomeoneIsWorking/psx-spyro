@@ -29,7 +29,7 @@ top-left inner face along a diagonal; on, the inner faces draw whole and the sky
 frame and the in-between.
 
 ## Observed
-Player report `20261031-174318-geometry-disappering`, pad frame 3009, mark x 27-39% y 15-52%: the left side of the
+Player report `20261031-174318`, pad frame 3009, mark x 27-39% y 15-52%: the left side of the
 Toasty portal arch disappears. The report's `psx.png` is a later frame than `screen.png`; its motion frames show the
 jamb steady.
 

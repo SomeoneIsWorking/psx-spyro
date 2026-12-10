@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0262 — Spyro 1 screen should be skippable earlier
 
-User, 2026-12-03, Fedora (feedback report `20261203-201221-should-be-skippable-earlier`, Spyro the Dragon): should skip earlier
+User, 2026-12-03, Fedora (feedback report `20261203-201221`, Spyro the Dragon): should skip earlier
 
 Status: fixed (2026-12-05). Owner: `titles/spyro1/core/frame/transition_skip.cpp` (`DragonApproach`).
 

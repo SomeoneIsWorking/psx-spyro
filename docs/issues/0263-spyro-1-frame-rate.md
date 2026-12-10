@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0263 — Spyro 1 frame rate
 
-User, 2026-12-03, Fedora (feedback report `20261203-201140-frame-rate-issues`, Spyro the Dragon): frame rate problems
+User, 2026-12-03, Fedora (feedback report `20261203-201140`, Spyro the Dragon): frame rate problems
 
 ## Reproduction
 

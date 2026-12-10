@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: closed, retail behaviour (2026-10-28, console compared). Owner: the guest's camera follow.
 
 ## Observed
-Player report `20261023-181541-textures-close-to-camera-may-vibrate-when-walkin`, pad frame 5285, mark x 36-58%
+Player report `20261023-181541`, pad frame 5285, mark x 36-58%
 y 79-94%: the path stones right in front of the camera shimmer while Spyro walks.
 
 ## Reproduction
