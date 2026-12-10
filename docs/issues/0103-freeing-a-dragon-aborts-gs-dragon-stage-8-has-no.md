@@ -24,7 +24,7 @@ python3 tools/drive.py gameplay --hold up --hold-frames 90 --tap circle --after 
   --log scratch/logs/flame-session.log
 ```
 
-The operator reported it as "crashes when you breathe fire"; flaming and walking both end at the
+The operator reported a crash when Spyro breathes fire; flaming and walking both end at the
 same guest state, so the reported input is not the discriminator — entering GS_Dragon is.
 
 ## Root cause
@@ -148,7 +148,7 @@ painter-object preflight of the NEXT producer and the frame aborted with "enviro
 
 Measured after both fixes, over one breath in Artisans: parts 8, tips 8, ribbon quads 8..160, tip
 rejections 0..24 of 32, and the census decaying back to zero as the flame dies. `scratch/screenshots/
-flame.ppm` shows the flame drawn in front of Spyro. The operator's "crashes when you breathe fire" is
+flame.ppm` shows the flame drawn in front of Spyro. The operator's fire-breath crash is
 still the stage-8 abort below, not this one — the flame was not wired in when they saw it — but a
 player who breathes fire now gets a flame instead of nothing.
 
