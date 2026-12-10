@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0263 — Spyro 1 frame rate
 
-User, 2026-12-03, Fedora (feedback report `20261203-201140-frame-rate-issues`, Spyro the Dragon): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-201140-frame-rate-issues`, Spyro the Dragon): frame rate problems
 
 ## Reproduction
 
@@ -27,4 +27,4 @@ in psxport.
 
 ## Transcripts (2026-12-05)
 
-The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 "[quote removed]" is the same cost. Stays open.
+The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 Tomba! 2 still performs terribly is the same cost. Stays open.

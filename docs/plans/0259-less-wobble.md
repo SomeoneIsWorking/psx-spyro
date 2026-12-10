@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0259 — Less wobble
 
-User, 2026-12-02 (Fedora): "[quote removed]". Spyro 1, 2 and 3.
+User, 2026-12-02 (Fedora): real shadows and less wobble for Spyro. Spyro 1, 2 and 3.
 
 The wobble is the PlayStation's: textures warp across large near polygons because the record renderer interpolates
 texture coordinates in screen space as the console does (`noperspective` in psxport's `record.vert`/`record.frag`;

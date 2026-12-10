@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0252 — Right-stick camera (G007)
 
-User, 2026-11-13: "[quote removed]".
+User, 2026-11-13: Spyro gets a free right-stick camera.
 
 ## Prior art
 

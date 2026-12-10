@@ -114,4 +114,4 @@ does. A screen with no such exit stays unskippable and is recorded here.
 
 ## Transcripts (2026-12-05)
 
-The transcripts hold the user's 2026-11-12 "[quote removed]" (under Not wanted) and the 2026-12-02 "[quote removed]" (issue 0260); nothing says the screens left here are done. Stays open.
+The transcripts hold the user's 2026-11-12 fades and death respawns need no skip (under Not wanted) and the 2026-12-02 Spyro's skippable sequences should skip earlier (issue 0260); nothing says the screens left here are done. Stays open.

@@ -78,7 +78,7 @@ Not yet the projection unit and not the scale byte. The next discriminators, in 
 
 ## 2026-09-19: a USER saw this, and a third hypothesis the list above does not have
 
-A user reported "[quote removed]" (issue 0120).
+A user reported in Spyro, gems that should be behind terrain draw on top (issue 0120).
 Chasing that symptom produced a new measurement of THIS issue: the same instrument, the same shape
 of disagreement, and this time the worst pair is a GEM.
 

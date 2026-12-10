@@ -11,7 +11,7 @@ Status: fixed (2026-11-25, psxport 7f0b2db9 and 97c979ac). Owner: psxport `Picke
 (`docs/plans/static-title-picker.md`).
 
 ## Observed
-User report 2026-11-21 ("[quote removed]"): the selector showed Spyro 1 and Spyro 2 side
+User report 2026-11-21 (the selector should split three ways, not two): the selector showed Spyro 1 and Spyro 2 side
 by side, with no panel for Spyro 3, although the bottom band named all three.
 
 ## Fix

@@ -117,4 +117,4 @@ opening counter, and no run since shows the Atlas opening landing halfway. Open 
 
 ## Transcripts (2026-12-05)
 
-On 2026-11-12 the user said of the old issue list: "[quote removed]" and "[quote removed]"; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "partial". What is left, the Spyro 3 Atlas opening, was found by an agent run, not reported by the user; the transcripts hold no user report of it. Closed under that instruction.
+On 2026-11-12 the user said of the old issue list: the old issues are ancient and probably gone, so clear the list and new bugs come through the bug report tool; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "partial". What is left, the Spyro 3 Atlas opening, was found by an agent run, not reported by the user; the transcripts hold no user report of it. Closed under that instruction.

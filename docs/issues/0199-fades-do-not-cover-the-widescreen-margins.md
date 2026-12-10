@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: fixed
 
 ## Observed
-USER, 2026-10-20: "[quote removed]". At 16:9 a fade darkens the 4:3 centre, and
+User, 2026-10-20: fades do not cover the widescreen margins. At 16:9 a fade darkens the 4:3 centre, and
 the margins either side stay at full brightness.
 
 ## Reproduction

@@ -58,4 +58,4 @@ which producer draws the tree and the grass polygon that retail lets cover its b
 
 ## Transcripts (2026-12-05)
 
-On 2026-11-12 the user said of the old issue list: "[quote removed]" and "[quote removed]"; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "fixed (2026-11-04)". The terrain fix is at HEAD (psxport `record_raster_setup.cpp` depth groups); what is left, a far tree trunk at Stone Hill `0/1/3`, was found by an agent run and no user report names it. Closed under that instruction.
+On 2026-11-12 the user said of the old issue list: the old issues are ancient and probably gone, so clear the list and new bugs come through the bug report tool; that pass deleted the open issues created before 2026-11-11 (951a269d) but missed this one, whose status line then read "fixed (2026-11-04)". The terrain fix is at HEAD (psxport `record_raster_setup.cpp` depth groups); what is left, a far tree trunk at Stone Hill `0/1/3`, was found by an agent run and no user report names it. Closed under that instruction.

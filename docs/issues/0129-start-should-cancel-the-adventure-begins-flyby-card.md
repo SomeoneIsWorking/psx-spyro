@@ -10,7 +10,7 @@ created: 2026-09-19
 
 ## Requested
 
-Operator, 2026-09-19: "[quote removed]".
+Operator, 2026-09-19: these screens should be skippable with Start.
 
 ## The screen
 
@@ -48,8 +48,8 @@ thing the no-bandaid rule names outright.
 
 Extend `spyro1::TransitionSkip` (`titles/spyro1/core/frame/transition_skip.*`), which already owns
 exactly this decision for two other screens and whose header states the contract: a cancellation
-"[quote removed]"
-.
+"performs exactly the terminal write the screen's own guest owner performs when that screen ends
+naturally".
 
 - New `Cancellation::CutsceneTransitionFlyby`.
 - `classify` authorises it when `stage == 13`, `m_Mode == TSM_Demo`, `m_State == TSS_Active`,
@@ -159,7 +159,7 @@ The card seen from boot at frame 3550 is not the card this issue is about. Two p
   and enters `TSM_Demo` with `m_DemoType = 2` (`TSD_DemoLevel`). That is the attract demo, whose level
   comes from `g_DemoLevelIds` and which then plays back recorded input under `g_DemoMode`.
 - A new game: `gamestates/init.c:736-738` enters `TSM_Demo` with `m_DemoType = TSD_Level`. That is the
-  "[quote removed]" flyby the user presses Start on, and it is what
+  "THE ADVENTURE BEGINS" flyby the user presses Start on, and it is what
   `Cancellation::CutsceneTransitionFlyby` handles. The route measured 2026-09-19 (arrival 760 fields
   earlier) exercised exactly this path.
 

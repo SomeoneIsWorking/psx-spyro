@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: fixed headless; the real-window check (real-time pacing, the player's display resolution) is still owed
 
 ## Observed
-USER, 2026-10-20: "[quote removed]".
+User, 2026-10-20: the title select is poor in resolution, speed and size.
 
 ## Known owners
 - Speed: psxport 0162. A panel showed a retained copy refreshed on a gate (about 2 Hz visible).
@@ -22,8 +22,8 @@ USER, 2026-10-20: "[quote removed]".
 Close this only after the selector is checked in a real window at the player's display resolution.
 
 ## Not integrated
-USER, 2026-10-20: "[quote removed]"
-.
+User, 2026-10-20: the title select is visibly external to
+the game (RmlUi does not work there) and should be part of the engine.
 
 The selector is a host layer drawn outside a game session (`psx::host::PickerSession` and
 `PickerComposite`), so the in-game RmlUi menu, settings and input are absent there. The fix is that the

@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0258 — Real shadows
 
-User, 2026-12-02 (Fedora): "[quote removed]", after asking for sun, clouds
+User, 2026-12-02 (Fedora): real shadows and less wobble for Spyro, after asking for sun, clouds
 and real shadows in Tomba! 2 (psx-tomba plan 0069). Spyro 1, 2 and 3.
 
 ## Design
@@ -32,7 +32,7 @@ presents, nothing else changes; off is unchanged. Cost against the off run (`per
 
 Asked whether casters come from the geometry the camera already drew (cheap, but back faces and off-screen objects
 are culled for the camera, so a shadow changes shape as the camera turns and an object just off screen casts nothing)
-or from a second draw for the light, the user chose the second draw only ("B only", Fedora). So each present also
+or from a second draw for the light, the user chose the second draw only (the second draw only, Fedora). So each present also
 re-runs the title's draw section in the replay sandbox with the camera inputs set to a camera at the light, looking
 along it at the field around the camera's view: the guest's own culls then keep what the light sees, and that run's
 polygons, at their places and view depth from the light, are the shadow map's depth. Receivers look a pixel's view

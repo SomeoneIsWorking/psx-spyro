@@ -10,7 +10,7 @@ updated: 2026-12-05
 Status: fixed
 
 ## Requested
-USER, 2026-10-20: "Remove dithering".
+User, 2026-10-20: remove dithering.
 
 ## Cause
 psxport's record raster applied gpu.c's 4x4 ordered dither in `shaders_gpu/record.frag`, so shaded and

@@ -10,8 +10,8 @@ updated: 2026-12-05
 Status: resolved (Spyro 1); Spyro 2 is issue 0204, Spyro 3 is issue 0205
 
 ## Observed
-USER, 2026-10-20: "[quote removed]"
-.
+User, 2026-10-20: only the transition after the new-game cutscene skips; the one before
+it does not.
 
 Start skips the screen after the new-game cutscene (`TransitionSkip`, issue 0129). The transition from
 New Game into the cutscene ignores Start.

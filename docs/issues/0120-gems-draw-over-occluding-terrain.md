@@ -3,7 +3,7 @@ id: 120
 title: User reports gems drawing on top of terrain that should occlude them
 status: resolved
 related: 0105 (actor-vs-actor depth order, 5.07%). NOT established as the cause of this issue: that instrument walks retail's moby list and cannot see terrain. Both stay open until one measurement connects them.
-symptom: PARTLY FIXED 2026-09-19 — the missing world ordering bin is recovered and verified (415/415 authored bins match retail, r=+1.0000 with range), but the VISIBLE symptom is unchanged because the GPU depth test uses per-vertex pzToOrd(viewZ), which is degenerate across range (0.022290 vs 0.022285 for ranges 15197 vs 8336). "[quote removed]" (user, 2026-09-19) — REPRODUCED at the framebuffer: at f2400 of artisans-arrival, 116 px show a violet object in the native where the console shows grass (reverse direction only 41 px). Separately, retail's moby walker shows a 5.07% actor-vs-actor depth-order disagreement, which is issue 0105; that instrument cannot see terrain and does not evidence this symptom
+symptom: PARTLY FIXED 2026-09-19 — the missing world ordering bin is recovered and verified (415/415 authored bins match retail, r=+1.0000 with range), but the VISIBLE symptom is unchanged because the GPU depth test uses per-vertex pzToOrd(viewZ), which is degenerate across range (0.022290 vs 0.022285 for ranges 15197 vs 8336). in Spyro, gems that should be behind terrain draw on top (user, 2026-09-19) — REPRODUCED at the framebuffer: at f2400 of artisans-arrival, 116 px show a violet object in the native where the console shows grass (reverse direction only 41 px). Separately, retail's moby walker shows a 5.07% actor-vs-actor depth-order disagreement, which is issue 0105; that instrument cannot see terrain and does not evidence this symptom
 state_items: S019, S020
 tags: render,depth,occlusion,oracle
 created: 2026-09-19
@@ -19,7 +19,7 @@ Where retail's OT order itself pops an object over terrain, that is the oracle-e
 
 ## The report
 
-USER, 2026-09-19: "[quote removed]"
+User, 2026-09-19: in Spyro, gems that should be behind terrain draw on top.
 
 This is a user-observed regression against the running product and outranks every contradictory
 local measurement below. Nothing here argues it away; what follows is only which explanations have
@@ -267,7 +267,7 @@ Both cores show Spyro at the same screen position and pose and the same camera, 
 two cores having diverged into different world states. The gems are being PLACED wrongly: the same
 records, drawn at the wrong world positions.
 
-That reframes the user's report. "[quote removed]" is what a
+That reframes the user's report. gems behind terrain drawing on top is what a
 mis-placed gem looks like from the player's seat — a gem whose recovered position puts it in front
 of geometry it belongs behind. The depth buffer is doing exactly what it is told with the position
 it is given; the position is what is wrong. This is consistent with issue 0111's recorded residual,

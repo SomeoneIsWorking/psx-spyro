@@ -7,7 +7,7 @@ updated: 2026-12-05
 ---
 # 0261 — Spyro 1 screen not skippable
 
-User, 2026-12-03, Fedora (feedback report `20261203-201045-should-be-able-to-skip-this-part-too`, Spyro the Dragon): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-201045-should-be-able-to-skip-this-part-too`, Spyro the Dragon): this part should be skippable too
 
 Status: fixed (2026-12-05). Owner: `titles/spyro1/core/frame/transition_skip.cpp` (`TitleIntroFlyby`).
 
