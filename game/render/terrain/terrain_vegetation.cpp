@@ -28,6 +28,8 @@
 namespace spyro::guest_terrain {
 namespace {
 
+constexpr lucent::Channel kVegetationChannel{"vegetation"};
+
 psx::config::Var<long> cv_more_vegetation("more_vegetation", 0, psx::config::kSaved);
 // Tufts per million square vertex units of a grown face.
 psx::config::Var<long> cv_vegetation_density("vegetation_density", 400, psx::config::kSaved);
@@ -379,22 +381,29 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
     originZ_ = minZ;
     cellsX_ = (maxX - minX) / kCellSize + 1;
     cellsZ_ = (maxZ - minZ) / kCellSize + 1;
-    std::ranges::stable_sort(tufts_, {}, [this](const Tuft &t) { return cellOf(t.x, t.z); });
     cellStart_.assign(static_cast<std::size_t>(cellsX_ * cellsZ_) + 1, 0);
     for (const Tuft &tuft : tufts_) {
       ++cellStart_[cellOf(tuft.x, tuft.z) + 1];
     }
     std::partial_sum(cellStart_.begin(), cellStart_.end(), cellStart_.begin());
+    std::vector<std::uint32_t> next(cellStart_.begin(), cellStart_.end() - 1);
+    std::vector<Tuft> sorted(tufts_.size());
+    for (Tuft &tuft : tufts_) {
+      sorted[next[cellOf(tuft.x, tuft.z)]++] = tuft;
+    }
+    tufts_ = std::move(sorted);
   }
   const auto tally = [&census](Status status) {
     return census[static_cast<std::size_t>(status)];
   };
   lucent::info("vegetation",
-               "level {}: {} tufts grown; dropped {} on no collision, {} on water, {} on a "
+               "level {}: {} tufts grown in {}x{} cells; dropped {} on no collision, {} on water, {} on a "
                "special surface, {} steep, {} at {} objects, {} beside a path, {} translucent; {} "
                "on paths; {} collision triangles",
                level.level,
                tally(Status::Grown),
+               cellsX_,
+               cellsZ_,
                tally(Status::Bare),
                tally(Status::Water),
                tally(Status::Special),
@@ -414,6 +423,10 @@ std::size_t Vegetation::cellOf(std::int32_t x, std::int32_t z) const {
 
 void Vegetation::build(const VegetationFacts &facts, bool map) {
   auto cover = std::make_shared<psx::present::GroundCover>();
+  cover->triangles.reserve(
+      kBladesPerTuft * static_cast<std::size_t>(std::ranges::count_if(tufts_, [map](const Tuft &t) {
+        return map || t.status == Status::Grown;
+      })));
   groups_.clear();
   cells_.assign(static_cast<std::size_t>(cellsX_) * static_cast<std::size_t>(cellsZ_), {});
   const auto size = static_cast<float>(facts.bladeHeight);
@@ -676,7 +689,6 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   viewCells_.clear();
   for (const Seen &seen : seen_) {
     extent = std::max(extent, seen.far - seen.near);
-    viewCells_.push_back(cells_[seen.cell].triangles);
   }
   // A blade sorts by its first base corner's view depth as the guest's terrain does (polygonBin of
   // four times it): bin b holds depths [kBinDepth b, kBinDepth (b + 1)).
@@ -718,8 +730,8 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     const float farDepth = deepest == depth_bins::kBins - 1
                                ? std::numeric_limits<float>::infinity()
                                : kBinDepth * static_cast<float>(deepest + 1);
-    // The cells it may draw from: those reaching past its near side, whose far side lies within
-    // one cell's depth of its far side.
+    // The cells whose depths overlap its own, farthest first: each run lists its own, so a cell
+    // reaches the GPU once for each run it can draw in.
     const auto first = std::ranges::partition_point(seen_, [&](const Seen &s) {
       return s.far >= farDepth + extent;
     });
@@ -730,8 +742,10 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                                std::numeric_limits<float>::max(),
                                std::numeric_limits<float>::lowest(),
                                std::numeric_limits<float>::lowest()};
+    const auto firstCell = static_cast<std::uint32_t>(viewCells_.size());
     for (auto at = first; at < end; ++at) {
       if (at->near < farDepth) {
+        viewCells_.push_back(cells_[at->cell].triangles);
         bound = {std::min(bound[0], at->bound[0]),
                  std::min(bound[1], at->bound[1]),
                  std::max(bound[2], at->bound[2]),
@@ -742,8 +756,8 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       continue;
     }
     runs_.push_back({.anchor = anchor,
-                     .run = {.firstCell = static_cast<std::uint32_t>(first - seen_.begin()),
-                             .cells = static_cast<std::uint32_t>(end - first),
+                     .run = {.firstCell = firstCell,
+                             .cells = static_cast<std::uint32_t>(viewCells_.size()) - firstCell,
                              .nearDepth = nearDepth,
                              .farDepth = farDepth,
                              .bound = bound}});
@@ -762,22 +776,36 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   for (Run &run : runs_) {
     run.run.view = view_;
   }
+  // Blades in the cells seen, and the candidates the runs hand the GPU.
+  std::size_t blades = 0;
+  std::size_t candidates = 0;
+  if (kVegetationChannel.enabled()) {
+    for (const Seen &seen : seen_) {
+      blades += cells_[seen.cell].triangles.count;
+    }
+    for (const psx::present::CoverCell &cell : viewCells_) {
+      candidates += cell.count;
+    }
+  }
   lucent::debug("vegetation",
-                "camera ({}, {}, {}): {} cells seen, {} runs",
+                "camera ({}, {}, {}): {} cells seen, {} runs, {} triangles seen, {} candidates",
                 camera[0],
                 camera[1],
                 camera[2],
                 seen_.size(),
-                runs_.size());
+                runs_.size(),
+                blades,
+                candidates);
 }
 
 void Vegetation::move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view) {
   constexpr float kPhasePerField = 0.045f;
   const std::uint64_t field = core.game->timing.displayField();
-  view.wind = {static_cast<float>(std::fmod(static_cast<double>(field) * kPhasePerField, 6283.185307)),
-               kSwayAmplitude,
-               0.0f,
-               0.0f};
+  view.wind = {
+      static_cast<float>(std::fmod(static_cast<double>(field) * kPhasePerField, 6283.185307)),
+      kSwayAmplitude,
+      0.0f,
+      0.0f};
   if (facts.player == 0) {
     return;
   }

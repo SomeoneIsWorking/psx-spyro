@@ -119,7 +119,7 @@ private:
   static std::array<Blade, kBladesPerTuft> bladesOf(std::uint32_t seed);
   // Tufts are kept in cells of kCellSize vertex units: a draw reads only those within reach, and
   // the cover draws a cell's blades in each depth bin the cell spans.
-  static constexpr std::int32_t kCellSize = 512;
+  static constexpr std::int32_t kCellSize = 128;
   [[nodiscard]] std::size_t cellOf(std::int32_t x, std::int32_t z) const;
   // A cell's blades in the cover, the box they stand in and the box of their first base corners,
   // which sort them into bins (vertex units).

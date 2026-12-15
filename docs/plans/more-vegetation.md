@@ -199,6 +199,18 @@ fields 20 apart differs by 5.8 grey levels on and 0.0 off). Cost, `PSXPORT_DEBUG
 (23.6 Minsn), render thread p99 35.0 -> 38.3 Minsn. Spyro 2 and 3 get the lawn classifier and sway, no bend (no
 player word in their facts yet) and keep their old object test.
 
+**Cost cut (2026-12-15).** A run drew every cell whose far side lay within the largest cell's depth span of its
+own, and a 512-unit cell spans about 18 of the 32-unit bins, so Stone Hill's start handed the GPU 541k candidate
+blades for 30.6k in reach (17.7x). Cells are now 128 units (`kCellSize`), and each run lists only the cells whose
+depths overlap its own (`viewCells_` per run; `vegetation` channel: triangles seen, candidates). Stone Hill: 61k
+candidates, GPU triangles p99 598k to 67k; Summer Forest 351k to 281k; Spyro 3's Sunny Villa start has no lawn in
+reach. CPU per present is unchanged (31 Minsn p50). The picture differs from 512-unit cells only in which of two
+blades sharing a bin draws first (279 of 8.3M pixels), and is identical across runs (`scratch/fwcheck/vs_*`). The
+level-load placement went from 2,491 to 1,595 Minsn at Stone Hill: the collision lookup's grid is 512 world units,
+not 4096 (`vegetation_ground.cpp`), tufts are scattered into cells by their counts instead of stable-sorted, and the
+cover is reserved. The rest is building the cover's 2M triangles (128 bytes each, 256 MB at Stone Hill), one
+frame; under host load it once outran the 3 s watchdog (`scratch/fwcheck/vs_run_b/run.log`).
+
 ## Proof
 
 On each step-2 level, reached through its warp: frames with the setting on and off showing tufts only on

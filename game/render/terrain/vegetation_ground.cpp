@@ -19,8 +19,8 @@ constexpr std::int32_t kCoordinateShift = 4;
 constexpr std::uint8_t kSurfaceMask = 0x3F;
 // At or above this 8-bit slope Spyro slides (open-spyro SLOPE_STEEP; Spyro 2 0x80035E44).
 constexpr double kSteepSlope = 0x17;
-// The lookup grid's cell, world units: a triangle's corners lie within 255 steps of its first.
-constexpr std::int32_t kCellShift = 12;
+// The lookup grid's cell, world units; a triangle is filed in every cell its box touches.
+constexpr std::int32_t kCellShift = 9;
 
 std::int32_t signedField(std::uint32_t word, std::uint32_t low, std::uint32_t bits) {
   return static_cast<std::int32_t>(word << (32 - low - bits)) >> (32 - bits);
