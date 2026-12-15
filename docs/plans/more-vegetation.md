@@ -147,6 +147,58 @@ The setting is `more_vegetation` (saved, off by default, `enh_int`, so off in a 
 `vegetation_density` (tufts per million square vertex units) and `vegetation_distance` (vertex units)
 are its config knobs. Blade size is the image's `VegetationFacts::bladeHeight`.
 
+## Lawn rework (2026-12-15, Spyro 1 first)
+
+The user found the vegetation not what they hoped and pointed at the z3d-mods lawn as the model (z3d-mods
+`docs/plans/3d-vegetation.md` "Lawn grass drawn by the host GPU", issue 0001): dense blades over every grass
+ground, drawn by the host GPU in few grouped draws, swaying, and parting under the player's feet.
+
+What carries over, and how Spyro's version differs from the table-driven one above:
+
+- **Which ground is grass: from the level's data, not a list.** The reviewed `grows` tables go. Placement decides
+  per terrain face: the face's full-bright texel tile is read from VRAM through the record's own page and CLUT
+  (`textureOf` already names the record; `VegetationFacts::fullBright` its pair), its opaque texels' mean colour is
+  multiplied by the face's own vertex colour (the terrain shades texel x colour / 128, so a white tile tinted
+  green by vertex colours counts, as Stone Hill's near lawn does), and the face is lawn when that colour is green
+  (green clearly above red and blue). Then the existing collision tests still apply: no collision under the tuft,
+  water, special surface, steeper than the walkable slope and objects drop it, as before. The `paths` tables stay
+  as exclusions only; a level without a table now grows lawn too. (Spyro 1's collision triangles carry no
+  ground-type byte: its special-surface index marks only spiders, supercharge, invisible walls, portals and
+  electricity, so the texture is the game's only record of what a ground is.)
+- **Density.** z3d-mods puts a tuft of 80 blades per 1 to 400 square units around the eye with a level of detail
+  by distance (450 units whole, 900 half, 1500 quarter). Spyro's: six blades a tuft (the first three shrink to
+  nothing at the reach, the others thin out at 0.4-0.5 of it, as now), `vegetation_density` default raised
+  from 48 to 400 tufts per million square vertex units (eight times the tufts, twelve times the blades) and the
+  reach (`vegetation_distance`) cut from 0x1400 to 0xA00 so the candidates stay near a million a present. Cost is bounded because tufts are static GPU
+  cover read by cell; the check is `PSXPORT_DEBUG=perf` GPU draws and triangles against the setting off.
+- **Sway.** `cover.vert` offsets each blade's tip (a corner with a rise) sideways by two travelling waves over the
+  lawn, scaled by the tip's height, phase from the display field the draw is made in (so in-betweens move with it).
+  Amplitude and speed are config knobs.
+- **Bending under Spyro.** Spyro's planted position is sampled per field into a trail of eight points, a point added
+  when he has moved a blade height since the last, each fading out over about half a second. Each draw hands the
+  GPU the trail (cover coordinates plus its strength): a tuft within a foot's radius leans away from the point by
+  up to its blade's height and sinks by a third, by the strongest point, not the sum (z3d-mods issue 0001:
+  summed overlap flattened a swath like a tank; too weak showed nothing).
+- **Framework.** psxport `present::CoverView` gains `wind` and `feet`, `RecordCover::Draw` and `cover.vert` read
+  them; only Spyro draws cover, so no other title is touched. Static cover and its single upload are unchanged.
+- **Proof.** Stone Hill, ires 0, fps60, 3840x2160 unpaced: crops off and on; two frames a second apart for
+  sway; Spyro standing in lawn after a walk for the trail; `perf` lines on against off.
+
+### Built, Spyro 1 (2026-12-15)
+
+Lawn is read from each face's own tile and vertex colour (`tileMean`, `lawnColour`); a level without a table grows
+lawn; the grown census of Artisans Home is 50,828 tufts at density 240. The objects test is off for Spyro 1: the
+cull spheres of its mobys (3,000 view units for high decorations, 900-1,100 for props at ground level) swallowed the
+whole start area, and a prop in the grass is no defect. Sway and bend are `cover.vert`'s (`CoverView::wind`, `bend`,
+`feet`; `Vegetation::move` samples Spyro's position per display field).
+Evidence (`scratch/shadows/`, Artisans Home through `warp Artisans/Stone Hill/portal`, ires 0, fps60, 3840x2160,
+unpaced): `veg_off_s.png` and `veg_final_s.png` (off and on), `walk_crop.png` (Spyro walking toward the camera, two
+frames 25 fields apart: blades lean away from his feet), `sway_on` against `sway_off` (the lawn region between two
+fields 20 apart differs by 5.8 grey levels on and 0.0 off). Cost, `PSXPORT_DEBUG=perf`, `veg_off.log` against
+`veg_final.log`: GPU draws p99 479 -> 679, candidate triangles p99 6.3k -> 1,589k, CPU present p50 unchanged
+(23.6 Minsn), render thread p99 35.0 -> 38.3 Minsn. Spyro 2 and 3 get the lawn classifier and sway, no bend (no
+player word in their facts yet) and keep their old object test.
+
 ## Proof
 
 On each step-2 level, reached through its warp: frames with the setting on and off showing tufts only on

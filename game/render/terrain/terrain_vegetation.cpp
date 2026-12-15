@@ -1,6 +1,8 @@
 #include "render/terrain/terrain_vegetation.h"
 
 #include "core.h"
+#include "game.h"
+#include "gpu_device.h"
 #include "enhancement_gate.h"
 #include "gte_registers.h"
 #include "host_entry_words.h"
@@ -28,9 +30,9 @@ namespace {
 
 psx::config::Var<long> cv_more_vegetation("more_vegetation", 0, psx::config::kSaved);
 // Tufts per million square vertex units of a grown face.
-psx::config::Var<long> cv_vegetation_density("vegetation_density", 48, psx::config::kSaved);
+psx::config::Var<long> cv_vegetation_density("vegetation_density", 400, psx::config::kSaved);
 // How far from the camera tufts are drawn, in vertex units; they shrink to nothing toward it.
-psx::config::Var<long> cv_vegetation_distance("vegetation_distance", 0x1400, psx::config::kSaved);
+psx::config::Var<long> cv_vegetation_distance("vegetation_distance", 0xA00, psx::config::kSaved);
 const psx::config::Registration kRegistration{
     cv_more_vegetation, cv_vegetation_density, cv_vegetation_distance};
 const std::array<const char *, 2> kOffOn{"Off", "On"};
@@ -56,6 +58,14 @@ constexpr float kNearDepth = 96.0f;
 // The shares of a tuft's reach it keeps all its blades to and drops its second half of them from.
 constexpr float kFullTuft = 0.4f;
 constexpr float kThinTuft = 0.5f;
+// The sway's amplitude as a share of a tip's height; the player's trail: a point per this many blade heights moved, fading
+// over this many fields; and how far a foot parts the lawn (blade heights), how far a tip leans away and how much it sinks.
+constexpr float kSwayAmplitude = 0.22f;
+constexpr float kFootStep = 0.8f;
+constexpr float kTrailFields = 40.0f;
+constexpr float kBendRadius = 1.4f;
+constexpr float kBendLean = 0.85f;
+constexpr float kBendSink = 0.35f;
 // The blades' draw site and model: KSEG2, where no guest function or render-list entry lies.
 constexpr std::uint32_t kBladeSite = 0xC0000000u;
 
@@ -125,6 +135,57 @@ std::uint32_t textureOf(Core &core, const VegetationFacts &facts, std::uint32_t 
   return core.mem_r32(record + polygon::kDraw) & kTextureRecordMask;
 }
 
+// A record's full-bright 32x32 tile's mean colour, 5 bits a channel over its opaque texels, read through the record's page and CLUT
+// from VRAM; (0, 0, 0) where it has none.
+std::array<float, 3> tileMean(Core &core, std::uint32_t uv, std::uint32_t page) {
+  const std::span<const std::uint16_t> vram = core.gpuDevice().vram().all();
+  constexpr std::uint32_t kWidth = 1024;
+  const std::uint32_t tpage = page >> 16;
+  const std::uint32_t clut = uv >> 16;
+  const std::uint32_t mode = (tpage >> 7) & 3u;
+  const std::uint32_t px = (tpage & 0xFu) * 64u;
+  const std::uint32_t py = ((tpage >> 4) & 1u) * 256u;
+  const std::uint32_t cx = (clut & 0x3Fu) * 16u;
+  const std::uint32_t cy = (clut >> 6) & 0x1FFu;
+  const std::uint32_t u0 = uv & 0xFFu;
+  const std::uint32_t v0 = (uv >> 8) & 0xFFu;
+  std::array<float, 3> sum{};
+  float opaque = 0.0f;
+  for (std::uint32_t j = 0; j < 32; j += 4) {
+    for (std::uint32_t i = 0; i < 32; i += 4) {
+      const std::uint32_t u = (u0 + i) & 0xFFu;
+      const std::uint32_t y = (py + ((v0 + j) & 0xFFu)) & 511u;
+      std::uint32_t colour = 0;
+      if (mode == 2) {
+        colour = vram[y * kWidth + ((px + u) & (kWidth - 1))];
+      } else {
+        const std::uint16_t word = vram[y * kWidth + ((px + (mode == 0 ? u / 4 : u / 2)) & (kWidth - 1))];
+        const std::uint32_t index = mode == 0 ? (word >> (4 * (u & 3u))) & 0xFu : (word >> (8 * (u & 1u))) & 0xFFu;
+        colour = vram[(cy & 511u) * kWidth + ((cx + index) & (kWidth - 1))];
+      }
+      if (colour == 0) {
+        continue;
+      }
+      sum[0] += static_cast<float>(colour & 31u);
+      sum[1] += static_cast<float>((colour >> 5) & 31u);
+      sum[2] += static_cast<float>((colour >> 10) & 31u);
+      opaque += 1.0f;
+    }
+  }
+  if (opaque == 0.0f) {
+    return {};
+  }
+  return {sum[0] / opaque, sum[1] / opaque, sum[2] / opaque};
+}
+
+// Whether a ground's colour (its tile's mean times its face's vertex colour, 0x80 the texel as is) is lawn: green well above red and blue.
+bool lawnColour(const std::array<float, 3> &tile, std::uint32_t face) {
+  const float r = tile[0] * static_cast<float>(face & 0xFFu);
+  const float g = tile[1] * static_cast<float>((face >> 8) & 0xFFu);
+  const float b = tile[2] * static_cast<float>((face >> 16) & 0xFFu);
+  return g > 5.0f * 128.0f && g > 1.15f * r && g > 1.25f * b;
+}
+
 } // namespace
 
 const psx::game::TitleIntSetting &moreVegetationSetting() {
@@ -150,8 +211,15 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
   const std::uint32_t table = core.mem_r32(facts.sectorTable);
   const std::uint32_t count = core.mem_r32(facts.sectorTable + 4);
   const std::uint32_t textures = core.mem_r32(facts.textureTable);
-  const auto grows = [&level](std::uint32_t texture) {
-    return std::ranges::find(level.grows, texture) != level.grows.end();
+  tileColours_.clear();
+  // A face is lawn by its own ground: its tile's colour through the face's vertex colour, read from the level's data.
+  const auto grows = [&](std::uint32_t texture, std::uint32_t face) {
+    auto tile = tileColours_.find(texture);
+    if (tile == tileColours_.end()) {
+      const std::uint32_t pair = textures + texture * facts.recordSize + facts.fullBright;
+      tile = tileColours_.emplace(texture, tileMean(core, core.mem_r32(pair), core.mem_r32(pair + 4))).first;
+    }
+    return lawnColour(tile->second, face);
   };
   const auto isPath = [&level](std::uint32_t texture) {
     return std::ranges::find(level.paths, texture) != level.paths.end();
@@ -180,7 +248,10 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
     for (std::uint32_t r = sector.records; r < sector.end; r += polygon::kSize) {
       const std::uint32_t texture = textureOf(core, facts, r);
       const bool path = isPath(texture);
-      if (!path && !grows(texture)) {
+      const std::uint32_t colourWord = core.mem_r32(r + polygon::kColours);
+      const std::uint32_t colour =
+          core.mem_r32(sector.colours + ((colourWord >> 22) & 0x3FCu)) & 0xFFFFFFu;
+      if (!path && (texture == 0xFFFFFFFFu || !grows(texture, colour))) {
         continue;
       }
       const PackedIndices ids(core.mem_r32(r + polygon::kIndices));
@@ -199,9 +270,6 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
                  })) {
         status = Status::BesidePath;
       }
-      const std::uint32_t colourWord = core.mem_r32(r + polygon::kColours);
-      const std::uint32_t colour =
-          core.mem_r32(sector.colours + ((colourWord >> 22) & 0x3FCu)) & 0xFFFFFFu;
       const std::uint32_t pair = textures + texture * facts.recordSize + facts.fullBright;
       const std::uint32_t uv = core.mem_r32(pair);
       const std::uint32_t page = core.mem_r32(pair + 4);
@@ -452,10 +520,10 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     return;
   }
   const std::uint32_t levelId = core.mem_r32(facts.levelId);
-  const auto level = std::ranges::find(facts.levels, levelId, &VegetationLevel::level);
-  if (level == facts.levels.end()) {
-    return;
-  }
+  // A level without a table still grows lawn; the table only names its paths.
+  const auto found = std::ranges::find(facts.levels, levelId, &VegetationLevel::level);
+  const VegetationLevel none{.level = levelId};
+  const auto level = found == facts.levels.end() ? &none : &*found;
   const std::uint32_t table = core.mem_r32(facts.sectorTable);
   const bool map = lucent::channel_on("vegetationmap");
   if (levelId != placedLevel_ || table != placedTable_) {
@@ -683,12 +751,14 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   if (runs_.empty()) {
     return;
   }
-  view_ = core.coverViews.add({.cover = cover_,
-                               .camera = view,
-                               .eye = eye,
-                               .reach = reach,
-                               .nearest = kNearDepth,
-                               .cells = viewCells_});
+  psx::present::CoverView shown{.cover = cover_,
+                                .camera = view,
+                                .eye = eye,
+                                .reach = reach,
+                                .nearest = kNearDepth,
+                                .cells = viewCells_};
+  move(core, facts, shown);
+  view_ = core.coverViews.add(std::move(shown));
   for (Run &run : runs_) {
     run.run.view = view_;
   }
@@ -699,6 +769,45 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                 camera[2],
                 seen_.size(),
                 runs_.size());
+}
+
+void Vegetation::move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view) {
+  constexpr float kPhasePerField = 0.045f;
+  const std::uint64_t field = core.game->timing.displayField();
+  view.wind = {static_cast<float>(std::fmod(static_cast<double>(field) * kPhasePerField, 6283.185307)),
+               kSwayAmplitude,
+               0.0f,
+               0.0f};
+  if (facts.player == 0) {
+    return;
+  }
+  const auto size = static_cast<float>(facts.bladeHeight);
+  // The player's world x, y, z are the cover's z, x and y, a quarter the scale.
+  constexpr std::uint32_t shift = guest_render_globals::kNearViewShift;
+  const std::array<float, 3> here{
+      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player + 4)) >> shift),
+      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player + 8)) >> shift),
+      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player)) >> shift)};
+  const auto flat = [](const std::array<float, 3> &a, const std::array<float, 3> &b) {
+    return std::hypot(a[0] - b[0], a[2] - b[2]);
+  };
+  if (!trail_.empty() && (flat(trail_.back().at, here) > 40.0f * size || field < trail_.back().field)) {
+    trail_.clear();
+  }
+  if (trail_.empty() || (field != trail_.back().field && flat(trail_.back().at, here) > kFootStep * size)) {
+    trail_.push_back({.at = here, .field = field});
+    if (trail_.size() >= psx::present::kCoverFeet) {
+      trail_.erase(trail_.begin());
+    }
+  }
+  view.bend = {kBendRadius * size, kBendLean, kBendSink, 0.0f};
+  std::size_t foot = 0;
+  for (const Foot &past : trail_) {
+    const float age = static_cast<float>(field - std::min(field, past.field)) / kTrailFields;
+    const float press = std::clamp(1.0f - age, 0.0f, 1.0f);
+    view.feet[foot++] = {past.at[0], past.at[1], past.at[2], press};
+  }
+  view.feet[foot] = {here[0], here[1], here[2], 1.0f};
 }
 
 void Vegetation::link(Core &core, std::uint32_t root) {

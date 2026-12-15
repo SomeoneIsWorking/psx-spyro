@@ -137,8 +137,7 @@ inline constexpr spyro::guest_terrain::Facts kSharedFacts{
                     .deathPlanes = guest::kDeathPlaneTable,
                     .levelIndex = guest::kLevelIndex,
                 },
-            .objects = guest::kLevelMobys,
-            .objectRadius = actors::boundingRadius,
+            .player = guest::kSpyro,
             .levels = kVegetationLevels,
         },
 };

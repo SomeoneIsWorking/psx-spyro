@@ -14,6 +14,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <unordered_map>
 #include <vector>
 
 class Core;
@@ -45,6 +46,8 @@ struct VegetationFacts {
   // him.
   std::uint32_t bladeHeight = 0;
   VegetationGroundFacts ground;
+  // The player's position, three world words (x, y, z), 0 where the title has none: the lawn parts under it.
+  std::uint32_t player = 0;
   // The level's objects: the word holding its first 0x58-byte record (flag byte +0x48 negative
   // skipped, -1 after the last; Spyro 1's actor mode byte reads the same), and each one's bounding
   // radius in view units as its walk culls by, 0 for none. Nothing grows inside it at the level's
@@ -92,7 +95,7 @@ private:
       0xFF00FFu,
       0x1010FFu,
       0x303030u};
-  static constexpr std::size_t kBladesPerTuft = 4;
+  static constexpr std::size_t kBladesPerTuft = 6;
   // A blade's shape, fixed by its tuft's seed: its heading, lean and height share, and the texel
   // column it is cut from.
   struct Blade {
@@ -171,6 +174,16 @@ private:
   };
   std::vector<Seen> seen_;
   std::vector<psx::present::CoverCell> viewCells_;
+  // Where the player has stood lately, newest last, each with the display field it was sampled in.
+  struct Foot {
+    std::array<float, 3> at{};
+    std::uint64_t field = 0;
+  };
+  std::vector<Foot> trail_;
+  // The motion the draw hands the cover: the sway's phase and amplitude, the bend's numbers, the trail as feet.
+  void move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view);
+  // The tile mean colours of the texture records seen, by record.
+  std::unordered_map<std::uint32_t, std::array<float, 3>> tileColours_;
 };
 
 } // namespace spyro::guest_terrain
