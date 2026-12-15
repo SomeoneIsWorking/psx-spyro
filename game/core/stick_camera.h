@@ -6,6 +6,7 @@
 #include "title_settings.h"
 
 #include <cstdint>
+#include <optional>
 
 class Core;
 
@@ -36,6 +37,27 @@ struct StickLook {
 // 0x140 down into the bias), but not inverted: stick up lowers the camera to look up. No higher
 // than straight overhead.
 StickLook stickLook(const Core &core, std::int32_t elevation);
+
+// The camera the stick left (issue 0258): the follow's pull back behind Spyro stays off until he
+// moves with the stick untouched for the `right_stick_camera_hold_ms` grace. L2/R2, the game's
+// refusals and its scripted cameras drop it at once.
+class StickHold {
+public:
+  // The stick moved the camera this tick.
+  void touched(const Core &core);
+  void drop() {
+    touched_.reset();
+  }
+  [[nodiscard]] bool on() const {
+    return touched_.has_value();
+  }
+  // Whether the pull stays off this tick; `moving`: Spyro's state picks the camera mode that
+  // trails him.
+  bool holds(const Core &core, bool moving);
+
+private:
+  std::optional<std::uint64_t> touched_; // the display field of the last touch
+};
 
 // The settings row: Off / On, on by default.
 const psx::game::TitleIntSetting &rightStickCameraSetting();

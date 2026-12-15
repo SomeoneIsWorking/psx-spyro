@@ -1,9 +1,9 @@
 ---
 id: 0252
 title: Right-stick camera (G007)
-status: in-progress
+status: done
 created: 2026-11-13
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 # 0252 — Right-stick camera (G007)
 
@@ -76,3 +76,8 @@ User, 2026-11-13: Spyro gets a free right-stick camera.
 Phases 1 and 2 are built (722aa232, 64fb0f60) and the settings row exists (`rightStickCameraSetting`,
 `game/core/runtime.cpp`); phase 3's docs are not written (no state row). The user's reports on it are issues 0258 and
 0265.
+
+## Status (2026-12-15)
+
+Phase 3 done: state row S040. Release behaviour decided with the user's report 0258: the camera holds until Spyro
+moves with the stick at rest for the `right_stick_camera_hold_ms` grace.

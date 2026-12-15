@@ -6,6 +6,7 @@
 #include "spyro1/core/guest_globals.h"
 #include "spyro1/core/guest_gp.h"
 #include "core/native_execution.h"
+#include "core/session.h"
 
 #include <cstdint>
 
@@ -887,6 +888,7 @@ void walkCameraEye(Core *c) {
 // leaves, and it is the last call, so neither register is assigned here.
 void resetCameraToSphericalPreset(Core *c) {
   markDrawCut(*c);
+  spyro::session(*c).stickHold.drop();
   const SpilledRegisters entry(c, c->r[29]);
   c->r[29] -= kPresetFrameBytes;
   std::uint32_t &s0 = c->r[16];

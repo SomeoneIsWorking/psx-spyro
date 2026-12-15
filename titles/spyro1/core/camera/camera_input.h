@@ -18,12 +18,15 @@ struct StickPan {
   std::optional<std::int32_t> base;
   // The stick wrote this frame's manual yaw.
   bool yawing = false;
+  // Where the eye ended last tick while the stick's hold is on (issue 0258).
+  std::optional<std::int32_t> heldYaw;
 };
 
 void registerCameraInputOverrides(Core &core);
 
 // After UpdateGameplayCamera's walk (0x80034480): the yaw a wall withheld from the spring's eye
-// `commandedYaw` while the stick turns the camera, kept as a pan of the view.
+// `commandedYaw` while the stick turns the camera, kept as a pan of the view; and where the eye
+// ended, which the stick's hold keeps.
 void noteOrbitShortfall(Core &core, std::uint32_t commandedYaw);
 
 } // namespace spyro1::native

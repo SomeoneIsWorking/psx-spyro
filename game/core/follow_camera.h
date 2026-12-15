@@ -3,7 +3,8 @@
 // camera+0x150, and step the camera on the error between the target row and the current one,
 // computed by S2 0x8001DB58 / S3 0x8001241C for the camera's own error step and for a level's. The
 // stick's x writes that override as a shoulder does; its y raises the target row's elevation for
-// that computation only, so the game's own target is never changed.
+// that computation only, so the game's own target is never changed. While the stick's hold is on
+// (StickHold) the computed azimuth error is zero, so the follow does not pull the camera back.
 #pragma once
 
 #include <cstdint>

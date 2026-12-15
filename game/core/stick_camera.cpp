@@ -4,6 +4,7 @@
 #include "enhancement_gate.h"
 #include "game.h"
 #include "host_input.h"
+#include "field_rate.h"
 
 #include <algorithm>
 #include <array>
@@ -14,7 +15,9 @@ namespace spyro {
 namespace {
 
 psx::config::Var<long> cv_right_stick_camera("right_stick_camera", 1, psx::config::kSaved);
-const psx::config::Registration kRegistration{cv_right_stick_camera};
+// How long the stick must rest, with Spyro moving, before the follow pulls the camera back.
+psx::config::Var<long> cv_hold_ms("right_stick_camera_hold_ms", 1500, psx::config::kSaved);
+const psx::config::Registration kRegistration{cv_right_stick_camera, cv_hold_ms};
 
 const std::array<const char *, 2> kOffOn{"Off", "On"};
 const psx::game::TitleIntSetting kSetting{.id = "right_stick_camera",
@@ -51,6 +54,23 @@ StickLook stickLook(const Core &core, std::int32_t elevation) {
     return {.elevation = -kLookSplit, .bias = kLookSplit + look};
   }
   return {.elevation = std::min(look, std::max(0, kOverhead - elevation)), .bias = 0};
+}
+
+void StickHold::touched(const Core &core) {
+  touched_ = core.game->timing.displayField();
+}
+
+bool StickHold::holds(const Core &core, bool moving) {
+  if (!touched_) {
+    return false;
+  }
+  const auto graceFields = static_cast<std::uint64_t>(psx::config::enh_int(cv_hold_ms)) *
+                           psx::frame::FIELD_RATE_NTSC_MILLIHZ / 1'000'000u;
+  if (moving && core.game->timing.displayField() - *touched_ >= graceFields) {
+    drop();
+    return false;
+  }
+  return true;
 }
 
 const psx::game::TitleIntSetting &rightStickCameraSetting() {

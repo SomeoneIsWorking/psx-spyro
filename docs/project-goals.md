@@ -166,8 +166,9 @@ Success conditions:
 
 - Right stick left/right orbits the camera around Spyro continuously, at a rate proportional to the
   deflection. Up/down raises and lowers it within the bounds the game's own camera keeps.
-- Release leaves the camera where the player put it until the game's own follow logic, or a press of
-  L1/R1 (recentre), takes it back. The original buttons keep working.
+- Released, the camera holds where the player put it, however long Spyro stands. Once he moves with the stick
+  at rest for a grace (1.5 s, a setting), the game's own follow eases it back behind him at its own rate. L2/R2,
+  the game's refusals and its scripted cameras take over at once. The original buttons keep working.
 - It drives the game's own camera inputs (its target angle and height), so collision, cuts and
   60 fps interpolation follow on their own, and it works the same at 16:9 and 21:9.
 - It is a saved setting, on by default, off under oracle comparison.
@@ -177,7 +178,7 @@ Constraints and non-goals:
 - The stick is read through the port's pad owner; nothing writes host input into guest pad words.
 - No detached debug free-fly camera; cutscenes, flybys and scripted shots stay as authored.
 
-Related state: none yet; plan `docs/plans/0252-right-stick-camera.md`.
+Related state: S040; plan `docs/plans/0252-right-stick-camera.md`.
 ## G008 — Continue
 
 When a save exists, the title menu's first option is "Continue", selected by default, and it loads the newest
