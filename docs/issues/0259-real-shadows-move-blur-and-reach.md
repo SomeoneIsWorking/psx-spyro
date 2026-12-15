@@ -1,9 +1,9 @@
 ---
 id: 0259
 title: "Real shadows: tree shadows move with the player, Spyro's is too blurry, the distance is wrong"
-status: open
+status: resolved
 created: 2026-12-02
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 # 0259 — Real shadows: tree shadows move with the player, Spyro's is too blurry, the distance is wrong
 
@@ -28,3 +28,12 @@ Still open: Spyro's own shadow is too blurry, and the shadow distance.
 ## Transcripts (2026-12-05)
 
 The transcripts show the moving-shadow fix (2026-12-03, recorded above) and no user check of it; blur and distance have no work. Stays open.
+
+## Resolved (2026-12-15)
+
+All three threads are closed. Still casters' shadows: the parallel light on a world-fixed grid (2026-12-03, above).
+Spyro's blur and the reach: issue 0266, the user's later report of the same two (psxport 528b436f: a near cascade of
+2560 world units either side of the light's axis for Spyro-sized casters, a far one at `real_shadows_reach`; psx-spyro
+1ef02395). Checked on HEAD at the Artisans start with `real_shadows=1` (ires 0, 3840x2160 sink, unpaced), Spyro
+walking toward the statue (`scratch/reports-1215/tree/crop.png`): the statue's and the low wall's shadows hold their
+place on the lawn across the walk, and Spyro's own shadow has a sharp outline.
