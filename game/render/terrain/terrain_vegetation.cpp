@@ -1,9 +1,9 @@
 #include "render/terrain/terrain_vegetation.h"
 
 #include "core.h"
+#include "enhancement_gate.h"
 #include "game.h"
 #include "gpu_device.h"
-#include "enhancement_gate.h"
 #include "gte_registers.h"
 #include "host_entry_words.h"
 #include "host_packets.h"
@@ -60,8 +60,9 @@ constexpr float kNearDepth = 96.0f;
 // The shares of a tuft's reach it keeps all its blades to and drops its second half of them from.
 constexpr float kFullTuft = 0.4f;
 constexpr float kThinTuft = 0.5f;
-// The sway's amplitude as a share of a tip's height; the player's trail: a point per this many blade heights moved, fading
-// over this many fields; and how far a foot parts the lawn (blade heights), how far a tip leans away and how much it sinks.
+// The sway's amplitude as a share of a tip's height; the player's trail: a point per this many
+// blade heights moved, fading over this many fields; and how far a foot parts the lawn (blade
+// heights), how far a tip leans away and how much it sinks.
 constexpr float kSwayAmplitude = 0.22f;
 constexpr float kFootStep = 0.8f;
 constexpr float kTrailFields = 40.0f;
@@ -137,10 +138,10 @@ std::uint32_t textureOf(Core &core, const VegetationFacts &facts, std::uint32_t 
   return core.mem_r32(record + polygon::kDraw) & kTextureRecordMask;
 }
 
-// A record's full-bright 32x32 tile's mean colour, 5 bits a channel over its opaque texels, read through the record's page and CLUT
-// from VRAM; (0, 0, 0) where it has none.
-std::array<float, 3> tileMean(Core &core, std::uint32_t uv, std::uint32_t page) {
-  const std::span<const std::uint16_t> vram = core.gpuDevice().vram().all();
+// A record's full-bright 32x32 tile's mean colour, 5 bits a channel over its opaque texels, read
+// through the record's page and CLUT from `vram`; (0, 0, 0) where it has none.
+std::array<float, 3>
+tileMean(std::span<const std::uint16_t> vram, std::uint32_t uv, std::uint32_t page) {
   constexpr std::uint32_t kWidth = 1024;
   const std::uint32_t tpage = page >> 16;
   const std::uint32_t clut = uv >> 16;
@@ -161,8 +162,10 @@ std::array<float, 3> tileMean(Core &core, std::uint32_t uv, std::uint32_t page) 
       if (mode == 2) {
         colour = vram[y * kWidth + ((px + u) & (kWidth - 1))];
       } else {
-        const std::uint16_t word = vram[y * kWidth + ((px + (mode == 0 ? u / 4 : u / 2)) & (kWidth - 1))];
-        const std::uint32_t index = mode == 0 ? (word >> (4 * (u & 3u))) & 0xFu : (word >> (8 * (u & 1u))) & 0xFFu;
+        const std::uint16_t word =
+            vram[y * kWidth + ((px + (mode == 0 ? u / 4 : u / 2)) & (kWidth - 1))];
+        const std::uint32_t index =
+            mode == 0 ? (word >> (4 * (u & 3u))) & 0xFu : (word >> (8 * (u & 1u))) & 0xFFu;
         colour = vram[(cy & 511u) * kWidth + ((cx + index) & (kWidth - 1))];
       }
       if (colour == 0) {
@@ -180,7 +183,8 @@ std::array<float, 3> tileMean(Core &core, std::uint32_t uv, std::uint32_t page) 
   return {sum[0] / opaque, sum[1] / opaque, sum[2] / opaque};
 }
 
-// Whether a ground's colour (its tile's mean times its face's vertex colour, 0x80 the texel as is) is lawn: green well above red and blue.
+// Whether a ground's colour (its tile's mean times its face's vertex colour, 0x80 the texel as is)
+// is lawn: green well above red and blue.
 bool lawnColour(const std::array<float, 3> &tile, std::uint32_t face) {
   const float r = tile[0] * static_cast<float>(face & 0xFFu);
   const float g = tile[1] * static_cast<float>((face >> 8) & 0xFFu);
@@ -208,18 +212,85 @@ std::array<Vegetation::Blade, Vegetation::kBladesPerTuft> Vegetation::bladesOf(s
   return blades;
 }
 
+std::array<float, 2> Vegetation::sharesOf(const Source &source, std::uint32_t k) {
+  const std::uint32_t seed = mix(source.key + k);
+  float s = unit(seed);
+  float t = unit(mix(seed));
+  if (s + t > 1.0f) {
+    s = 1.0f - s;
+    t = 1.0f - t;
+  }
+  return {s, t};
+}
+
+std::int32_t
+Vegetation::along(const Source &source, const std::array<float, 2> &shares, std::size_t axis) {
+  const double u = source.u[axis];
+  const double v = source.v[axis];
+  return source.a[axis] + static_cast<std::int32_t>(std::lround(shares[0] * u + shares[1] * v));
+}
+
+Vegetation::Tuft Vegetation::tuftOf(const Source &source, std::uint32_t k) {
+  const std::array<float, 2> shares = sharesOf(source, k);
+  return {.at = {along(source, shares, 0), along(source, shares, 1), along(source, shares, 2)},
+          .seed = mix(mix(source.key + k) ^ 0x5BD1E995u)};
+}
+
+Vegetation::Status Vegetation::grounded(const Source &source,
+                                        const std::array<std::int32_t, 3> &at) const {
+  if (source.status != Status::Grown) {
+    return source.status;
+  }
+  // The collision under a tuft, in world units: the packing's z, x and height are the world's
+  // x, y and z, each a quarter of a world unit's scale (guest_render_globals::kNearViewShift).
+  constexpr std::uint32_t shift = guest_render_globals::kNearViewShift;
+  const std::int32_t x = at[2] << shift;
+  const std::int32_t y = at[0] << shift;
+  const std::int32_t z = at[1] << shift;
+  // An object farther along any one axis than its reach is past it whatever the others.
+  if (std::ranges::any_of(objects_, [&](const Object &o) {
+        const double near = o.radius + objectReach_;
+        return std::abs(x - o.x) < near && std::abs(y - o.y) < near && std::abs(z - o.z) < near &&
+               std::hypot(x - o.x, y - o.y, z - o.z) < near;
+      })) {
+    return Status::Object;
+  }
+  switch (ground_->at(x, y, z)) {
+  case VegetationGround::Kind::Ground:
+    return Status::Grown;
+  case VegetationGround::Kind::Bare:
+    return Status::Bare;
+  case VegetationGround::Kind::Water:
+    return Status::Water;
+  case VegetationGround::Kind::Special:
+    return Status::Special;
+  case VegetationGround::Kind::Steep:
+    return Status::Steep;
+  }
+  return Status::Grown;
+}
+
 void Vegetation::place(Core &core, const VegetationFacts &facts, const VegetationLevel &level) {
-  tufts_.clear();
+  sources_.clear();
+  entries_.clear();
   const std::uint32_t table = core.mem_r32(facts.sectorTable);
   const std::uint32_t count = core.mem_r32(facts.sectorTable + 4);
   const std::uint32_t textures = core.mem_r32(facts.textureTable);
   tileColours_.clear();
-  // A face is lawn by its own ground: its tile's colour through the face's vertex colour, read from the level's data.
+  // VRAM settled once, when the first tile is read.
+  std::span<const std::uint16_t> vram;
+  // A face is lawn by its own ground: its tile's colour through the face's vertex colour, read from
+  // the level's data.
   const auto grows = [&](std::uint32_t texture, std::uint32_t face) {
     auto tile = tileColours_.find(texture);
     if (tile == tileColours_.end()) {
+      if (vram.empty()) {
+        vram = core.gpuDevice().vram().all();
+      }
       const std::uint32_t pair = textures + texture * facts.recordSize + facts.fullBright;
-      tile = tileColours_.emplace(texture, tileMean(core, core.mem_r32(pair), core.mem_r32(pair + 4))).first;
+      tile =
+          tileColours_.emplace(texture, tileMean(vram, core.mem_r32(pair), core.mem_r32(pair + 4)))
+              .first;
     }
     return lawnColour(tile->second, face);
   };
@@ -245,6 +316,14 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
       }
     }
   }
+  // Each tuft's place, in placement order, to file it by cell.
+  struct Placed {
+    Entry entry;
+    std::int32_t x = 0;
+    std::int32_t z = 0;
+  };
+  std::vector<Placed> placed;
+  std::array<std::uint32_t, static_cast<std::size_t>(Status::Count)> census{};
   const double density = static_cast<double>(psx::config::enh_int(cv_vegetation_density)) / 1.0e6;
   for (const Sector &sector : sectors) {
     for (std::uint32_t r = sector.records; r < sector.end; r += polygon::kSize) {
@@ -281,42 +360,58 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
         const Vertex &a = sector.vertices[corner[0]];
         const Vertex &b = sector.vertices[corner[1 + half]];
         const Vertex &c = sector.vertices[corner[2 + half]];
-        const double ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
-        const double vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
-        const double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-        const double area = std::sqrt(nx * nx + ny * ny + nz * nz) / 2.0;
-        const std::uint32_t key = mix(r ^ (half << 31));
-        const double wanted = area * density;
-        const auto n = static_cast<std::uint32_t>(wanted + unit(key));
-        for (std::uint32_t k = 0; k < n; ++k) {
-          const std::uint32_t seed = mix(key + k);
-          float s = unit(seed);
-          float t = unit(mix(seed));
-          if (s + t > 1.0f) {
-            s = 1.0f - s;
-            t = 1.0f - t;
-          }
-          tufts_.push_back({.x = a.x + static_cast<std::int32_t>(std::lround(s * ux + t * vx)),
-                            .y = a.y + static_cast<std::int32_t>(std::lround(s * uy + t * vy)),
-                            .z = a.z + static_cast<std::int32_t>(std::lround(s * uz + t * vz)),
-                            .blades = bladesOf(mix(seed ^ 0x5BD1E995u)),
+        const Source source{.a = {a.x, a.y, a.z},
+                            .u = {b.x - a.x, b.y - a.y, b.z - a.z},
+                            .v = {c.x - a.x, c.y - a.y, c.z - a.z},
+                            .key = mix(r ^ (half << 31)),
                             .colour = colour,
                             .uv = uv,
                             .page = page,
-                            .status = status});
+                            .status = status};
+        const double ux = source.u[0], uy = source.u[1], uz = source.u[2];
+        const double vx = source.v[0], vy = source.v[1], vz = source.v[2];
+        const double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const double area = std::sqrt(nx * nx + ny * ny + nz * nz) / 2.0;
+        const auto n = static_cast<std::uint32_t>(area * density + unit(source.key));
+        if (n == 0) {
+          continue;
+        }
+        const auto index = static_cast<std::uint32_t>(sources_.size());
+        sources_.push_back(source);
+        census[static_cast<std::size_t>(status)] += n;
+        for (std::uint32_t k = 0; k < n; ++k) {
+          const std::array<float, 2> shares = sharesOf(source, k);
+          placed.push_back({.entry = {.source = index, .k = k},
+                            .x = along(source, shares, 0),
+                            .z = along(source, shares, 2)});
         }
       }
     }
   }
-  // The collision under each tuft, in world units: the packing's z, x and height are the world's
-  // x, y and z, each a quarter of a world unit's scale (guest_render_globals::kNearViewShift).
-  struct Object {
-    std::int32_t x = 0;
-    std::int32_t y = 0;
-    std::int32_t z = 0;
-    double radius = 0.0;
-  };
-  std::vector<Object> objects;
+  // Cell order, so a draw builds and visits only the cells within reach of the camera.
+  if (placed.empty()) {
+    cellStart_.assign(1, 0);
+    cellsX_ = cellsZ_ = 0;
+  } else {
+    const auto [minX, maxX] = std::ranges::minmax(placed | std::views::transform(&Placed::x));
+    const auto [minZ, maxZ] = std::ranges::minmax(placed | std::views::transform(&Placed::z));
+    originX_ = minX;
+    originZ_ = minZ;
+    cellsX_ = (maxX - minX) / kCellSize + 1;
+    cellsZ_ = (maxZ - minZ) / kCellSize + 1;
+    cellStart_.assign(static_cast<std::size_t>(cellsX_ * cellsZ_) + 1, 0);
+    for (const Placed &tuft : placed) {
+      ++cellStart_[cellOf(tuft.x, tuft.z) + 1];
+    }
+    std::partial_sum(cellStart_.begin(), cellStart_.end(), cellStart_.begin());
+    std::vector<std::uint32_t> next(cellStart_.begin(), cellStart_.end() - 1);
+    entries_.resize(placed.size());
+    for (const Placed &tuft : placed) {
+      entries_[next[cellOf(tuft.x, tuft.z)]++] = tuft.entry;
+    }
+  }
+  cells_.assign(static_cast<std::size_t>(cellsX_) * static_cast<std::size_t>(cellsZ_), {});
+  objects_.clear();
   for (std::uint32_t rec = core.mem_r32(facts.objects); facts.objectRadius != nullptr;
        rec += moby_record::kBytes) {
     const auto flag = static_cast<std::int8_t>(core.mem_r8(rec + guest_moby::record::kFlag));
@@ -325,7 +420,7 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
     }
     const std::uint32_t radius = flag < 0 ? 0 : facts.objectRadius(core, rec);
     if (radius != 0) {
-      objects.push_back(
+      objects_.push_back(
           {.x = static_cast<std::int32_t>(core.mem_r32(rec + moby_record::kX)),
            .y = static_cast<std::int32_t>(core.mem_r32(rec + moby_record::kY)),
            .z = static_cast<std::int32_t>(core.mem_r32(rec + moby_record::kZ)),
@@ -334,86 +429,28 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
   }
   // How far a tuft's blades reach from its base point: the farthest tip, in world units.
   const float tallest = kBladeHeightMin + kBladeHeightSpan;
-  const double reach = static_cast<double>(
+  objectReach_ = static_cast<double>(
       std::hypot(kTuftSpread + kBladeHalfWidth + (kBladeLeanMin + kBladeLeanSpan) * tallest,
                  tallest) *
       static_cast<float>(facts.bladeHeight << guest_render_globals::kNearViewShift));
-  const VegetationGround ground(core, facts.ground);
-  std::array<std::uint32_t, static_cast<std::size_t>(Status::Count)> census{};
-  for (Tuft &tuft : tufts_) {
-    constexpr std::uint32_t shift = guest_render_globals::kNearViewShift;
-    const std::int32_t x = tuft.z << shift;
-    const std::int32_t y = tuft.x << shift;
-    const std::int32_t z = tuft.y << shift;
-    if (tuft.status == Status::Grown && std::ranges::any_of(objects, [&](const Object &o) {
-          return std::hypot(x - o.x, y - o.y, z - o.z) < o.radius + reach;
-        })) {
-      tuft.status = Status::Object;
-    }
-    if (tuft.status == Status::Grown) {
-      switch (ground.at(x, y, z)) {
-      case VegetationGround::Kind::Ground:
-        break;
-      case VegetationGround::Kind::Bare:
-        tuft.status = Status::Bare;
-        break;
-      case VegetationGround::Kind::Water:
-        tuft.status = Status::Water;
-        break;
-      case VegetationGround::Kind::Special:
-        tuft.status = Status::Special;
-        break;
-      case VegetationGround::Kind::Steep:
-        tuft.status = Status::Steep;
-        break;
-      }
-    }
-    ++census[static_cast<std::size_t>(tuft.status)];
-  }
-  // Cell order, so a draw visits only the cells within reach of the camera.
-  if (tufts_.empty()) {
-    cellStart_.assign(1, 0);
-    cellsX_ = cellsZ_ = 0;
-  } else {
-    const auto [minX, maxX] = std::ranges::minmax(tufts_ | std::views::transform(&Tuft::x));
-    const auto [minZ, maxZ] = std::ranges::minmax(tufts_ | std::views::transform(&Tuft::z));
-    originX_ = minX;
-    originZ_ = minZ;
-    cellsX_ = (maxX - minX) / kCellSize + 1;
-    cellsZ_ = (maxZ - minZ) / kCellSize + 1;
-    cellStart_.assign(static_cast<std::size_t>(cellsX_ * cellsZ_) + 1, 0);
-    for (const Tuft &tuft : tufts_) {
-      ++cellStart_[cellOf(tuft.x, tuft.z) + 1];
-    }
-    std::partial_sum(cellStart_.begin(), cellStart_.end(), cellStart_.begin());
-    std::vector<std::uint32_t> next(cellStart_.begin(), cellStart_.end() - 1);
-    std::vector<Tuft> sorted(tufts_.size());
-    for (Tuft &tuft : tufts_) {
-      sorted[next[cellOf(tuft.x, tuft.z)]++] = tuft;
-    }
-    tufts_ = std::move(sorted);
-  }
+  ground_.emplace(core, facts.ground);
   const auto tally = [&census](Status status) {
     return census[static_cast<std::size_t>(status)];
   };
   lucent::info("vegetation",
-               "level {}: {} tufts grown in {}x{} cells; dropped {} on no collision, {} on water, {} on a "
-               "special surface, {} steep, {} at {} objects, {} beside a path, {} translucent; {} "
-               "on paths; {} collision triangles",
+               "level {}: {} tufts on lawn in {}x{} cells from {} face halves ({} on paths, {} "
+               "beside a path, {} "
+               "translucent); {} collision triangles, {} objects",
                level.level,
-               tally(Status::Grown),
+               entries_.size(),
                cellsX_,
                cellsZ_,
-               tally(Status::Bare),
-               tally(Status::Water),
-               tally(Status::Special),
-               tally(Status::Steep),
-               tally(Status::Object),
-               objects.size(),
+               sources_.size(),
+               tally(Status::Path),
                tally(Status::BesidePath),
                tally(Status::Translucent),
-               tally(Status::Path),
-               ground.triangles());
+               ground_->triangles(),
+               objects_.size());
 }
 
 std::size_t Vegetation::cellOf(std::int32_t x, std::int32_t z) const {
@@ -421,109 +458,143 @@ std::size_t Vegetation::cellOf(std::int32_t x, std::int32_t z) const {
          static_cast<std::size_t>((x - originX_) / kCellSize);
 }
 
-void Vegetation::build(const VegetationFacts &facts, bool map) {
-  auto cover = std::make_shared<psx::present::GroundCover>();
-  cover->triangles.reserve(
-      kBladesPerTuft * static_cast<std::size_t>(std::ranges::count_if(tufts_, [map](const Tuft &t) {
-        return map || t.status == Status::Grown;
-      })));
-  groups_.clear();
-  cells_.assign(static_cast<std::size_t>(cellsX_) * static_cast<std::size_t>(cellsZ_), {});
+void Vegetation::buildCell(std::uint32_t index,
+                           psx::present::GroundCover &cover,
+                           const VegetationFacts &facts,
+                           bool map) {
   const auto size = static_cast<float>(facts.bladeHeight);
   const float half = kBladeHalfWidth * size;
-  for (std::size_t c = 0; c < cells_.size(); ++c) {
-    Cell &cell = cells_[c];
-    cell.triangles.first = static_cast<std::uint32_t>(cover->triangles.size());
-    constexpr float kMax = std::numeric_limits<float>::max();
-    constexpr float kLowest = std::numeric_limits<float>::lowest();
-    cell.low = cell.baseLow = {kMax, kMax, kMax};
-    cell.high = cell.baseHigh = {kLowest, kLowest, kLowest};
-    const auto enclose = [](std::array<float, 3> &low,
-                            std::array<float, 3> &high,
-                            const std::array<float, 3> &point) {
-      for (std::size_t axis = 0; axis < 3; ++axis) {
-        low[axis] = std::min(low[axis], point[axis]);
-        high[axis] = std::max(high[axis], point[axis]);
-      }
-    };
-    for (std::uint32_t at = cellStart_[c]; at < cellStart_[c + 1]; ++at) {
-      const Tuft &tuft = tufts_[at];
-      if (tuft.status != Status::Grown && !map) {
-        continue;
-      }
-      const std::uint32_t clut = tuft.uv >> 16;
-      const std::uint32_t page = tuft.page >> 16;
-      auto group = std::ranges::find_if(groups_, [&](const Group &g) {
-        return g.clut == clut && g.page == page;
-      });
-      if (group == groups_.end()) {
-        groups_.push_back({.clut = clut, .page = page});
-        group = groups_.end() - 1;
-      }
-      const std::uint32_t colour =
-          map ? kMapTints[static_cast<std::size_t>(tuft.status)] : tuft.colour;
-      const std::uint32_t tipColour =
-          map ? colour
-              : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
-                    std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
-                    std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
-      const std::uint32_t base = tuft.uv & 0xFFFFu;
-      const std::array<float, 3> anchor{
-          static_cast<float>(tuft.x), static_cast<float>(tuft.y), static_cast<float>(tuft.z)};
-      for (std::size_t index = 0; index < tuft.blades.size(); ++index) {
-        const Blade &blade = tuft.blades[index];
-        const float height = size * blade.height;
-        const float bx = anchor[0] + kTuftSpread * size * blade.cos;
-        const float bz = anchor[2] + kTuftSpread * size * blade.sin;
-        const float by = anchor[1];
-        // The first half stands whole to half the reach and shrinks to nothing at it, so the edge
-        // never pops; the second half thins out between kFullTuft and kThinTuft of it.
-        const bool first = index < kBladesPerTuft / 2;
-        const std::array<std::uint32_t, 3> texels{base + 0x1F00u + blade.column,
-                                                  base + 0x1F00u + blade.column + 3,
-                                                  base + 0x0800u + blade.column + 1};
-        psx::present::CoverTriangle &triangle = cover->triangles.emplace_back();
-        triangle.anchor = anchor;
-        triangle.whole = first ? 0.5f : kFullTuft;
-        triangle.gone = first ? 1.0f : kThinTuft;
-        triangle.group = static_cast<std::uint32_t>(group - groups_.begin());
-        triangle.corners = {{
-            {.base = {bx - half * blade.sin, by, bz + half * blade.cos},
-             .colour = colour,
-             .texel = texels[0] & 0xFFFFu},
-            {.base = {bx + half * blade.sin, by, bz - half * blade.cos},
-             .colour = colour,
-             .texel = texels[1] & 0xFFFFu},
-            {.base = {bx, by, bz},
-             .colour = tipColour,
-             .rise = {blade.lean * height * blade.cos, height, blade.lean * height * blade.sin},
-             .texel = texels[2] & 0xFFFFu},
-        }};
-        enclose(cell.baseLow, cell.baseHigh, triangle.corners[0].base);
-        for (const psx::present::CoverCorner &corner : triangle.corners) {
-          enclose(cell.low,
-                  cell.high,
-                  {corner.base[0] + corner.rise[0],
-                   corner.base[1] + corner.rise[1],
-                   corner.base[2] + corner.rise[2]});
-          enclose(cell.low, cell.high, corner.base);
-          group->uLow = std::min(group->uLow, corner.texel & 0xFFu);
-          group->uHigh = std::max(group->uHigh, corner.texel & 0xFFu);
-          group->vLow = std::min(group->vLow, corner.texel >> 8);
-          group->vHigh = std::max(group->vHigh, corner.texel >> 8);
+  Cell &cell = cells_[index];
+  cell.triangles = {.first = static_cast<std::uint32_t>(cover.triangles.size())};
+  constexpr float kMax = std::numeric_limits<float>::max();
+  constexpr float kLowest = std::numeric_limits<float>::lowest();
+  cell.low = cell.baseLow = {kMax, kMax, kMax};
+  cell.high = cell.baseHigh = {kLowest, kLowest, kLowest};
+  const auto enclose =
+      [](std::array<float, 3> &low, std::array<float, 3> &high, const std::array<float, 3> &point) {
+        for (std::size_t axis = 0; axis < 3; ++axis) {
+          low[axis] = std::min(low[axis], point[axis]);
+          high[axis] = std::max(high[axis], point[axis]);
         }
+      };
+  std::array<std::uint32_t, static_cast<std::size_t>(Status::Count)> census{};
+  for (std::uint32_t at = cellStart_[index]; at < cellStart_[index + 1]; ++at) {
+    const Source &source = sources_[entries_[at].source];
+    const Tuft tuft = tuftOf(source, entries_[at].k);
+    const Status status = grounded(source, tuft.at);
+    ++census[static_cast<std::size_t>(status)];
+    if (status != Status::Grown && !map) {
+      continue;
+    }
+    const std::uint32_t clut = source.uv >> 16;
+    const std::uint32_t page = source.page >> 16;
+    auto group = std::ranges::find_if(groups_, [&](const Group &g) {
+      return g.clut == clut && g.page == page;
+    });
+    if (group == groups_.end()) {
+      groups_.push_back({.clut = clut, .page = page});
+      group = groups_.end() - 1;
+    }
+    const std::uint32_t colour = map ? kMapTints[static_cast<std::size_t>(status)] : source.colour;
+    const std::uint32_t tipColour =
+        map ? colour
+            : std::min<std::uint32_t>(0xFF, (colour & 0xFF) * 5 / 4) |
+                  std::min<std::uint32_t>(0xFF, ((colour >> 8) & 0xFF) * 5 / 4) << 8 |
+                  std::min<std::uint32_t>(0xFF, ((colour >> 16) & 0xFF) * 5 / 4) << 16;
+    const std::uint32_t base = source.uv & 0xFFFFu;
+    const std::array<float, 3> anchor{static_cast<float>(tuft.at[0]),
+                                      static_cast<float>(tuft.at[1]),
+                                      static_cast<float>(tuft.at[2])};
+    const std::array<Blade, kBladesPerTuft> blades = bladesOf(tuft.seed);
+    for (std::size_t b = 0; b < blades.size(); ++b) {
+      const Blade &blade = blades[b];
+      const float height = size * blade.height;
+      const float bx = anchor[0] + kTuftSpread * size * blade.cos;
+      const float bz = anchor[2] + kTuftSpread * size * blade.sin;
+      const float by = anchor[1];
+      // The first half stands whole to half the reach and shrinks to nothing at it, so the edge
+      // never pops; the second half thins out between kFullTuft and kThinTuft of it.
+      const bool first = b < kBladesPerTuft / 2;
+      const std::array<std::uint32_t, 3> texels{base + 0x1F00u + blade.column,
+                                                base + 0x1F00u + blade.column + 3,
+                                                base + 0x0800u + blade.column + 1};
+      psx::present::CoverTriangle &triangle = cover.triangles.emplace_back();
+      triangle.anchor = anchor;
+      triangle.whole = first ? 0.5f : kFullTuft;
+      triangle.gone = first ? 1.0f : kThinTuft;
+      triangle.group = static_cast<std::uint32_t>(group - groups_.begin());
+      triangle.corners = {{
+          {.base = {bx - half * blade.sin, by, bz + half * blade.cos},
+           .colour = colour,
+           .texel = texels[0] & 0xFFFFu},
+          {.base = {bx + half * blade.sin, by, bz - half * blade.cos},
+           .colour = colour,
+           .texel = texels[1] & 0xFFFFu},
+          {.base = {bx, by, bz},
+           .colour = tipColour,
+           .rise = {blade.lean * height * blade.cos, height, blade.lean * height * blade.sin},
+           .texel = texels[2] & 0xFFFFu},
+      }};
+      enclose(cell.baseLow, cell.baseHigh, triangle.corners[0].base);
+      for (const psx::present::CoverCorner &corner : triangle.corners) {
+        enclose(cell.low,
+                cell.high,
+                {corner.base[0] + corner.rise[0],
+                 corner.base[1] + corner.rise[1],
+                 corner.base[2] + corner.rise[2]});
+        enclose(cell.low, cell.high, corner.base);
+        group->uLow = std::min(group->uLow, corner.texel & 0xFFu);
+        group->uHigh = std::max(group->uHigh, corner.texel & 0xFFu);
+        group->vLow = std::min(group->vLow, corner.texel >> 8);
+        group->vHigh = std::max(group->vHigh, corner.texel >> 8);
       }
     }
-    cell.triangles.count =
-        static_cast<std::uint32_t>(cover->triangles.size()) - cell.triangles.first;
   }
-  lucent::info("vegetation",
-               "cover: {} blades in {} cells, {} texture groups",
-               cover->triangles.size(),
-               cells_.size(),
-               groups_.size());
-  cover_ = std::move(cover);
-  placedMap_ = map;
+  cell.triangles.count = static_cast<std::uint32_t>(cover.triangles.size()) - cell.triangles.first;
+  const auto tally = [&census](Status status) {
+    return census[static_cast<std::size_t>(status)];
+  };
+  lucent::debug("vegetation",
+                "cell {}: {} tufts grown; dropped {} on no collision, {} on water, {} on a special "
+                "surface, {} "
+                "steep, {} at objects",
+                index,
+                tally(Status::Grown),
+                tally(Status::Bare),
+                tally(Status::Water),
+                tally(Status::Special),
+                tally(Status::Steep),
+                tally(Status::Object));
+}
+
+void Vegetation::dropCell(std::uint32_t index) {
+  Cell &cell = cells_[index];
+  Piece &piece = pieces_[cell.piece];
+  if (--piece.cells == 0) {
+    piece.cover.reset();
+    freePieces_.push_back(cell.piece);
+  }
+  cell.piece = kNoPiece;
+}
+
+void Vegetation::dropCells() {
+  for (const std::uint32_t index : builtCells_) {
+    dropCell(index);
+  }
+  builtCells_.clear();
+  groups_.clear();
+}
+
+float Vegetation::cellGap(std::int32_t cx,
+                          std::int32_t cz,
+                          const std::array<float, 3> &eye,
+                          float spill) const {
+  const auto gap = [spill](std::int32_t origin, std::int32_t c, float at) {
+    const auto low = static_cast<float>(origin + c * kCellSize) - spill;
+    const auto high = static_cast<float>(origin + (c + 1) * kCellSize) + spill;
+    return std::max({low - at, 0.0f, at - high});
+  };
+  return std::hypot(gap(originX_, cx, eye[0]), gap(originZ_, cz, eye[2]));
 }
 
 void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
@@ -539,16 +610,23 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   const auto level = found == facts.levels.end() ? &none : &*found;
   const std::uint32_t table = core.mem_r32(facts.sectorTable);
   const bool map = lucent::channel_on("vegetationmap");
+  lucent::perf::OperationMeter &meter = core.game->perf.operations();
+  if (!placeWork_) {
+    placeWork_ = meter.operation("vegetation-place");
+    buildWork_ = meter.operation("vegetation-build");
+  }
   if (levelId != placedLevel_ || table != placedTable_) {
+    const lucent::perf::OperationMeter::Scope work(meter, *placeWork_);
+    dropCells();
     place(core, facts, *level);
     placedLevel_ = levelId;
     placedTable_ = table;
-    cover_.reset();
   }
-  if (!cover_ || map != placedMap_) {
-    build(facts, map);
+  if (map != placedMap_) {
+    dropCells();
+    placedMap_ = map;
   }
-  if (cover_->triangles.empty()) {
+  if (entries_.empty()) {
     return;
   }
   // An Object: a blade paints over what the ordering table drew before its bin's anchor and writes
@@ -612,12 +690,67 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   };
   const auto [firstX, lastX] = cellRange(originX_, cellsX_, eye[0]);
   const auto [firstZ, lastZ] = cellRange(originZ_, cellsZ_, eye[2]);
+  // A cell's blades lie within this of its square across the ground (vertex units).
+  const float spill = (kTuftSpread + kBladeHalfWidth +
+                       (kBladeLeanMin + kBladeLeanSpan) * (kBladeHeightMin + kBladeHeightSpan)) *
+                          static_cast<float>(facts.bladeHeight) +
+                      1.0f;
+  // The cells newly within reach are built, as one piece; built cells well past it are dropped.
+  {
+    const lucent::perf::OperationMeter::Scope work(meter, buildWork_);
+    std::shared_ptr<psx::present::GroundCover> fresh;
+    const auto built = builtCells_.size();
+    for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
+      for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
+        const auto index = static_cast<std::uint32_t>(cz * cellsX_ + cx);
+        if (cells_[index].piece == kNoPiece && cellStart_[index + 1] != cellStart_[index] &&
+            cellGap(cx, cz, eye, spill) < reach) {
+          if (!fresh) {
+            fresh = std::make_shared<psx::present::GroundCover>();
+          }
+          buildCell(index, *fresh, facts, map);
+          builtCells_.push_back(index);
+        }
+      }
+    }
+    if (builtCells_.size() != built) {
+      std::uint32_t piece = static_cast<std::uint32_t>(pieces_.size());
+      if (freePieces_.empty()) {
+        pieces_.emplace_back();
+      } else {
+        piece = freePieces_.back();
+        freePieces_.pop_back();
+      }
+      pieces_[piece] = {.cover = std::move(fresh),
+                        .cells = static_cast<std::uint32_t>(builtCells_.size() - built)};
+      for (auto at = builtCells_.begin() + static_cast<std::ptrdiff_t>(built);
+           at != builtCells_.end();
+           ++at) {
+        cells_[*at].piece = piece;
+      }
+      lucent::debug("vegetation",
+                    "built {} cells, {} triangles; {} pieces",
+                    builtCells_.size() - built,
+                    pieces_[piece].cover->triangles.size(),
+                    pieces_.size() - freePieces_.size());
+      const float keep = reach + 2.0f * static_cast<float>(kCellSize);
+      std::erase_if(builtCells_, [&](std::uint32_t index) {
+        const auto cx = static_cast<std::int32_t>(index % static_cast<std::uint32_t>(cellsX_));
+        const auto cz = static_cast<std::int32_t>(index / static_cast<std::uint32_t>(cellsX_));
+        if (cellGap(cx, cz, eye, spill) < keep) {
+          return false;
+        }
+        dropCell(index);
+        return true;
+      });
+    }
+  }
   seen_.clear();
   for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
     for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
       const auto index = static_cast<std::uint32_t>(cz * cellsX_ + cx);
       const Cell &cell = cells_[index];
-      if (cell.triangles.count == 0) {
+      if (cell.piece == kNoPiece || cell.triangles.count == 0) {
         continue;
       }
       float gap = 0.0f;
@@ -687,6 +820,8 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   });
   float extent = 0.0f;
   viewCells_.clear();
+  viewCovers_.clear();
+  viewPiece_.assign(pieces_.size(), kNoPiece);
   for (const Seen &seen : seen_) {
     extent = std::max(extent, seen.far - seen.near);
   }
@@ -703,8 +838,8 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       reached[b] = true;
     }
   }
-  // The anchor of each bin: the first packet at or past it. A blade stays in its own bin, so it paints where the
-  // guest's ordering table puts the terrain of that depth.
+  // The anchor of each bin: the first packet at or past it. A blade stays in its own bin, so it
+  // paints where the guest's ordering table puts the terrain of that depth.
   std::array<std::uint32_t, depth_bins::kBins> anchors{};
   std::array<bool, depth_bins::kBins> anchorKnown{};
   const auto anchorOf = [&](std::uint32_t bin) {
@@ -745,7 +880,14 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     const auto firstCell = static_cast<std::uint32_t>(viewCells_.size());
     for (auto at = first; at < end; ++at) {
       if (at->near < farDepth) {
-        viewCells_.push_back(cells_[at->cell].triangles);
+        const Cell &cell = cells_[at->cell];
+        if (viewPiece_[cell.piece] == kNoPiece) {
+          viewPiece_[cell.piece] = static_cast<std::uint32_t>(viewCovers_.size());
+          viewCovers_.push_back(pieces_[cell.piece].cover);
+        }
+        viewCells_.push_back({.cover = viewPiece_[cell.piece],
+                              .first = cell.triangles.first,
+                              .count = cell.triangles.count});
         bound = {std::min(bound[0], at->bound[0]),
                  std::min(bound[1], at->bound[1]),
                  std::max(bound[2], at->bound[2]),
@@ -765,7 +907,7 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   if (runs_.empty()) {
     return;
   }
-  psx::present::CoverView shown{.cover = cover_,
+  psx::present::CoverView shown{.covers = viewCovers_,
                                 .camera = view,
                                 .eye = eye,
                                 .reach = reach,
@@ -819,10 +961,12 @@ void Vegetation::move(Core &core, const VegetationFacts &facts, psx::present::Co
   const auto flat = [](const std::array<float, 3> &a, const std::array<float, 3> &b) {
     return std::hypot(a[0] - b[0], a[2] - b[2]);
   };
-  if (!trail_.empty() && (flat(trail_.back().at, here) > 40.0f * size || field < trail_.back().field)) {
+  if (!trail_.empty() &&
+      (flat(trail_.back().at, here) > 40.0f * size || field < trail_.back().field)) {
     trail_.clear();
   }
-  if (trail_.empty() || (field != trail_.back().field && flat(trail_.back().at, here) > kFootStep * size)) {
+  if (trail_.empty() ||
+      (field != trail_.back().field && flat(trail_.back().at, here) > kFootStep * size)) {
     trail_.push_back({.at = here, .field = field});
     if (trail_.size() >= psx::present::kCoverFeet) {
       trail_.erase(trail_.begin());

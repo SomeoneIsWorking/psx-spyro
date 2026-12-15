@@ -1,8 +1,8 @@
-// terrain_vegetation.h — added grass on the terrain faces a level's table marks (G006, plan
-// more-vegetation): placed once per level from the near sectors as ground cover the GPU keeps
-// (psx::present::GroundCover), and each terrain draw names the draw's camera and the cover's runs,
-// one after the terrain of each depth bin it reaches (psx::gpu::HostPackets). Writes no guest
-// memory.
+// terrain_vegetation.h — added grass on the level's lawn faces (G006, plan more-vegetation): the
+// level's load files each tuft by cell, a draw builds the cells newly within its reach as one piece
+// of ground cover the GPU keeps (psx::present::GroundCover) and drops those far out of it, and each
+// terrain draw names the draw's camera and the cover's runs, one after the terrain of each depth
+// bin it reaches (psx::gpu::HostPackets). Writes no guest memory.
 #pragma once
 
 #include "gp0_primitive_decode.h"
@@ -11,8 +11,12 @@
 #include "render/terrain/vegetation_ground.h"
 #include "title_settings.h"
 
+#include <lucent/operation_meter.h>
+
 #include <array>
 #include <cstdint>
+#include <memory>
+#include <optional>
 #include <span>
 #include <unordered_map>
 #include <vector>
@@ -46,7 +50,8 @@ struct VegetationFacts {
   // him.
   std::uint32_t bladeHeight = 0;
   VegetationGroundFacts ground;
-  // The player's position, three world words (x, y, z), 0 where the title has none: the lawn parts under it.
+  // The player's position, three world words (x, y, z), 0 where the title has none: the lawn parts
+  // under it.
   std::uint32_t player = 0;
   // The level's objects: the word holding its first 0x58-byte record (flag byte +0x48 negative
   // skipped, -1 after the last; Spyro 1's actor mode byte reads the same), and each one's bounding
@@ -105,30 +110,59 @@ private:
     float height = 0.0f;
     std::uint32_t column = 0;
   };
-  struct Tuft {
-    std::int32_t x = 0; // vertex units, the sector packing's
-    std::int32_t y = 0;
-    std::int32_t z = 0;
-    std::array<Blade, kBladesPerTuft> blades{};
+  // A face half lawn may grow on, as the level's load reads it: its first corner and two edges
+  // (vertex units, the sector packing's), the seed key of its tufts and what each of them carries.
+  struct Source {
+    std::array<std::int32_t, 3> a{};
+    std::array<std::int32_t, 3> u{};
+    std::array<std::int32_t, 3> v{};
+    std::uint32_t key = 0;
     std::uint32_t colour = 0; // the face's first near colour
     std::uint32_t uv = 0;     // the face's full-bright pair: uv0 | clut << 16
     std::uint32_t page = 0;   // uv1 | tpage << 16
-    Status status = Status::Grown;
+    Status status =
+        Status::Grown; // what the face alone says: grown, a path, beside one or translucent
   };
+  // Tuft `k` of source `source`.
+  struct Entry {
+    std::uint32_t source = 0;
+    std::uint32_t k = 0;
+  };
+  struct Tuft {
+    std::array<std::int32_t, 3> at{};
+    std::uint32_t seed = 0;
+  };
+  // Where tuft `k` stands on its source as shares of the source's two edges, the same every run.
+  static std::array<float, 2> sharesOf(const Source &source, std::uint32_t k);
+  // Axis `axis` of the point at `shares` on `source` (vertex units).
+  static std::int32_t
+  along(const Source &source, const std::array<float, 2> &shares, std::size_t axis);
+  // A tuft's place on its source and its blades' seed.
+  static Tuft tuftOf(const Source &source, std::uint32_t k);
   // A tuft's blades from its seed.
   static std::array<Blade, kBladesPerTuft> bladesOf(std::uint32_t seed);
+  // Whether a tuft of `source` at `at` grows, by the collision and objects read at the level's
+  // load.
+  [[nodiscard]] Status grounded(const Source &source, const std::array<std::int32_t, 3> &at) const;
   // Tufts are kept in cells of kCellSize vertex units: a draw reads only those within reach, and
   // the cover draws a cell's blades in each depth bin the cell spans.
   static constexpr std::int32_t kCellSize = 128;
   [[nodiscard]] std::size_t cellOf(std::int32_t x, std::int32_t z) const;
-  // A cell's blades in the cover, the box they stand in and the box of their first base corners,
-  // which sort them into bins (vertex units).
+  static constexpr std::uint32_t kNoPiece = 0xFFFFFFFFu;
+  // A cell's blades in the cover (a range of piece `piece`, kNoPiece until built), the box they
+  // stand in and the box of their first base corners, which sort them into bins (vertex units).
   struct Cell {
+    std::uint32_t piece = kNoPiece;
     psx::present::CoverCell triangles;
     std::array<float, 3> low{};
     std::array<float, 3> high{};
     std::array<float, 3> baseLow{};
     std::array<float, 3> baseHigh{};
+  };
+  // A piece of the cover and how many built cells still draw from it.
+  struct Piece {
+    std::shared_ptr<const psx::present::GroundCover> cover;
+    std::uint32_t cells = 0;
   };
   // A texture group's page and CLUT, and the texels its blades span.
   struct Group {
@@ -146,23 +180,54 @@ private:
   };
 
   void place(Core &core, const VegetationFacts &facts, const VegetationLevel &level);
-  // The cover of the placed tufts (the `vegetationmap` tints when `map`), grouped by cell.
-  void build(const VegetationFacts &facts, bool map);
+  // Cell `index`'s blades appended to `cover` (the `vegetationmap` tints when `map`).
+  void buildCell(std::uint32_t index,
+                 psx::present::GroundCover &cover,
+                 const VegetationFacts &facts,
+                 bool map);
+  // Cell `index` no longer drawn: its piece is dropped with its last cell.
+  void dropCell(std::uint32_t index);
+  // Every built cell dropped and the texture groups forgotten, for a new level or map.
+  void dropCells();
+  // How far cell (cx, cz)'s blades can lie from `eye` across the ground, at the least (vertex
+  // units).
+  [[nodiscard]] float
+  cellGap(std::int32_t cx, std::int32_t cz, const std::array<float, 3> &eye, float spill) const;
 
+  // The perf meter's operations: a level's placement and a draw's new cells.
+  std::optional<lucent::perf::OperationMeter::Operation> placeWork_;
+  lucent::perf::OperationMeter::Operation buildWork_ = 0;
   std::uint32_t placedLevel_ = 0xFFFFFFFFu;
   std::uint32_t placedTable_ = 0;
   bool placedMap_ = false;
-  std::vector<Tuft> tufts_; // in cell order
-  // Cell c holds tufts_[cellStart_[c] .. cellStart_[c + 1]); cells run over x then z from the
+  std::vector<Source> sources_;
+  std::vector<Entry> entries_; // in cell order
+  // Cell c holds entries_[cellStart_[c] .. cellStart_[c + 1]); cells run over x then z from the
   // origin.
   std::vector<std::uint32_t> cellStart_;
   std::int32_t originX_ = 0;
   std::int32_t originZ_ = 0;
   std::int32_t cellsX_ = 0;
   std::int32_t cellsZ_ = 0;
-  std::shared_ptr<const psx::present::GroundCover> cover_;
+  // What placement drops a tuft on, read at the level's load: the collision, and the level's
+  // objects with their radii (world units) and the blades' reach past them.
+  struct Object {
+    std::int32_t x = 0;
+    std::int32_t y = 0;
+    std::int32_t z = 0;
+    double radius = 0.0;
+  };
+  std::optional<VegetationGround> ground_;
+  std::vector<Object> objects_;
+  double objectReach_ = 0.0;
   std::vector<Cell> cells_; // by cellOf
+  std::vector<std::uint32_t> builtCells_;
+  std::vector<Piece> pieces_;
+  std::vector<std::uint32_t> freePieces_;
   std::vector<Group> groups_;
+  // Each piece's index in the last draw's view, kNoPiece where it names none.
+  std::vector<std::uint32_t> viewPiece_;
+  std::vector<std::shared_ptr<const psx::present::GroundCover>> viewCovers_;
   // The last draw's view, its runs in walk order (farthest bin first), and its cells by depth.
   std::uint32_t view_ = 0;
   std::vector<Run> runs_;
@@ -180,7 +245,8 @@ private:
     std::uint64_t field = 0;
   };
   std::vector<Foot> trail_;
-  // The motion the draw hands the cover: the sway's phase and amplitude, the bend's numbers, the trail as feet.
+  // The motion the draw hands the cover: the sway's phase and amplitude, the bend's numbers, the
+  // trail as feet.
   void move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view);
   // The tile mean colours of the texture records seen, by record.
   std::unordered_map<std::uint32_t, std::array<float, 3>> tileColours_;

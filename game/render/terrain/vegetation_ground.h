@@ -3,8 +3,9 @@
 // steeper than Spyro can stand on. Read once per level from guest RAM; writes nothing.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
-#include <unordered_map>
+#include <optional>
 #include <vector>
 
 class Core;
@@ -44,10 +45,18 @@ private:
     Kind kind = Kind::Ground;
   };
 
-  static std::uint64_t cell(std::int32_t x, std::int32_t y);
+  // The lookup grid's cell holding world point (x, y), or none past the grid.
+  [[nodiscard]] std::optional<std::size_t> cell(std::int32_t x, std::int32_t y) const;
 
   std::vector<Triangle> triangles_;
-  std::unordered_map<std::uint64_t, std::vector<std::uint32_t>> cells_;
+  // Cell c (x then y from the origin, in grid cells) holds triangles cellTriangles_[cellStart_[c]
+  // .. cellStart_[c + 1]), in triangle order.
+  std::int32_t originX_ = 0;
+  std::int32_t originY_ = 0;
+  std::int32_t cellsX_ = 0;
+  std::int32_t cellsY_ = 0;
+  std::vector<std::uint32_t> cellStart_;
+  std::vector<std::uint32_t> cellTriangles_;
   std::int32_t deathPlane_ = 0;
   bool deathPlaneKnown_ = false;
 };

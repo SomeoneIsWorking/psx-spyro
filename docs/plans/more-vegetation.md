@@ -3,7 +3,7 @@ id: more-vegetation
 title: More vegetation (G006)
 status: in-progress
 created: 2026-11-12
-updated: 2026-12-09
+updated: 2026-12-16
 ---
 # More vegetation (G006)
 
@@ -208,8 +208,27 @@ reach. CPU per present is unchanged (31 Minsn p50). The picture differs from 512
 blades sharing a bin draws first (279 of 8.3M pixels), and is identical across runs (`scratch/fwcheck/vs_*`). The
 level-load placement went from 2,491 to 1,595 Minsn at Stone Hill: the collision lookup's grid is 512 world units,
 not 4096 (`vegetation_ground.cpp`), tufts are scattered into cells by their counts instead of stable-sorted, and the
-cover is reserved. The rest is building the cover's 2M triangles (128 bytes each, 256 MB at Stone Hill), one
+cover is reserved. The rest was building the cover's 2M triangles (128 bytes each, 256 MB at Stone Hill), one
 frame; under host load it once outran the 3 s watchdog (`scratch/fwcheck/vs_run_b/run.log`).
+
+**Bounded load (2026-12-16).** The level's load no longer builds the cover. It reads the lawn faces (tile colour,
+path and translucent status), files every tuft by cell as a (face half, index) entry (8 bytes; only its x and z are
+worked out to file it), and keeps the collision grid and the objects it tests against. A draw builds the cells newly
+within its reach (a cell's square, widened by the blades' spread, within `vegetation_distance` of the eye across the
+ground) as one immutable piece of cover, and drops built cells more than two cells past the reach. A piece goes when
+its last cell does. psxport's cover takes pieces: a `CoverView` names the pieces its cells come from, and
+`RecordCover` uploads only pieces new to it, appending them, and lays out the plan's pieces again only when the buffer
+is full (presentation.md Ground cover). A cell's triangles and their order are as before, so the picture is
+unchanged. Placement also stopped settling all of VRAM once per texture record (`tileMean` reads one settled VRAM),
+the collision lookup grid is a dense array instead of a hash map of vectors, and the object test rejects an object by
+any one axis before its `hypot`. The `vegetation-place` and `vegetation-build` perf operations meter both.
+Cost (`PSXPORT_DEBUG=perf`, ires 0, fps60, 3840x2160 unpaced, `warp` then a walk up and left; two runs a side,
+identical within a side, `scratch/vegload/`): Spyro 1 Stone Hill (`warp 0/1/0`): load present 1,609 to 186 Minsn
+(placement 129, first build of 1,381 cells and 56k triangles 34; 33 with the setting off), largest upload 250 MB to
+9.9 MB, GPU draws and triangles per present unchanged, present p50 23.3 unchanged. Spyro 2 Summer Forest (`warp
+0/0/0`, placed in a replay): frame max 1,977 to 457 Minsn (placement 98, builds 182 in the worst frame). Spyro 3 (`warp
+0/1/0`, level 11): frame max 762 to 259 Minsn. The pictures at five points (arrival, three along the walk, standing
+after it) are byte-identical to the build before, in every run of all three titles (`picture-sha256.txt`).
 
 ## Proof
 

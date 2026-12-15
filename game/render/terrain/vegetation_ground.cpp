@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 namespace spyro::guest_terrain {
 namespace {
@@ -28,9 +29,14 @@ std::int32_t signedField(std::uint32_t word, std::uint32_t low, std::uint32_t bi
 
 } // namespace
 
-std::uint64_t VegetationGround::cell(std::int32_t x, std::int32_t y) {
-  return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x >> kCellShift)) << 32) |
-         static_cast<std::uint32_t>(y >> kCellShift);
+std::optional<std::size_t> VegetationGround::cell(std::int32_t x, std::int32_t y) const {
+  const std::int32_t cx = (x >> kCellShift) - originX_;
+  const std::int32_t cy = (y >> kCellShift) - originY_;
+  if (cx < 0 || cy < 0 || cx >= cellsX_ || cy >= cellsY_) {
+    return std::nullopt;
+  }
+  return static_cast<std::size_t>(cy) * static_cast<std::size_t>(cellsX_) +
+         static_cast<std::size_t>(cx);
 }
 
 VegetationGround::VegetationGround(Core &core, const VegetationGroundFacts &facts) {
@@ -77,25 +83,63 @@ VegetationGround::VegetationGround(Core &core, const VegetationGroundFacts &fact
     } else if (slope >= kSteepSlope) {
       t.kind = Kind::Steep;
     }
+  }
+  if (triangles_.empty()) {
+    return;
+  }
+  // Each triangle filed in every grid cell its box touches.
+  struct Box {
+    std::int32_t x0, x1, y0, y1;
+  };
+  const auto boxOf = [](const Triangle &t) {
     const auto [x0, x1] = std::minmax({t.x[0], t.x[1], t.x[2]});
     const auto [y0, y1] = std::minmax({t.y[0], t.y[1], t.y[2]});
-    for (std::int32_t cx = x0 >> kCellShift; cx <= x1 >> kCellShift; ++cx) {
-      for (std::int32_t cy = y0 >> kCellShift; cy <= y1 >> kCellShift; ++cy) {
-        cells_[cell(cx << kCellShift, cy << kCellShift)].push_back(i);
+    return Box{x0 >> kCellShift, x1 >> kCellShift, y0 >> kCellShift, y1 >> kCellShift};
+  };
+  Box grid = boxOf(triangles_.front());
+  for (const Triangle &t : triangles_) {
+    const Box box = boxOf(t);
+    grid = {std::min(grid.x0, box.x0),
+            std::max(grid.x1, box.x1),
+            std::min(grid.y0, box.y0),
+            std::max(grid.y1, box.y1)};
+  }
+  originX_ = grid.x0;
+  originY_ = grid.y0;
+  cellsX_ = grid.x1 - grid.x0 + 1;
+  cellsY_ = grid.y1 - grid.y0 + 1;
+  const auto fileTriangles = [&](auto &&file) {
+    for (std::uint32_t i = 0; i < triangles_.size(); ++i) {
+      const Box box = boxOf(triangles_[i]);
+      for (std::int32_t cy = box.y0; cy <= box.y1; ++cy) {
+        for (std::int32_t cx = box.x0; cx <= box.x1; ++cx) {
+          file(*cell(cx << kCellShift, cy << kCellShift), i);
+        }
       }
     }
-  }
+  };
+  cellStart_.assign(static_cast<std::size_t>(cellsX_) * static_cast<std::size_t>(cellsY_) + 1, 0);
+  fileTriangles([this](std::size_t c, std::uint32_t) {
+    ++cellStart_[c + 1];
+  });
+  std::partial_sum(cellStart_.begin(), cellStart_.end(), cellStart_.begin());
+  cellTriangles_.resize(cellStart_.back());
+  std::vector<std::uint32_t> next(cellStart_.begin(), cellStart_.end() - 1);
+  fileTriangles([&](std::size_t c, std::uint32_t i) {
+    cellTriangles_[next[c]++] = i;
+  });
 }
 
 VegetationGround::Kind VegetationGround::at(std::int32_t x, std::int32_t y, std::int32_t z) const {
-  const auto found = cells_.find(cell(x, y));
-  if (found == cells_.end()) {
+  const std::optional<std::size_t> found = cell(x, y);
+  if (!found) {
     return Kind::Bare;
   }
   const Triangle *nearest = nullptr;
   double nearestHeight = 0.0;
   double nearestGap = std::numeric_limits<double>::infinity();
-  for (const std::uint32_t index : found->second) {
+  for (std::uint32_t at = cellStart_[*found]; at < cellStart_[*found + 1]; ++at) {
+    const std::uint32_t index = cellTriangles_[at];
     const Triangle &t = triangles_[index];
     const double ax = t.x[1] - t.x[0], ay = t.y[1] - t.y[0];
     const double bx = t.x[2] - t.x[0], by = t.y[2] - t.y[0];
