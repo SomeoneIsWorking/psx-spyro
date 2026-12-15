@@ -1,7 +1,7 @@
 ---
 id: 0266
 title: "Real shadows: triangles on the ground, short reach, coarse map"
-status: fixed
+status: resolved
 created: 2026-12-15
 updated: 2026-12-15
 ---
