@@ -3,6 +3,7 @@
 #include "core.h"
 #include "enhancement_gate.h"
 #include "game.h"
+#include "host_input.h"
 
 #include <algorithm>
 #include <array>
@@ -23,22 +24,6 @@ const psx::game::TitleIntSetting kSetting{.id = "right_stick_camera",
                                           .range = {.min = 0, .max = 1, .step = 1},
                                           .labels = kOffOn};
 
-// A resting stick reads up to about a quarter of its travel on worn pads; SDL's own suggested dead
-// zone.
-constexpr int kDeadzone = 8000;
-constexpr int kAxisMax = 32767;
-
-double deflection(std::int16_t raw) {
-  const int value = std::max(static_cast<int>(raw), -kAxisMax);
-  const int magnitude = std::abs(value);
-  if (magnitude <= kDeadzone) {
-    return 0.0;
-  }
-  const double past =
-      static_cast<double>(magnitude - kDeadzone) / static_cast<double>(kAxisMax - kDeadzone);
-  return value < 0 ? -past : past;
-}
-
 constexpr std::int32_t kLookMaxUp = 0x500;
 constexpr std::int32_t kLookMaxDown = 0x3D0;
 constexpr std::int32_t kLookSplit = 0x140;
@@ -52,7 +37,7 @@ StickDeflection rightStickCamera(const Core &core) {
     return {};
   }
   const psx::input::StickAxes stick = core.game->pad.rightStick();
-  return {.x = deflection(stick.x), .y = -deflection(stick.y)};
+  return {.x = psx::input::stickDeflection(stick.x), .y = -psx::input::stickDeflection(stick.y)};
 }
 
 std::int32_t scaledBy(double deflection, std::int32_t full) {
