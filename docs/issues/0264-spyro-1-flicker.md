@@ -3,7 +3,7 @@ id: 0264
 title: Spyro 1 flicker
 status: open
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 # 0264 — Spyro 1 flicker
 
@@ -26,3 +26,14 @@ halfway (`r0264/sparx6.png`), not a flicker. Next: a report with a mark, or a st
 ## Transcripts (2026-12-05)
 
 The transcripts show only the reproduction attempt above; no user word since the report. Stays open.
+
+## Second pass (2026-12-15)
+
+The report does carry a mark (its README: x 61-84%, y 32-43%): the foot of the Stone Hill portal, where the opening's
+sky meets the lawn and the pillar bases. The report's draw list there holds terrain (`0x800258F0`), the portal drawer
+(`0x80050BD0`, its near sky) and mobys (`0x8001F798`). Its `state.bin` still refuses on HEAD (gpu section layout 10;
+psxport 88dc2397 reads 15 only), so the place was rebuilt instead: `warp ARTISANS/STONE HILL/portal`, a walk away and
+back to the report's distance, then standing still (ires 0, fps60, 3840x2160 sink, unpaced, every present dumped,
+`scratch/reports-1215/flkq`), and the report's `repro.pad` from boot (`flk`). A scan for a block that differs from
+both neighbours while they agree (`scratch/reports-1215/flick.py`) finds nothing at the portal's foot in either run;
+its only hits are Sparx's wings and a passing gnorc. Stays open, not reproduced.

@@ -3,7 +3,7 @@ id: 0263
 title: Spyro 1 frame rate
 status: open
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 # 0263 — Spyro 1 frame rate
 
@@ -28,3 +28,13 @@ in psxport.
 ## Transcripts (2026-12-05)
 
 The transcripts show only this pass and the psxport cost work (psx-tomba 0105); the user's 2026-12-03 Tomba! 2 still performs terribly is the same cost. Stays open.
+
+## Re-measured (2026-12-15)
+
+HEAD, `warp ARTISANS/STONE HILL/portal`, then 600 steps walking (ires 0, fps60, 3840x2160 sink, unpaced,
+`PSXPORT_DEBUG=perf`, `scratch/reports-1215/perf/run.log`): `cpu frame` p50 37 Minsn per logic frame (p99 67), down
+from 128 on 2026-12-05: present 22.8, replay 13.9, game logic 0.15; the render thread 12.6 more. GPU per present: p50
+169 draws, 2.9k triangles, 38 Mpx drawn. Every in-between was built (1185 in-betweens, 1 interval without one, 0
+held). What remains is psxport's per-present cost (about 11 Minsn a present for 3k triangles), owned by psxport
+plan 0219; Spyro's own guest code is under 1% of the frame. Pacing needs the player's display and was not measured.
+Stays open until the user plays it on the lowered cost.
