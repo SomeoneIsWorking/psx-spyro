@@ -17,12 +17,7 @@ namespace {
 
 // InitLightVectorConstants' light vector; the sun stands the other way.
 constexpr std::array<double, 3> kLightVector{-0x9D5, -0x99A, -0xB20};
-// The light's eye stands this many times the camera's distance from Spyro.
-constexpr double kEyeDistance = 3.0;
 constexpr float kStrength = 0.45F;
-// Half the shadow map's width across the light, in world units: about what the camera sees around
-// Spyro.
-constexpr float kReach = 10240.0F;
 constexpr double kTurn = 4096.0;
 
 std::array<std::int32_t, 3> words(Core &core, std::uint32_t at) {
@@ -55,7 +50,7 @@ std::optional<psx::present::ShadowLight> LightAim::aim(Core &core,
     reach += d * d;
   }
   const double cameraReach = std::sqrt(reach);
-  reach = cameraReach * kEyeDistance;
+  reach = cameraReach * spyro::real_shadows::eyeDistance();
   // The level's near/far handover and draw distance are depths from the drawing eye: from the
   // light's, what lies within them of the camera stays within them.
   const auto further = static_cast<std::uint32_t>(std::lround(reach + cameraReach));
@@ -89,7 +84,7 @@ std::optional<psx::present::ShadowLight> LightAim::aim(Core &core,
       .camera = spyro::real_shadows::sceneCamera(
           core, terrain::kTerrainImage.camera(core, fine).projection, eye),
       .strength = kStrength,
-      .reach = kReach};
+      .reach = spyro::real_shadows::reach()};
 }
 
 } // namespace spyro1::light

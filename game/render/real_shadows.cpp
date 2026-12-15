@@ -11,7 +11,11 @@ namespace spyro::real_shadows {
 namespace {
 
 psx::config::Var<long> cv_real_shadows("real_shadows", 0, psx::config::kSaved);
-const psx::config::Registration kRegistration{cv_real_shadows};
+// How far back from Spyro the light's eye stands, in camera distances, and half the shadow map's width across the
+// light at the far cascade: the level the shadows reach.
+psx::config::Var<long> cv_eye_distance("real_shadows_eye", 5, psx::config::kSaved);
+psx::config::Var<long> cv_reach("real_shadows_reach", 16384, psx::config::kSaved);
+const psx::config::Registration kRegistration{cv_real_shadows, cv_eye_distance, cv_reach};
 const std::array<const char *, 2> kOffOn{"Off", "On"};
 const psx::game::TitleIntSetting kSetting{.id = "real_shadows",
                                           .label = "Real shadows",
@@ -33,6 +37,14 @@ const psx::game::TitleIntSetting &setting() {
 
 bool enabled() {
   return psx::config::enh_int(cv_real_shadows) != 0;
+}
+
+double eyeDistance() {
+  return static_cast<double>(psx::config::enh_int(cv_eye_distance));
+}
+
+float reach() {
+  return static_cast<float>(psx::config::enh_int(cv_reach));
 }
 
 bool replacesBlobs(Core &core) {

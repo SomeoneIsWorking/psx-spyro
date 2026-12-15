@@ -16,6 +16,9 @@ namespace spyro::real_shadows {
 
 const psx::game::TitleIntSetting &setting();
 [[nodiscard]] bool enabled();
+// The light's eye distance from Spyro in camera distances, and the shadow map's half width across the light.
+[[nodiscard]] double eyeDistance();
+[[nodiscard]] float reach();
 
 // The guest's blob shadows give way while a draw runs from the light or shades against it.
 [[nodiscard]] bool replacesBlobs(Core &core);
