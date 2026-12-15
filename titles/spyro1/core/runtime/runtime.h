@@ -20,6 +20,10 @@ public:
   void registerOverrides(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
+  // PadVSync takes ID 0x73 (and 0x53) as a stick pad and reads the sticks from the receive buffer.
+  bool analogPad() const override {
+    return true;
+  }
 
   std::optional<psx::gpu::PacketPoolExtent> packetPool(Core &core) const override;
   // The boot logos are uploads at the native width; no widening applies to them.
