@@ -135,11 +135,18 @@ void CountedScreenSkip::observe(Core &core, bool pressed) {
   }
   press_.observe(pressed);
   const auto value = static_cast<std::int32_t>(core.mem_r32(screen->word));
-  if (screen->offeredFrom != 0 &&
-      remainingUpdates(*screen, value) > remainingUpdates(*screen, screen->offeredFrom)) {
+  const bool fadingIn =
+      screen->offeredFrom != 0 &&
+      remainingUpdates(*screen, value) > remainingUpdates(*screen, screen->offeredFrom);
+  if (!press_.take()) {
     return;
   }
-  if (!press_.take()) {
+  if (fadingIn) {
+    // The fade-out mirrors the fade-in before the leaving count, so the mirror count turns it
+    // back from the level it reached; an even leaving count drops an even number of updates.
+    const std::int32_t to = screen->limit + screen->step - value;
+    core.mem_w32(screen->word, static_cast<std::uint32_t>(to));
+    lucent::info("transition", "Start/Cross ends {} fading in: {} -> {}", screen->name, value, to);
     return;
   }
   const std::optional<std::int32_t> to =

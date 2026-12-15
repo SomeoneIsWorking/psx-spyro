@@ -49,7 +49,8 @@ struct CountedScreen {
   std::int32_t mustReach = 0;
   std::uint32_t mustReachFlags = 0;
   std::uint32_t mustReachKind = 0;
-  // A press waits until the count reaches this, the end of the screen's fade-in. 0: none.
+  // The end of the screen's fade-in, which its fade-out mirrors before the leaving count (step 1):
+  // a press before it turns the fade at the level it reached. 0: none.
   std::int32_t offeredFrom = 0;
   // A kind that only covers a load leaves at the update after the one that began it, through
   // `mustReach` when that update is owed, before any draw shows the picture.
