@@ -1,4 +1,5 @@
 #include "spyro1/core/camera/native_camera.h"
+#include "spyro1/core/camera/camera_input.h"
 #include "spyro1/core/frame/draw_cuts.h"
 #include "spyro1/core/guest_functions.h"
 
@@ -601,7 +602,7 @@ void rayBetweenPointsIsClear(Core *c) {
 // the last guest call left in it, so each branch reproduces the register the retail body held
 // rather than a result of its own. It runs with the body's own $sp frame and its six live $s
 // values in the real registers, because every callee it makes spills both.
-void resolveCameraCollision(Core *c) {
+void walkCameraEye(Core *c) {
   const SpilledRegisters entry(c, c->r[29]);
   c->r[29] -= kFrameBytes;
   const std::uint32_t stepVector = c->r[29] + kStepVectorOffset;
@@ -925,6 +926,13 @@ void resetCameraToSphericalPreset(Core *c) {
                          c->mem_r32(kCameraFocusPointer));
   c->mem_w32(kScreenShakeFirst, 0u);
   c->mem_w32(kScreenShakeSecond, 0u);
+}
+
+// ── 0x80034480 — the walk, then what it withheld from a stick-turned orbit.
+void resolveCameraCollision(Core *c) {
+  const std::uint32_t commandedYaw = c->mem_r32(kCameraSphereAzimuth);
+  walkCameraEye(c);
+  noteOrbitShortfall(*c, commandedYaw);
 }
 
 } // namespace

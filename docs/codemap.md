@@ -68,7 +68,7 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `titles/spyro1/core/audio/` — S1 sound: libspu natives, SPU registers, voices, pitch, key status, positional moby sound
 - `titles/spyro1/core/moby/` — S1 mobys / game objects: allocator, lists, transform, animation, collision, collision shade, environment light, `scroll_bake.h` texture scroll bake (0x8002A6FC), shaded queue, shared models (PETE.WAD), level globals table
 - `titles/spyro1/core/player/` — S1 player: Spyro physics, body / head / tail animation, cutscene playback
-- `titles/spyro1/core/camera/` — S1 camera state; `camera_input.*` its inputs: the L2/R2 manual yaw (0x80035F58) and the target load from the mode's record (0x80034198), the right stick's yaw and pitch on them
+- `titles/spyro1/core/camera/` — S1 camera state; `camera_input.*` its inputs: the L2/R2 manual yaw (0x80035F58) and the target load from the mode's record (0x80034198), the right stick's yaw and pitch on them, and its pan of the view where a wall stops the orbit (the yaw the eye walk withheld, `noteOrbitShortfall` after 0x80034480, laid on the guest's yaw bias)
 - `titles/spyro1/core/effect/` — S1 effects: ground shadow block and ring, flame block, particle pool allocation and each slot's life (`particle_lives.*`)
 - `titles/spyro1/core/hud/` — S1 HUD: collectables, pause menu, pixel fade
 - `titles/spyro1/core/input/` — S1 gamepad buffers, input phase for `.pad` recordings

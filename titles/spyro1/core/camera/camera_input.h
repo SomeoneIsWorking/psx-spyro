@@ -5,8 +5,25 @@
 
 #include "core.h"
 
+#include <cstdint>
+#include <optional>
+
 namespace spyro1::native {
 
+// The right stick's pan of the view where a wall stops its orbit (issue 0265): the angle, its speed
+// back to rest once the stick lets go, and the guest's yaw bias it is laid on.
+struct StickPan {
+  double angle = 0.0;
+  double speed = 0.0;
+  std::optional<std::int32_t> base;
+  // The stick wrote this frame's manual yaw.
+  bool yawing = false;
+};
+
 void registerCameraInputOverrides(Core &core);
+
+// After UpdateGameplayCamera's walk (0x80034480): the yaw a wall withheld from the spring's eye
+// `commandedYaw` while the stick turns the camera, kept as a pan of the view.
+void noteOrbitShortfall(Core &core, std::uint32_t commandedYaw);
 
 } // namespace spyro1::native

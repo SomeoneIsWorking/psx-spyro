@@ -4,9 +4,14 @@
 #include "core/stick_camera.h"
 #include "spyro1/core/guest_globals.h"
 #include "spyro1/core/guest_gp.h"
+#include "spyro1/core/native_state.h"
+
+#include "gte_registers.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
+#include <numbers>
 
 namespace spyro1::native {
 namespace {
@@ -21,6 +26,10 @@ constexpr std::uint32_t kCameraTargetYaw =
     0x80076E30u; // then pitch, distance, roll, pitch bias, yaw bias
 constexpr std::uint32_t kCameraTargetPitch = kCameraTargetYaw + 4u;
 constexpr std::uint32_t kCameraTargetPitchBias = kCameraTargetYaw + 0x10u;
+constexpr std::uint32_t kCameraYaw = 0x80076E60u; // re-derived from where the eye ended
+constexpr std::uint32_t kCameraSpringYawBias = 0x80076E5Cu;
+constexpr std::uint32_t kCameraSnapped = 0x80076E9Cu; // set when the walk reached its eye untouched
+constexpr std::uint32_t kCameraLosClear = 0x800756B8u;
 constexpr std::uint32_t kCameraStuckFrames = 0x80076E98u;
 constexpr std::uint32_t kCameraParamsReferenceYaw = 0x80076EA4u;
 constexpr std::uint32_t kCameraTargetParams = 0x80076EA8u;
@@ -33,11 +42,88 @@ constexpr std::uint32_t kManualYawLeft = 0x400u;
 constexpr std::int32_t kManualYawFull = 0x400;
 constexpr std::uint32_t kAngleMask = 0xFFFu;
 constexpr std::uint32_t kTargetLoadHi = 0x80070000u; // the body's last `lui $at`
+constexpr std::int32_t kAngleTurn = 0x1000;
+constexpr std::int32_t kAngleHalf = 0x800;
+// UpdateGameplayCamera's on-screen test (open-spyro camera.h, gpu_prim.h): Spyro projected more
+// than this far from the screen's centre counts the camera stuck, and a stuck camera refuses the
+// manual yaw.
+constexpr std::int32_t kScreenWidth = 0x200;
+constexpr std::int32_t kOnscreenMarginX = 0x20;
+constexpr std::int32_t kOnscreenHalfWidth = kScreenWidth / 2 - kOnscreenMarginX - 1;
+// AdvanceCameraSpringStep's tables, six halfwords an axis, one a tuning column; the yaw bias is
+// axis 5. A bias state under the snap threshold is zeroed, so the spring leaves a bias that close
+// to its target where it is.
+constexpr std::uint32_t kSpringDriveGains = 0x8006C754u;
+constexpr std::uint32_t kSpringDampingGains = 0x8006C79Cu;
+constexpr std::uint32_t kSpringSnapThresholds = 0x8006C7E4u;
+constexpr std::uint32_t kSpringColumns = 6u;
+constexpr std::uint32_t kYawBiasAxis = 5u;
+constexpr std::uint32_t kLastColumn = 4u;
+constexpr double kSpringShift = 256.0;
 
 // The modes UpdateCameraSpringForMode (0x80035FB4) refuses the manual yaw in: CAM_HELD with free
 // look, scripted target, level transition, portal path and scripted vantage, and the charge.
 constexpr std::uint32_t kNoManualModes[] = {
     0x80000009u, 0x80000007u, 0x80000012u, 0x8000000Bu, 0x8000000Eu, 3u};
+
+std::int32_t wrapped(std::uint32_t angle) {
+  const auto value = static_cast<std::int32_t>(angle & kAngleMask);
+  return value > kAngleHalf ? value - kAngleTurn : value;
+}
+
+// The yaw bias row's entry of one spring table for the column the stuck count picks.
+std::int32_t yawBiasGain(Core &core, std::uint32_t table) {
+  const std::uint32_t column = std::min((core.mem_r32(kCameraStuckFrames) + 1u) >> 1u, kLastColumn);
+  return static_cast<std::int16_t>(
+      core.mem_r16(table + (kYawBiasAxis * kSpringColumns + column) * 2u));
+}
+
+// The widest pan: Spyro kept inside the on-screen test (its half width at the projection distance,
+// as a 12-bit angle), and short of the bias the spring would pull back.
+double panLimit(Core &core) {
+  const auto distance = static_cast<double>(core.gte().readControl(psx::gte::kH) & 0xFFFFu);
+  const double radians = std::atan2(static_cast<double>(kOnscreenHalfWidth), distance);
+  const double onScreen = radians * kAngleTurn / (2.0 * std::numbers::pi);
+  return std::min(onScreen, static_cast<double>(yawBiasGain(core, kSpringSnapThresholds) - 1));
+}
+
+// The pan laid on the guest's yaw bias, from the bias it found when it began.
+void layPan(Core &core, StickPan &pan) {
+  if (!pan.base) {
+    if (pan.angle == 0.0) {
+      return;
+    }
+    pan.base = static_cast<std::int32_t>(core.mem_r32(kCameraSpringYawBias));
+  }
+  const auto angle = static_cast<std::int32_t>(std::lround(pan.angle));
+  core.mem_w32(kCameraSpringYawBias, static_cast<std::uint32_t>(*pan.base + angle));
+  if (pan.angle == 0.0) {
+    pan.base.reset();
+  }
+}
+
+// Back to rest the way the guest springs a bias: drive toward it, damping on the speed, without the
+// snap that would hold a small one.
+void returnPan(Core &core, StickPan &pan) {
+  if (pan.angle == 0.0) {
+    return;
+  }
+  const double drive = yawBiasGain(core, kSpringDriveGains);
+  const double damping = yawBiasGain(core, kSpringDampingGains);
+  pan.speed += (drive * -pan.angle - damping * pan.speed) / kSpringShift;
+  pan.angle += pan.speed / kSpringShift;
+  if (std::abs(pan.angle) < 0.5) {
+    pan.angle = 0.0;
+    pan.speed = 0.0;
+  }
+}
+
+// A refusal takes the pan off at once, the guest's own bias back as it found it.
+void dropPan(Core &core, StickPan &pan) {
+  pan.angle = 0.0;
+  pan.speed = 0.0;
+  layPan(core, pan);
+}
 
 bool followsSpyro(Core *c) {
   const std::uint32_t mode = c->mem_r32(kCameraCurrentMode);
@@ -52,25 +138,33 @@ bool manualInputRefused(Core *c) {
 }
 
 // ── 0x80035F58 — the L2/R2 manual yaw, cleared first, so both early exits leave it at zero.
-//     Every branch has an `addiu` delay slot, so v0 never carries out what the branch tested: a refusal hands
-//     back the word its `lw` loaded, R2 hands back -1024, and the L2 slot runs on both arms, so
-//     "neither held" hands back 1024 having stored nothing. v1 holds the pad word only where the
-//     button tests are reached. With neither held, the right stick's x drives the same word, full
-//     deflection matching a shoulder.
+//     Every branch has an `addiu` delay slot, so v0 never carries out what the branch tested: a
+//     refusal hands back the word its `lw` loaded, R2 hands back -1024, and the L2 slot runs on
+//     both arms, so "neither held" hands back 1024 having stored nothing. v1 holds the pad word
+//     only where the button tests are reached. With neither held, the right stick's x drives the
+//     same word, full deflection matching a shoulder.
 void cameraManualYawInput(Core *c) {
+  StickPan &pan = nativeState(*c).stickPan;
+  pan.yawing = false;
   c->mem_w32(kManualYawInput, 0u);
   const std::uint32_t controlFlags = c->mem_r32(kPlayerControlFlags);
   c->r[2] = controlFlags & kLockOnRequest;
   if (c->r[2] != 0u) {
+    dropPan(*c, pan);
     return;
   }
   const std::uint32_t stuckFrames = c->mem_r32(kCameraStuckFrames);
   c->r[2] = stuckFrames;
   if (stuckFrames != 0u) {
+    dropPan(*c, pan);
     return;
   }
   const std::uint32_t held = c->mem_r32(kPadHeld);
   c->r[3] = held;
+  if ((held & (kPadR2 | kPadL2)) != 0u) {
+    returnPan(*c, pan);
+    layPan(*c, pan);
+  }
   if ((held & kPadR2) != 0u) {
     c->r[2] = kManualYawRight;
     c->mem_w32(kManualYawInput, kManualYawRight);
@@ -84,8 +178,16 @@ void cameraManualYawInput(Core *c) {
   }
   // R2 turns the camera with -0x400, so a stick pushed right does the same.
   const std::int32_t stickYaw = spyro::scaledBy(-spyro::rightStickCamera(*c).x, kManualYawFull);
+  // Let go, or turned the other way: the pan goes back to rest.
+  if (stickYaw == 0 || (pan.angle != 0.0 && (stickYaw > 0) != (pan.angle > 0.0))) {
+    returnPan(*c, pan);
+  } else {
+    pan.speed = 0.0;
+  }
+  layPan(*c, pan);
   if (stickYaw != 0) {
     c->mem_w32(kManualYawInput, static_cast<std::uint32_t>(stickYaw));
+    pan.yawing = true;
   }
 }
 
@@ -122,6 +224,24 @@ void loadCameraTargetAngles(Core *c) {
 }
 
 } // namespace
+
+// Orbiting and panning turn the view the same way (UpdateCameraEulerAngles takes the yaw bias off
+// the yaw), so the yaw the walk could not reach keeps the picture turning with the eye held at the
+// wall.
+void noteOrbitShortfall(Core &core, std::uint32_t commandedYaw) {
+  StickPan &pan = nativeState(core).stickPan;
+  const auto manual = static_cast<std::int32_t>(core.mem_r32(kManualYawInput));
+  if (!pan.yawing || manual == 0 || core.mem_r32(kCameraSnapped) != 0u ||
+      core.mem_r32(kCameraLosClear) == 0u) {
+    return;
+  }
+  const std::int32_t shortfall = wrapped(commandedYaw - core.mem_r32(kCameraYaw));
+  if (shortfall == 0 || (shortfall > 0) != (manual > 0)) {
+    return;
+  }
+  const double limit = panLimit(core);
+  pan.angle = std::clamp(pan.angle + shortfall, -limit, limit);
+}
 
 void registerCameraInputOverrides(Core &core) {
   psx::cpu::installNativeOverride(
