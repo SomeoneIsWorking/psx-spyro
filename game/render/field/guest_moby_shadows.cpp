@@ -7,6 +7,7 @@
 #include "render/field/guest_word.h"
 #include "render/field/guest_working_memory.h"
 #include "render/field/moby_record.h"
+#include "render/real_shadows.h"
 #include "render/terrain/guest_depth_bins.h"
 #include "render/terrain/guest_terrain_screen.h"
 
@@ -111,7 +112,9 @@ void ShadowDrawer::draw() {
   const std::uint32_t texture = image_.shadows.texture;
   centreTexture_ = core_.mem_r32(texture);
   edgeTexture_ = core_.mem_r32(texture + 4) - kEdgeTextureStep;
-  const std::uint32_t end = core_.mem_r32(texture + 8);
+  // Real shadows replace the squares.
+  const std::uint32_t end =
+      real_shadows::replacesBlobs(core_) ? list : core_.mem_r32(texture + 8);
   cursor_ = core_.mem_r32(globals.primitiveCursor);
   table_ = core_.mem_r32(globals.orderingTable);
   v0_ = core_.r[2];

@@ -29,6 +29,8 @@ protected:
   // The image's per-field draw body as a replay section, and what moves under it.
   [[nodiscard]] virtual const DrawSection &drawSection() const = 0;
   [[nodiscard]] virtual const DrawMotionFacts &drawMotion() const = 0;
+  // What the image's aim at the sun reads (render/engine_light_aim.h).
+  [[nodiscard]] virtual const EngineLightFacts &light() const = 0;
   // A stock read published as code, for overrides keyed on its content.
   virtual void codeLanded(Core &core, const psx::code_module::Digest &content) {
     (void)core;

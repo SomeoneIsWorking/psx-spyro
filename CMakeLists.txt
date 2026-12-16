@@ -94,6 +94,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/render/packet_layers.cpp
   game/render/overlay_pair.cpp
   game/render/real_shadows.cpp
+  game/render/engine_light_aim.cpp
   titles/spyro1/core/input/input_phase.cpp
   titles/spyro1/core/frame/transition_skip.cpp
   titles/spyro1/core/runtime/runtime.cpp

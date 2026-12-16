@@ -7,6 +7,9 @@
 
 #include <lucent/log.h>
 
+#include <cmath>
+#include <numbers>
+
 namespace spyro::real_shadows {
 namespace {
 
@@ -24,6 +27,8 @@ const psx::game::TitleIntSetting kSetting{.id = "real_shadows",
                                           .range = {.min = 0, .max = 1, .step = 1},
                                           .labels = kOffOn};
 
+constexpr float kStrength = 0.45F;
+constexpr double kTurn = 4096.0;
 constexpr float kMatrixOne = 4096.0F;
 constexpr float kFixed = 65536.0F;
 // The draws' view units are world units >> 2.
@@ -45,6 +50,41 @@ double eyeDistance() {
 
 float reach() {
   return static_cast<float>(psx::config::enh_int(cv_reach));
+}
+
+LightEye lightEye(Core &core, std::uint32_t spyro, std::uint32_t cameraPosition) {
+  std::array<std::int32_t, 3> at{};
+  double cameraReach = 0.0;
+  for (std::uint32_t axis = 0; axis < 3; ++axis) {
+    at.at(axis) = static_cast<std::int32_t>(core.mem_r32(spyro + 4u * axis));
+    const double d =
+        static_cast<double>(static_cast<std::int32_t>(core.mem_r32(cameraPosition + 4u * axis))) -
+        at.at(axis);
+    cameraReach += d * d;
+  }
+  cameraReach = std::sqrt(cameraReach);
+  const double reach = cameraReach * eyeDistance();
+  const double length = std::hypot(kLightVector[0], kLightVector[1], kLightVector[2]);
+  LightEye out{.further = static_cast<std::uint32_t>(std::lround(reach + cameraReach))};
+  std::array<double, 3> look{};
+  for (std::size_t axis = 0; axis < 3; ++axis) {
+    look.at(axis) = kLightVector.at(axis) / length;
+    out.eye.at(axis) = at.at(axis) - static_cast<std::int32_t>(std::lround(look.at(axis) * reach));
+  }
+  out.turned = {-look[1], -look[2], look[0]};
+  return out;
+}
+
+std::uint32_t guestAngle(double radians) {
+  return static_cast<std::uint32_t>(std::lround(radians / (2.0 * std::numbers::pi) * kTurn)) &
+         0xFFFu;
+}
+
+psx::present::ShadowLight light(Core &core,
+                                const std::array<std::uint32_t, 5> &projection,
+                                const std::array<std::int32_t, 3> &eye) {
+  return psx::present::ShadowLight{
+      .camera = sceneCamera(core, projection, eye), .strength = kStrength, .reach = reach()};
 }
 
 bool replacesBlobs(Core &core) {

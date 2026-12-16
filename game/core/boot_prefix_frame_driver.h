@@ -9,6 +9,7 @@
 #include "game_runtime.h"
 #include "machine_state.h"
 #include "render/field/margin_packets.h"
+#include "render/engine_light_aim.h"
 #include "render/field/margin_sectors.h"
 #include "replay_frame.h"
 #include "resumable_guest_call.h"
@@ -59,7 +60,8 @@ public:
   BootPrefixFrameDriver(Game &game,
                         const BootPrefixFacts &facts,
                         const DrawSection &section,
-                        const DrawMotionFacts &motion);
+                        const DrawMotionFacts &motion,
+                        const EngineLightFacts &light);
 
   void initialize();
   void stepFrame(Core &core, std::uint32_t frame) override;
@@ -146,6 +148,7 @@ private:
   DrawMotion motion_;
   MarginSectors marginSectors_;
   MarginPackets marginPackets_;
+  EngineLightAim lightAim_;
   psx::present::ReplayFrame replay_;
   std::optional<std::uint32_t> sampledState_;
   std::map<std::string_view, std::uint64_t> declined_;

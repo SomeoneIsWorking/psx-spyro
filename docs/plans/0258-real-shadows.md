@@ -3,7 +3,7 @@ id: 0258
 title: Real shadows
 status: in-progress
 created: 2026-12-02
-updated: 2026-12-05
+updated: 2026-12-16
 ---
 # 0258 — Real shadows
 
@@ -64,5 +64,34 @@ Still open:
 
 - Ground behind the light's eye or outside the map's +-480x+-360 reach of the light's screen (far hills, the castle)
   takes no shadow.
-- Spyro 2 and 3: their light direction is not found in the decomps yet; each needs it RE'd, then an aim and the
-  flatten's scene entry.
+- Per-level sun directions for Spyro 2 and 3 (below): each level casts from the one family sun.
+
+## Built: Spyro 2 and 3 (2026-12-16)
+
+- **Light.** Neither image loads a light: every write of the GTE light matrix (SCUS_944.25 `0x8004A91C`,
+  `0x8004ACD0`, `0x8004B970`; SCUS_944.67 the same at `0x8002ECF0`, `0x8002F0F0`, `0x8002FDAC`) loads the camera
+  matrix or a scratch matrix for an MVMVA, and their models and terrain carry baked colours. So both cast from
+  Spyro 1's sun (`real_shadows::kLightVector`). A direction per level from its sky is not done.
+- **Aim** (`game/render/engine_light_aim`, facts per title in `render_facts.h:kLight`). In the play handler's states
+  (S2 0; S3 0 and 0xE), the light's eye stands on the sun's line through Spyro, `real_shadows_eye` camera distances
+  back (`real_shadows::lightEye`, which Spyro 1's aim now uses as well). It writes the camera position and the three
+  angle halfwords. The builder is Rx * Ry * Rz (`0x8001C2F8`'s two MulMatrix calls, `0x80059D6C` = a0 * a1), so the
+  angles are no roll, pitch asin, yaw atan2. The aim runs the image's own builder in the sandbox and reads the
+  projection back. The run log shows its view z row (2221, 2578, -2278)/4096 matching the axis (0.543, 0.629,
+  -0.556) in both images. The far pass's draw distance (`0x80067400` / `0x8006D074`) is pushed out by the eye's
+  distance.
+- **Scene entry.** The shared flatten (`engine_render_overrides.h`) links the scene before a binned chain, seen
+  through `real_shadows::sceneCamera` over the image's globals.
+- **Out of the light draw.** The sky drawer and the HUD pass (`0x80053E78` / `0x80029E48`, whose gems go through
+  the GTE).
+- **Blobs.** Spyro's drop shadow (`0x800495E8` / `0x8002D9BC`) takes its own hidden exit, and the moby shadow
+  drawer draws no squares while a scene is current. A frame the section declines clears the current scene.
+
+Proof: hidden, unpaced, ires 0, fps60, a 3840x2160 sink (`scratch/shadows23/`). At Glimmer and Sunny Villa
+(`warp 0/1/0`), Spyro, Sparx, the NPCs, the banners and pickaxes, the ledges and the arches cast onto the ground
+and the walls. Spyro walks into the arch's shadow, and there are no ground triangles. Two on runs are
+byte-identical. The off build matches the pre-change build. Cost (`PSXPORT_DEBUG=perf`, on against off, the p99s being the level): one more render pass a present;
+triangles p99 7.7k to 11.3k (S2) and 9.3k to 12.3k (S3) a present; pixels, shaded and copy pixels unchanged. The
+replay's CPU p99 goes from 38 to 103 (S2) and 42 to 92 (S3) Minsn a frame, the light draw being a second run of the
+section. Spyro 1 with `real_shadows=1` at the Artisans start is byte-identical to the pre-change build after its aim
+moved onto `real_shadows::lightEye`.

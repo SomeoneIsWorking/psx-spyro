@@ -4,6 +4,7 @@
 
 #include "core/draw_motion.h"
 #include "spyro2/render/vegetation_table.h"
+#include "render/engine_light_aim.h"
 #include "render/engine_render_overrides.h"
 #include "render/text_font.h"
 #include "spyro2/core/game_state.h"
@@ -380,6 +381,10 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
                      .paletteTable = 0x80064440u,
                      .fogColour = 0x800681C0u},
     .spyroDrawer = kSpyroDrawer,
+    // The object pass's Spyro shadow (0x800495E8's lui of 0x800698D0).
+    .spyroShadow = {.entry = 0x800495E8u, .overrideName = "spyro2-spyro-shadow", .block = 0x800698D0u},
+    .hud = 0x80053E78u,
+    .hudName = "spyro2-hud",
     .sky = kSkyFacts,
     .flatten = kFlatten,
     .flattenName = "spyro2-depth-bins",
@@ -392,6 +397,14 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
                     .textLayouts = {{{.entry = 0x8004A374u, .overrideName = "spyro2-text"},
                                      {.entry = 0x8004A59Cu, .overrideName = "spyro2-text-quads"}}}},
     .wholeFrameUi = {.gameState = kGameState, .states = kWholeFrameUiStates},
+};
+
+// The play handler's state 0, the level drawn around Spyro, cast from the sun.
+inline constexpr std::array<std::uint32_t, 1> kPlayStates{0u};
+inline constexpr spyro::EngineLightFacts kLight{
+    .spyro = kDrawMotion.spyro,
+    .farDepth = kRenderFacts.terrain.far.farDepth,
+    .playStates = kPlayStates,
 };
 
 } // namespace spyro2

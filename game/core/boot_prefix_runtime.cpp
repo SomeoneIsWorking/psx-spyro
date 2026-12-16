@@ -18,7 +18,8 @@ void BootPrefixRuntime::startProgram(Core &core) {
 }
 
 std::unique_ptr<psx::game::FrameDriver> BootPrefixRuntime::createFrameDriver(Game &game) {
-  return std::make_unique<BootPrefixFrameDriver>(game, facts_, drawSection(), drawMotion());
+  return std::make_unique<BootPrefixFrameDriver>(
+      game, facts_, drawSection(), drawMotion(), light());
 }
 
 void BootPrefixRuntime::stockCdReadLanded(Core &core, const psx::cd::StockReadLanding &landing) {

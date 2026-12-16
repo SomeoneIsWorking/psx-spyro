@@ -15,6 +15,7 @@
 #include "render/field/spyro_drawer_depth.h"
 #include "render/overlay_pair.h"
 #include "render/packet_layers.h"
+#include "render/real_shadows.h"
 #include "render/screen_overlays.h"
 #include "render/terrain/engine_terrain_image.h"
 #include "render/terrain/guest_depth_bins.h"
@@ -27,6 +28,15 @@
 
 namespace spyro {
 
+// Spyro's drop shadow (SCUS_944.25 0x800495E8, SCUS_944.67 0x8002D9BC, the same instructions):
+// it returns at once while the block's hidden byte +0x13 is set, $at holding the block's +4, $t8
+// the block and $t9 the camera.
+struct SpyroShadowFacts {
+  std::uint32_t entry = 0;
+  const char *overrideName = "";
+  std::uint32_t block = 0;
+};
+
 // What one image says about the routines it shares with the other.
 struct EngineRenderFacts {
   guest_render_globals::Globals globals;
@@ -38,6 +48,10 @@ struct EngineRenderFacts {
   guest_moby_shadows::Facts mobyShadows;
   guest_moby_deferred::Facts mobyDeferred;
   spyro_drawer_depth::Facts spyroDrawer;
+  SpyroShadowFacts spyroShadow;
+  // The dispatcher's HUD pass (bit 0x20), whose gems and heads go through the GTE.
+  std::uint32_t hud = 0;
+  const char *hudName = "";
   guest_sky::Facts sky;
   std::uint32_t flatten = 0;
   const char *flattenName = "";
@@ -59,6 +73,10 @@ template <const EngineRenderFacts &facts> void drawTerrain(Core *core) {
 }
 
 template <const EngineRenderFacts &facts> void drawSky(Core *core) {
+  // The sky casts no shadow.
+  if (core->shadowScenes.lighting()) {
+    return;
+  }
   guest_sky::draw(*core, facts.sky, facts.terrain, facts.globals);
 }
 
@@ -98,6 +116,24 @@ template <const EngineRenderFacts &facts> void drawSpyro(Core *core) {
   spyro_drawer_depth::draw(*core, facts.spyroDrawer);
 }
 
+// The HUD casts no shadow.
+template <const EngineRenderFacts &facts> void drawHud(Core *core) {
+  if (!core->shadowScenes.lighting()) {
+    psx::cpu::callOriginalOrPropagate(*core, facts.hud);
+  }
+}
+
+// Real shadows replace the drop shadow: it takes its own hidden exit.
+template <const EngineRenderFacts &facts> void drawSpyroShadow(Core *core) {
+  if (!real_shadows::replacesBlobs(*core)) {
+    psx::cpu::callOriginalOrPropagate(*core, facts.spyroShadow.entry);
+    return;
+  }
+  core->r[1] = core->mem_r32(facts.spyroShadow.block + 4u);
+  core->r[24] = facts.spyroShadow.block;
+  core->r[25] = facts.globals.cameraRotation;
+}
+
 template <const EngineRenderFacts &facts> void flatten(Core *core) {
   PacketLayers &layers = session(*core).layers;
   const bool binned =
@@ -112,6 +148,8 @@ template <const EngineRenderFacts &facts> void flatten(Core *core) {
   layers.flattened(facts.wholeFrameUi.covers(*core));
   if (psx::cpu::callOriginalOrPropagate(*core, facts.flatten) && binned) {
     session(*core).vegetation.link(*core, core->r[2]);
+    real_shadows::linkScene(
+        *core, core->r[2], real_shadows::sceneCamera(*core, facts.globals));
   }
 }
 
@@ -143,6 +181,11 @@ template <const EngineRenderFacts &facts> void registerEngineRenderOverrides(Cor
                                   facts.spyroDrawer.entry,
                                   facts.spyroDrawer.overrideName,
                                   engine_render::drawSpyro<facts>);
+  psx::cpu::installNativeOverride(core,
+                                  facts.spyroShadow.entry,
+                                  facts.spyroShadow.overrideName,
+                                  engine_render::drawSpyroShadow<facts>);
+  psx::cpu::installNativeOverride(core, facts.hud, facts.hudName, engine_render::drawHud<facts>);
   // A moby's faces keep its drawer's order and test at their biased buckets
   // (guest_moby_visibility.cpp).
   core.depthTest.mark(facts.terrain.entry,

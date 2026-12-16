@@ -33,6 +33,7 @@ protected:
     return section_;
   }
   const spyro::DrawMotionFacts &drawMotion() const override;
+  const spyro::EngineLightFacts &light() const override;
   // The boot overlay's title strings (render/title_strings.h).
   void codeLanded(Core &core, const psx::code_module::Digest &content) override;
   std::unique_ptr<spyro::Warp> createWarp() const override;

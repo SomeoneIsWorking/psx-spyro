@@ -27,10 +27,12 @@ constexpr std::uint32_t kTurnsWithoutField = 8;
 BootPrefixFrameDriver::BootPrefixFrameDriver(Game &game,
                                              const BootPrefixFacts &facts,
                                              const DrawSection &section,
-                                             const DrawMotionFacts &motion)
+                                             const DrawMotionFacts &motion,
+                                             const EngineLightFacts &light)
     : core_(game.core), facts_(facts), fields_(game, facts.field), cut_(facts.cut),
       logoHolds_(facts.logoHolds), countedScreens_(facts.countedScreens), section_(section),
-      motion_(game.core, motion), replay_(section_, motion_.tracks(), motion_.sources()) {}
+      motion_(game.core, motion), lightAim_(section.facts(), light),
+      replay_(section_, motion_.tracks(), motion_.sources(), nullptr, &lightAim_) {}
 
 void BootPrefixFrameDriver::initialize() {
   if (initialized_) {
@@ -260,6 +262,8 @@ void BootPrefixFrameDriver::beforeDraw(Core &core) {
   const std::uint32_t state = section_.gameState(core);
   if (const std::optional<std::string_view> reason = section_.declines(core)) {
     ++declined_[*reason];
+    // The draw that follows casts and shades against no scene.
+    core.shadowScenes.setCurrent(std::nullopt);
     replay_.forget();
     sampledState_.reset();
     return;

@@ -61,6 +61,10 @@ public:
   // DrawOTag already walked (psxport sends a DMA2 chain when it starts).
   [[nodiscard]] PacketPool idlePool(Core &core) const;
 
+  [[nodiscard]] const DrawSectionFacts &facts() const {
+    return facts_;
+  }
+
 protected:
   // Why `state`'s handler, as it runs this frame, is not replayed (a device it reaches, a state the
   // switch has no case for); nothing when it stays off the devices.
@@ -82,10 +86,6 @@ protected:
   // The flatten over every bin; its head.
   [[nodiscard]] std::optional<std::uint32_t> flatten(Core &core,
                                                      psx::present::GuestRedraw &redraw) const;
-
-  [[nodiscard]] const DrawSectionFacts &facts() const {
-    return facts_;
-  }
 
 private:
   // The draw buffer the current-buffer word does not name.

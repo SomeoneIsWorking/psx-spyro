@@ -33,6 +33,7 @@ protected:
     return section_;
   }
   const spyro::DrawMotionFacts &drawMotion() const override;
+  const spyro::EngineLightFacts &light() const override;
   std::unique_ptr<spyro::Warp> createWarp() const override;
   std::unique_ptr<spyro::TitleState> createTitleState() const override;
 

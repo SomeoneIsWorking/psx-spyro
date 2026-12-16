@@ -119,6 +119,10 @@ const spyro::DrawMotionFacts &Runtime::drawMotion() const {
   return kDrawMotion;
 }
 
+const spyro::EngineLightFacts &Runtime::light() const {
+  return kLight;
+}
+
 std::unique_ptr<spyro::Warp> Runtime::createWarp() const {
   return std::make_unique<Warp>();
 }
