@@ -32,6 +32,12 @@ public:
   psx::present::ReplayFrame *replayFrame(Core &core) override;
   const spyro::WadWordmark &wordmark() const override;
 
+  // The title overlay's Continue (frame/continue_menu.h).
+  void codeLanded(Core &core, const psx::code_module::Digest &content) override;
+  // Each save the save menu completes is kept as the newest copy (frame/continue_menu.h).
+  bool autosaves() const override {
+    return true;
+  }
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

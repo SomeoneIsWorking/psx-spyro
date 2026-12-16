@@ -16,6 +16,7 @@
 #include "spyro1/core/execution/native_level_initialization.h"
 #include "spyro1/core/execution/native_owners.h"
 #include "spyro1/core/execution/native_random_range.h"
+#include "spyro1/core/frame/continue_menu.h"
 #include "spyro1/core/frame/draw_cuts.h"
 #include "spyro1/core/frame/frame_driver.h"
 #include "spyro1/core/frame/level_transition_update.h"
@@ -127,6 +128,7 @@ void Runtime::registerOverrides(Game &game) {
   game.platform_hle.bindStock(kCdDataSync, PlatformHle::completeImmediately);
   game.platform_hle.bindStock(kCdInitHandshake, PlatformHle::completeImmediately);
   spyro1::registerCdQueue(game.core);
+  continue_menu::registerOverrides(game.core);
   spyro1::registerLevelTransitionUpdate(game.core);
   spyro1::registerNativeRand(game.core);
   spyro1::registerDrawCutOverrides(game.core);
@@ -228,6 +230,10 @@ std::unique_ptr<spyro::Warp> Runtime::createWarp() const {
 
 std::unique_ptr<spyro::TitleState> Runtime::createTitleState() const {
   return std::make_unique<NativeState>();
+}
+
+void Runtime::codeLanded(Core &core, const psx::code_module::Digest &content) {
+  continue_menu::landed(core, content);
 }
 
 } // namespace spyro1

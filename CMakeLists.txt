@@ -64,6 +64,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/core/guest_magnitude.cpp
   game/core/hud_slide.cpp
   game/core/sky_wave.cpp
+  game/core/continue_row.cpp
   game/core/newest_slot.cpp
   game/core/session.cpp
   game/core/debug/debug_menu.cpp
@@ -86,6 +87,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/screen_fade.cpp
   titles/spyro1/core/frame/dragon_shrink.cpp
   titles/spyro1/core/frame/title_slide.cpp
+  titles/spyro1/core/frame/continue_menu.cpp
   titles/spyro1/core/frame/draw_cuts.cpp
   titles/spyro1/core/frame/level_transition_update.cpp
   titles/spyro1/core/frame/frame_driver.cpp

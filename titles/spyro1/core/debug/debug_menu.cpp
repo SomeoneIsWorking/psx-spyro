@@ -1,6 +1,7 @@
 #include "spyro1/core/debug/debug_menu.h"
 
 #include "spyro1/core/debug/warp.h"
+#include "spyro1/core/frame/continue_menu.h"
 #include "spyro1/core/frame/frame_driver.h"
 #include "spyro1/core/guest_functions.h"
 #include "spyro1/core/guest_globals.h"
@@ -33,6 +34,8 @@ constexpr std::uint32_t kEnterPauseMenu = 0x8002C420u;
 constexpr std::uint32_t kPauseMenuUpdate = 0x8002E12Cu;
 constexpr std::uint32_t kPadCross = 0x40u;
 constexpr std::uint32_t kPauseInputDraws = 5u;
+// The save host (actor type 110) whose prompt BeginSaveMenuFromWorld opens (open-spyro save_menu.h).
+constexpr std::uint32_t kSaveHostClass = 110u;
 
 std::uint32_t levelIndex(std::uint32_t level) {
   return (level / 10u - 1u) * kLevelsPerWorld + level % 10u;
@@ -91,6 +94,31 @@ DebugMenu::DebugMenu()
           kFrameCutFacts,
           {.title = guest::kGamestateTitleScreen, .pause = guest::kGamestatePauseMenu},
           {.effect = guest::kCheatApplyEffect, .credits = guest::kCheatCredits}) {
+  section("Save");
+  verb({
+      .name = "save",
+      .summary = "Write a save slot through the level's save host's prompt",
+      .params = {DebugParam::integer("slot", 0, 2)},
+      .run =
+          [this](const DebugCall &call) {
+            const std::uint32_t slot = call.values.u32(0);
+            call.reply = spyro::session(call.core)
+                             .warp->arm(call.core,
+                                        call.core.mem_r32(guest::kLevelId),
+                                        {.ready = [](Core &core) { return teleport::inActiveField(core); },
+                                         .apply = [this, slot](Core &core) {
+                                           const auto hosts = mobys_.ofClass(core, kSaveHostClass);
+                                           if (hosts.empty()) {
+                                             return std::string("this level has no save host");
+                                           }
+                                           return continue_menu::openSaveMenu(core, hosts.front().address, slot);
+                                         }});
+          },
+      .refusal =
+          [](Core &core) {
+            return teleport::inActiveField(core) ? std::string() : "gameplay is not in an active field";
+          },
+  });
   section("Portals and Dragons");
   verb({
       .name = "gates",

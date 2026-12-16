@@ -4,6 +4,7 @@
 #include "core/session.h"
 #include "core/wad_wordmark.h"
 #include "game_runtime.h"
+#include "guest_code_module.h"
 #include "guest_widescreen_projection.h"
 
 #include <cstdint>
@@ -34,6 +35,12 @@ public:
   // The right-stick camera (core/stick_camera.h) and more vegetation
   // (render/terrain/terrain_vegetation.h) rows.
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const final;
+  // A read the title's loader landed, published as code, for overrides keyed on its content: S2/S3
+  // stock reads (BootPrefixRuntime), S1 WAD reads (core/archive_transfer.h).
+  virtual void codeLanded(Core &core, const psx::code_module::Digest &content) {
+    (void)core;
+    (void)content;
+  }
 
 protected:
   Runtime() = default;

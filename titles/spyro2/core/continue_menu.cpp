@@ -37,8 +37,8 @@ constexpr std::uint32_t kFileName = 0x80066E6Cu; // pointer to "BASCUS-94425SP2R
 constexpr std::uint32_t kPressed = 0x800683A4u;
 
 constexpr std::uint32_t kSlots = 3;
-constexpr std::uint32_t kSlotUsed = 0x11u;     // slot byte, nonzero once saved
-constexpr std::uint32_t kFirstSlot = 0x200u;   // file offset of slot 0
+constexpr std::uint32_t kSlotUsed = 0x11u;   // slot byte, nonzero once saved
+constexpr std::uint32_t kFirstSlot = 0x200u; // file offset of slot 0
 constexpr std::uint32_t kSlotBytes = 0x600u;
 constexpr std::uint32_t kFileBytes = 0x1400u;
 
@@ -48,12 +48,9 @@ constexpr std::uint32_t kNewOrLoad = 1;
 constexpr std::uint32_t kMenuInputFrames = 4;
 constexpr std::uint32_t kNoMenu = 0xFFFFFFFFu;
 
-constexpr std::uint32_t kPadUp = 0x1000u;
-constexpr std::uint32_t kPadRight = 0x2000u;
-constexpr std::uint32_t kPadDown = 0x4000u;
-constexpr std::uint32_t kPadLeft = 0x8000u;
-constexpr std::uint32_t kPadStart = 0x0800u;
 constexpr std::uint32_t kPadCross = 0x0040u;
+// A move restarts the menu's frame count here, as the menu's own moves do.
+constexpr std::uint32_t kMovedMenuFrames = 0x10u;
 
 // Overlay functions: the card write (port << 4, name, buffer, offset, bytes), the slot apply, the
 // leave-to-game (0 loads, 1 starts new), the sound player (0, sound, 1), the card line drawer.
@@ -85,7 +82,8 @@ constexpr std::uint32_t kBlinkLit = 0xBu;
 constexpr std::uint32_t kNoOption = 2;
 
 // Pause menu (0x800176A4): enter (func_800175A4), its phase, frame count, item and submenu; the
-// save submenu 1 loads this overlay and runs the save menu from item 0, once the phase-1 count is 6.
+// save submenu 1 loads this overlay and runs the save menu from item 0, once the phase-1 count
+// is 6.
 constexpr std::uint32_t kEnterPause = 0x800175A4u;
 constexpr std::uint32_t kPausePhase = 0x800698F0u;
 constexpr std::uint32_t kPauseFrames = 0x800698ECu;
@@ -106,7 +104,8 @@ constexpr std::uint32_t kSaveOverwrite = 0x10; // 0 overwrites
 constexpr std::uint32_t kSaveInputFrames = 8;
 
 // Retail autosave (FUN_800709FC, from the loading screens while a loaded save's slot is known): its
-// mode word steps 1-4 through read, write, read back and verify, then 5 with the result, 0 verified.
+// mode word steps 1-4 through read, write, read back and verify, then 5 with the result, 0
+// verified.
 constexpr std::uint32_t kAutosaveVerify = 4;
 constexpr std::uint32_t kAutosaveEnd = 5;
 constexpr std::uint32_t kAutosaveResult = 0x80067E1Cu;
@@ -146,8 +145,8 @@ void cardWrite(Core *core) {
   if (!psx::cpu::callOriginalOrPropagate(*core, kCardWrite)) {
     return;
   }
-  const bool slotWrite = bytes == kSlotBytes && offset >= kFirstSlot &&
-                         (offset - kFirstSlot) % kSlotBytes == 0u;
+  const bool slotWrite =
+      bytes == kSlotBytes && offset >= kFirstSlot && (offset - kFirstSlot) % kSlotBytes == 0u;
   if (slotWrite && psx::cpu::guestReturnValue(*core) == 1u) {
     spyro::stampNewestSlot(*core, name, (offset - kFirstSlot) / kSlotBytes);
   }
@@ -171,7 +170,8 @@ void titleUpdate(Core *core) {
   spyro::ContinueRow &row = state(*core).row;
   const bool saveSelect = core->mem_r32(kMode) == kSaveSelect;
   const bool newOrLoad = saveSelect && core->mem_r32(kMenu) == kNewOrLoad;
-  const std::uint32_t previous = std::exchange(row.lastMenu, saveSelect ? core->mem_r32(kMenu) : kNoMenu);
+  const std::uint32_t previous =
+      std::exchange(row.lastMenu, saveSelect ? core->mem_r32(kMenu) : kNoMenu);
   if (newOrLoad && previous != kNewOrLoad) {
     row.slot = continueSlot(*core);
     // Selected on entry from the card check (menu 0), not on a return from a slot picker.
@@ -180,23 +180,13 @@ void titleUpdate(Core *core) {
   const std::uint32_t pressed = core->mem_r32(kPressed);
   bool load = false;
   if (newOrLoad && row.slot && core->mem_r32(kMenuFrames) >= kMenuInputFrames) {
-    std::uint32_t taken = 0;
-    if (row.selected) {
-      taken = kPadUp | kPadDown | kPadLeft | kPadRight | kPadStart | kPadCross;
-      if ((pressed & kPadUp) != 0u) {
-        row.selected = false;
-      } else {
-        load = (pressed & (kPadStart | kPadCross)) != 0u;
-      }
-    } else if ((pressed & kPadDown) != 0u) {
-      taken = kPadDown;
-      row.selected = true;
-    }
-    if ((pressed & (kPadUp | kPadDown) & taken) != 0u && !load) {
+    const spyro::ContinueInput input = spyro::takeContinueInput(row, pressed);
+    load = input.load;
+    if (input.moved) {
       psx::cpu::callGuestNow(*core, "continue", kPlaySound, 0u, kSoundMove, 1u);
-      core->mem_w32(kMenuFrames, 0x10u);
+      core->mem_w32(kMenuFrames, kMovedMenuFrames);
     }
-    core->mem_w32(kPressed, pressed & ~taken);
+    core->mem_w32(kPressed, pressed & ~input.taken);
   }
   const bool returned = psx::cpu::callOriginalOrPropagate(*core, kTitleUpdate);
   core->mem_w32(kPressed, pressed);
@@ -228,10 +218,16 @@ void titleDraw(Core *core) {
     return;
   }
   const bool lit = row.selected && (core->mem_r32(kMenuFrames) & kBlinkMask) < kBlinkLit;
-  psx::cpu::callGuestNow(*core, "continue", kImageDrawer, kContinueX, kLineY, kContinueImage, lit ? 1u : 0u);
+  psx::cpu::callGuestNow(
+      *core, "continue", kImageDrawer, kContinueX, kLineY, kContinueImage, lit ? 1u : 0u);
   if (lit) {
-    psx::cpu::callGuestNow(
-        *core, "continue", kImageDrawer, kSlotX + *row.slot * kSlotStep, kSlotY, kSlotCursorImage, 0u);
+    psx::cpu::callGuestNow(*core,
+                           "continue",
+                           kImageDrawer,
+                           kSlotX + *row.slot * kSlotStep,
+                           kSlotY,
+                           kSlotCursorImage,
+                           0u);
   }
 }
 
@@ -283,7 +279,8 @@ void saveMenu(Core *core) {
   const std::uint32_t menu = core->mem_r32(kMenu);
   const std::uint32_t pressed = core->mem_r32(kPressed);
   if (continueState.saveRequest && core->mem_r32(kMenuFrames) >= kSaveInputFrames) {
-    if (const std::optional<std::uint32_t> answer = saveAnswer(*core, menu, *continueState.saveRequest)) {
+    if (const std::optional<std::uint32_t> answer =
+            saveAnswer(*core, menu, *continueState.saveRequest)) {
       core->mem_w32(kSelection, *answer);
       core->mem_w32(kPressed, pressed | kPadCross);
     }
@@ -310,7 +307,8 @@ void landed(Core &core, const psx::code_module::Digest &content) {
     return;
   }
   (void)psx::cpu::tryInstallNativeOverride(core, kCardWrite, "spyro2-card-write", cardWrite);
-  (void)psx::cpu::tryInstallNativeOverride(core, kTitleUpdate, "spyro2-continue-update", titleUpdate);
+  (void)psx::cpu::tryInstallNativeOverride(
+      core, kTitleUpdate, "spyro2-continue-update", titleUpdate);
   (void)psx::cpu::tryInstallNativeOverride(core, kTitleDraw, "spyro2-continue-draw", titleDraw);
   (void)psx::cpu::tryInstallNativeOverride(core, kCardLine, "spyro2-continue-card-line", cardLine);
   (void)psx::cpu::tryInstallNativeOverride(core, kSaveMenu, "spyro2-save-menu", saveMenu);

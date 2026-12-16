@@ -18,6 +18,19 @@ struct ContinueRow {
   std::uint32_t lastMenu = 0xFFFFFFFFu;
 };
 
+// What one frame's pressed buttons did to the row while its menu takes input.
+struct ContinueInput {
+  // Buttons the row took, hidden from the menu's own update.
+  std::uint32_t taken = 0;
+  bool moved = false;
+  bool load = false;
+};
+
+// Spyro's pad word (all three titles): Up leaves a selected Continue for the retail row and Down
+// comes back to it; while Continue is selected the d-pad and the confirm buttons are its own, and
+// Cross or Start loads.
+ContinueInput takeContinueInput(ContinueRow &row, std::uint32_t pressed);
+
 struct ContinueState {
   ContinueRow row;
   // `save <slot>`: the slot the game's own save menu is being walked to write.

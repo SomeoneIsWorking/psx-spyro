@@ -31,12 +31,6 @@ protected:
   [[nodiscard]] virtual const DrawMotionFacts &drawMotion() const = 0;
   // What the image's aim at the sun reads (render/engine_light_aim.h).
   [[nodiscard]] virtual const EngineLightFacts &light() const = 0;
-  // A stock read published as code, for overrides keyed on its content.
-  virtual void codeLanded(Core &core, const psx::code_module::Digest &content) {
-    (void)core;
-    (void)content;
-  }
-
 private:
   psx::game::Crt0Image crt0_;
   const BootPrefixFacts &facts_;

@@ -1,6 +1,7 @@
 #include "core/archive_transfer.h"
 
 #include "core.h"
+#include "core/runtime.h"
 #include "disc.h"
 #include "execution_control.h"
 #include "game.h"
@@ -73,6 +74,7 @@ archive_transfer::Decision ArchiveTransfer::read(Core &core,
     const auto content = psx::code_module::digest(bytes);
     core.mem_write(request.destination, bytes, psx::cpu::ExecutableWriteSource::ModuleLoad);
     psx::code_module::activate(core, "WAD", {destination, destination + request.length}, content);
+    static_cast<Runtime &>(core.runtime).codeLanded(core, content);
   }
   const auto decision = archive_transfer::decide(request.length, request.length);
   completionPending_ = deferred && decision.completionPending();
