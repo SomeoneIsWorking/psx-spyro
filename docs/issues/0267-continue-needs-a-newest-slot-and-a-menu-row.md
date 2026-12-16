@@ -1,56 +1,58 @@
 ---
 id: 0267
-title: "Continue (G008): no retail newest-slot signal and no free menu row; parked as too costly for its gain"
+title: "Continue (G008): a newest-slot stamp, a Continue row in each title's save-select menu, saves into CardAutosave"
 status: open
 created: 2026-12-16
 updated: 2026-12-16
 ---
-# 0267 — Continue (G008): no retail newest-slot signal and no free menu row
+# 0267 — Continue (G008)
 
-G008 wants the title menu to lead with a selected "Continue" that loads the newest save. Checked 2026-12-16. All three
-titles need the same expensive parts, so none was built (user rule 2026-12-16: no tremendous work for small gains).
-Retail already selects LOAD GAME when a save exists: S1 `Titlescreen_Update` card read sets selection 1, and S2
-state 0 sets `0x80067E14` 1 when any slot is used. Retail Continue would save one press, the slot pick.
+The user asked for G008 to be built after an earlier pass parked it as too costly; there is no such cost rule.
+Spyro 2 is done; Spyro 1 and Spyro 3 are next.
 
-## What psxport has
-- `Memcard::writtenAt` (`runtime/psx/platform/memcard.h`): per card *file*. Tomba 2 picks its newest file with it
-  (`psx-tomba/game/scene/continue_save.cpp`).
-- `CardAutosave` (`runtime/psx/platform/card_autosave.*`, `Game::cardAutosave`): the newest copy plus three backups,
-  restored from the menu's Game pane when `GameRuntime::autosaves()`. Spyro does not call it yet.
+## Design (all titles)
+- **Newest slot.** Each title keeps its three slots in one card file, so the file's `Memcard::writtenAt` cannot
+  name a slot. When the title's own card write is handed a slot (0x600 bytes at 0x200 + slot * 0x600), the port
+  writes a magic 0xC5 and slot + 1 into the header frame's reserved bytes 0x44/0x45 (`game/core/newest_slot.*`).
+  Retail ignores those bytes, so the file stays retail-readable. A write of the whole header carries the stamp the
+  card holds. Continue reads the stamp from the file image the title's card check already read. Without a stamp
+  (a save made before this) it takes the first used slot, as retail's load picker does.
+- **Menu.** The save-select frame has no free row above New Game | Load Game, so Continue is a centred row on the
+  line under them, the card line moved one row lower. It is selected on entry from the card check when a slot is
+  used: Up goes to the retail row, Down comes back, Cross or Start loads. The slot picture of the save it loads
+  carries the slot cursor while it is selected. Without a used slot the menu is retail's.
+- **Load.** Continue runs what the slot picker's confirm runs, so the game state comes from the title's own apply.
+- **CardAutosave.** Each save the title writes and verifies becomes the newest copy, the stamp with it, and the
+  older copies rotate (newest plus three). The menu's Game pane restores a backup (`autosaves()`).
+- **Test saves.** `save <slot>` (debug menu, gameplay only) opens the title's own save menu at a frame boundary and
+  answers its prompts with that slot.
 
-## Why it is expensive here
-1. **Newest slot.** Each title keeps all three slots in one card file, so the file's `writtenAt` cannot tell which
-   slot is newest. Spyro 1's slot is 0x600 bytes after the header, and its in-game save writes one slot with
-   `MemCardWrite` 0x800670E4 (open-spyro `SaveMenu_Update`). Spyro 2's file is `BASCUS-94425SP2RR`, its slots at
-   0x200 + slot * 0x600, the used flag at slot + 0x11. Its only libmcrd copy, the card write `FUN_8007D778(port << 4,
-   name, buf, offset, len)`, is in the boot overlay (WAD 0x23000, landing at 0x8006D264). That overlay is also the
-   one resident for the autosave. Spyro 3 has libmcrd in three overlays (boot at WAD 0x23000, portal at 0x0322C800,
-   one more at about 0x9654000). The chosen design: on a slot-sized write, the port writes a magic byte plus
-   slot + 1 into the file's header frame reserved bytes (0x44). The stamp travels with `CardAutosave`
-   backups. Without a stamp, the port falls back to retail's own load-picker default, the first used slot. Each
-   copy of the write needs a native override.
-2. **No free row.** The save-select frame holds the three slot pictures, the NEW GAME | LOAD GAME row, then the
-   card line (Spyro 2: `scratch/continue/look_small.png`; Spyro 1 sprites at y 38 and 88, card label at 106). A
-   Continue row has no room above the options. It needs a new layout made by overriding each title's draw
-   (Spyro 1 `Titlescreen_Draw`, Spyro 2 `FUN_8007BFC4`).
-3. **Spyro 3's front end is a rewrite.** It is a 20-state byte machine at 0x8007F12C/E (`FUN_8007566C`, boot
-   overlay), not the Spyro 1/2 menu. It needs its own RE.
-4. **Proof needs real saves.** Spyro 1 saves only by hand, through its in-game save menu. Spyro 2 New Game writes
-   no slot, and a `warp 0/2/1` homeworld exit raised no autosave (game state 6 at step 9685, slots unused).
-   Neither title has a route to a saved card yet.
+## Spyro 2 (done 2026-12-16)
+Boot overlay (WAD 0x23000 at 0x8006D264), `titles/spyro2/core/continue_menu.*`, names in the spyro-2 fork's
+`docs/our-names.md`:
+- `0x8007D9D0` is the card write and `0x8007D778` the read (the earlier pass had them swapped).
+- Title save select `0x80079DF0` / `0x8007BFC4`: mode `0x80067E04` 2, menu `0x80067E0C` 1 New/Load; the card line
+  `0x80077E3C` draws at y 0x68 and moves to 0x78 under the Continue row.
+- Load: `0x800769BC(slot image)`, then `0x80067E24` = slot, `0x80067E20` = 1, `0x80067E28` = `0x80067E30`,
+  `0x800771FC(0)`.
+- Saves: the pause menu's save menu `0x80077E70` (submenu 1, state 0xD write, 0xF saved), and the loading screens'
+  autosave `0x800709FC` of the loaded slot (mode 4 verify, then 5 with result 0). Both are kept by CardAutosave.
 
-## RE landed for the next pass
-Spyro 2 save select (boot overlay `FUN_80079DF0`, mode `0x80067E04` 2):
-- `0x80067E0C` is the menu: 1 New/Load, 2 load slot, 3 new slot, 4 overwrite.
-- `0x80067E14` is the selection, `0x80067E10` the anim timer (input gated at >= 4), `0x80067E78[3]` the slot
-  pointers.
-- `0x800683A4` holds the pressed buttons.
-- Load confirm is `FUN_800769BC(slot)`, then `0x80067E24` = slot, `0x80067E20` = 1, `0x80067E28` = `0x80067E30`,
-  then `FUN_800771FC(0)`.
-- Strings come from `FUN_80079878(x, y, image, highlight)`; image 0x47 is "Continue".
+Proof (hidden runs, `ires=0`, `fps60=1`, `PSXPORT_PRESENT_SINK=3840x2160`, own card under `scratch/continue/`):
+`save 0` in level 0x0B, then `save 2` in level 0x1F. The loading-screen autosave rewrote slot 0 on the way and was
+kept as well: four copies rotated. The card header named slot 2. On reboot with that card the menu showed Continue
+selected and slot 3's picture under the cursor. Cross landed in level 0x1F with `0x80067E24` = 2; retail's picker
+default would have been slot 0. A card whose file holds no used slot showed the retail menu with New Game
+selected. Up moved the highlight to Load Game.
 
-Spyro 1: open-spyro `Titlescreen_Update` / `_Draw`. The load is `ApplySaveGameBuffer` then
-`START_GAME(TITLE_EXIT_LOADED_GAME)` from `TITLE_MENU_LOAD_SLOT`, and sprite 57 is "CONTINUE".
+## Spyro 1 (next)
+open-spyro: the title overlay's `Titlescreen_Update` (0x8007ABAC) / `Titlescreen_Draw` (0x8007CEE4) have the same
+layout (options at y 88, card label at 106, sprite 57 "CONTINUE"). Load from `TITLE_MENU_LOAD_SLOT`:
+`ApplySaveGameBuffer` then `START_GAME(TITLE_EXIT_LOADED_GAME)`. The only save is the fairy's save menu
+(`SaveMenu_Update`), which writes the session's slot with the resident `MemCardWrite` 0x800670E4. The title
+overlay is not published as a code module in Spyro 1, so its functions take no override yet.
 
-Decompiles of the Spyro 2 and Spyro 3 stock overlay reads are in `scratch/continue/d2`, `d3`. Their SHA-1s differ
-from the psxport manifest's RAM-dump entries, so a local manifest copy in `scratch/continue/tools` points at them.
+## Spyro 3 (next)
+The front end is a 20-state byte machine at 0x8007F12C/E (`FUN_8007566C`, boot overlay), not the Spyro 1/2 menu,
+and its card code is in three overlays (boot at WAD 0x23000, portal at 0x0322C800, one near 0x9654000). It needs
+its own RE.

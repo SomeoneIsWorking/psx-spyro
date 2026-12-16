@@ -64,6 +64,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/core/guest_magnitude.cpp
   game/core/hud_slide.cpp
   game/core/sky_wave.cpp
+  game/core/newest_slot.cpp
   game/core/session.cpp
   game/core/debug/debug_menu.cpp
   game/core/debug/moby_teleport.cpp
@@ -212,6 +213,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/render/terrain_split.cpp
   titles/spyro2/core/debug_menu.cpp
   titles/spyro2/core/draw_section.cpp
+  titles/spyro2/core/continue_menu.cpp
   titles/spyro2/core/runtime.cpp
   titles/spyro2/core/warp.cpp
   titles/spyro2/render/hud_anchor.cpp

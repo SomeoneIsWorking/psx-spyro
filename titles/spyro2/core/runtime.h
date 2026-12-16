@@ -24,6 +24,10 @@ public:
   const spyro::WadWordmark &wordmark() const override;
   // The 2D font (render/text_font.h), the HUD digits and the title strings.
   std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  // Each save the pause menu's save menu completes is kept as the newest copy (core/continue_menu.h).
+  bool autosaves() const override {
+    return true;
+  }
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

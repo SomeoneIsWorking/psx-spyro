@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "core/archive_transfer.h"
+#include "core/continue_row.h"
 #include "core/debug/warp.h"
 #include "core/field_owner.h"
 #include "core/stick_camera.h"
@@ -40,6 +41,8 @@ public:
   PacketLayers layers;
   // Added grass (G006): placed per level, built by the terrain drawer, linked at the flatten.
   guest_terrain::Vegetation vegetation;
+  // Continue (G008): the save-select menu's added row and the debug save request.
+  ContinueState continueMenu;
 };
 
 // The session of the Game `core` belongs to; a native override reaches it from its Core alone.

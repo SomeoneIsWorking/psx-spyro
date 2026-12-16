@@ -3,6 +3,7 @@
 #include "core.h"
 #include "game.h"
 #include "spyro2/core/boot_facts.h"
+#include "spyro2/core/continue_menu.h"
 #include "spyro2/core/warp.h"
 #include "spyro2/core/wordmark.h"
 #include "spyro2/render/hud_anchor.h"
@@ -133,6 +134,7 @@ std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core & /*core*/
 
 void Runtime::codeLanded(Core &core, const psx::code_module::Digest &content) {
   title_strings::landed(core, content);
+  continue_menu::landed(core, content);
 }
 
 const spyro::WadWordmark &Runtime::wordmark() const {
