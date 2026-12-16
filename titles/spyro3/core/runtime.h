@@ -27,6 +27,10 @@ public:
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }
+  // Each save the game verifies is kept as the newest copy (core/continue_menu.h).
+  bool autosaves() const override {
+    return true;
+  }
 
 protected:
   const spyro::DrawSection &drawSection() const override {
@@ -34,6 +38,8 @@ protected:
   }
   const spyro::DrawMotionFacts &drawMotion() const override;
   const spyro::EngineLightFacts &light() const override;
+  // The front end's Continue and the save routines (core/continue_menu.h).
+  void codeLanded(Core &core, const psx::code_module::Digest &content) override;
   std::unique_ptr<spyro::Warp> createWarp() const override;
   std::unique_ptr<spyro::TitleState> createTitleState() const override;
 

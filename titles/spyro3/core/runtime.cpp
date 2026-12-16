@@ -3,6 +3,7 @@
 #include "core.h"
 #include "game.h"
 #include "spyro3/core/boot_facts.h"
+#include "spyro3/core/continue_menu.h"
 #include "spyro3/core/loader_checksum.h"
 #include "spyro3/core/title_state.h"
 #include "spyro3/core/warp.h"
@@ -101,6 +102,10 @@ const spyro::DrawMotionFacts &Runtime::drawMotion() const {
 
 const spyro::EngineLightFacts &Runtime::light() const {
   return kLight;
+}
+
+void Runtime::codeLanded(Core &core, const psx::code_module::Digest &content) {
+  continue_menu::landed(core, content);
 }
 
 std::unique_ptr<spyro::Warp> Runtime::createWarp() const {
