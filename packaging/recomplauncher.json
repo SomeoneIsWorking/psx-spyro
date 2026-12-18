@@ -1,0 +1,77 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Spyro Revamped Collection",
+  "repo": "SomeoneIsWorking/psx-spyro",
+  "inputs": [
+    {
+      "id": "spyro1",
+      "label": "Your Spyro the Dragon disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Spyro the Dragon.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "spyro2",
+      "label": "Your Spyro 2: Ripto's Rage! disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Spyro 2: Ripto's Rage!.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "spyro3",
+      "label": "Your Spyro: Year of the Dragon disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Spyro: Year of the Dragon.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "start": {
+    "program": [
+      "Spyro_Revamped_Collection.exe",
+      "Spyro_Revamped_Collection.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_SPYRO_DISC": "{input:spyro1}",
+      "PSXPORT_SPYRO2_DISC": "{input:spyro2}",
+      "PSXPORT_SPYRO3_DISC": "{input:spyro3}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/spyro1/card.mcr",
+    "{data}/spyro1/*.sav",
+    "{data}/spyro2/card.mcr",
+    "{data}/spyro2/*.sav",
+    "{data}/spyro3/card.mcr",
+    "{data}/spyro3/*.sav",
+    "{data}/spyro_port/settings.ini",
+    "{data}/Spyro_Revamped_Collection/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
