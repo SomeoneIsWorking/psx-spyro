@@ -1,92 +1,105 @@
-# SpyroEngine — Spyro 1, 2 and 3
+# Spyro Revamped Collection
 
-A native PC port of the PlayStation Spyro trilogy: Spyro the Dragon, Spyro 2: Ripto's Rage! and
-Spyro: Year of the Dragon. One program opens on an in-window title picker and runs any of the three
-from your own discs. It adds widescreen that draws more of the world, 60 fps by interpolation over
-the original 30 fps logic, and Start/Cross skips for logos, fades and transitions.
+Play *Spyro the Dragon*, *Spyro 2: Ripto's Rage!* and *Spyro: Year of the Dragon* on your PC, from your own
+PlayStation discs. One program holds all three and asks which one to play.
 
-Work in progress: every title reaches gameplay, but none is complete. Status per feature is in
-[`docs/project-state.md`](docs/project-state.md).
+![Spyro the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro1-widescreen.png)
+*Spyro the Dragon at the original 4:3 and at 16:9.*
+
+![Spyro the Dragon: the original 30 fps beside 60 fps, half speed](docs/media/spyro1-interpolation.webp)
+*At half speed: the original 30 fps on the left, 60 fps on the right.*
+
+## What the port adds
+
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Counters sit at the edges.
+- **60 fps.** The originals run at 30; the frames in between are drawn from the game's own movement.
+- **Right-stick camera.**
+- **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **Continue.** The title menu starts with Continue, which loads your newest save.
+- **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
+- **Options:** more grass on the ground, and real shadows.
+
+## What you need
+
+A disc image of each game you want to play; one is enough to start. No game files come with the download.
+
+| Game | Version | Disc |
+|---|---|---|
+| Spyro the Dragon | USA | `SCUS_942.28` |
+| Spyro 2: Ripto's Rage! | USA | `SCUS_944.25` |
+| Spyro: Year of the Dragon | USA | `SCUS_944.67` |
+
+Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
+`.bin`/`.cue`.
+
+## Play
+
+1. Download the file for your system from the [latest release](https://github.com/SomeoneIsWorking/psx-spyro/releases/latest):
+
+   | System | File |
+   |---|---|
+   | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
+   | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+
+2. The first screen asks for your disc image. Choose it once; the program remembers it.
+
+   It needs a graphics card with Vulkan support.
+
+Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+above; F11 switches full screen.
+
+| PlayStation button | Key |
+|---|---|
+| D-pad | Arrow keys or W A S D |
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| L1, R1, L2, R2 | Q, E, 1, 3 |
+| Start, Select | Enter, Right Shift or Tab |
 
 ## Screenshots
-
-Captured from the port at 16:9 with 60 fps interpolation on.
 
 ### Spyro the Dragon
 
 ![Spyro the Dragon: Artisans at 16:9](docs/media/spyro1-artisans.png)
-![Spyro the Dragon: gems under a stone arch at 16:9](docs/media/spyro1-gems.png)
-![Spyro the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro1-widescreen.png)
-![Spyro the Dragon: title-screen flyby at the original 30 fps beside 60 fps interpolation, half speed](docs/media/spyro1-interpolation.webp)
-
-*The title-screen flyby at half speed: the original (left) changes every other frame; the
-interpolated side (right) changes every frame, halfway between.*
+![Spyro the Dragon: Gems under a stone arch at 16:9](docs/media/spyro1-gems.png)
 
 ### Spyro 2: Ripto's Rage!
 
-![Spyro 2: canyon with a bone arch at 16:9](docs/media/spyro2-bone-canyon.png)
-![Spyro 2: Idol Springs at 16:9](docs/media/spyro2-idol-springs.png)
-![Spyro 2: original 4:3 beside 16:9 widescreen](docs/media/spyro2-widescreen.png)
-![Spyro 2: intro at the original 30 fps beside 60 fps interpolation, half speed](docs/media/spyro2-interpolation.webp)
-
-*The intro at half speed, original left, interpolated right.*
+![Spyro 2: Ripto's Rage!: A canyon with a bone arch at 16:9](docs/media/spyro2-bone-canyon.png)
+![Spyro 2: Ripto's Rage!: Idol Springs at 16:9](docs/media/spyro2-idol-springs.png)
+![Spyro 2: Ripto's Rage!: Original 4:3 beside 16:9](docs/media/spyro2-widescreen.png)
 
 ### Spyro: Year of the Dragon
 
-![Spyro: Year of the Dragon: desert level at 16:9](docs/media/spyro3-desert.png)
-![Spyro: Year of the Dragon: Frozen Altars with Gabrielle at 16:9](docs/media/spyro3-frozen-altars.png)
-![Spyro: Year of the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro3-widescreen.png)
-![Spyro: Year of the Dragon: intro at the original 30 fps beside 60 fps interpolation, half speed](docs/media/spyro3-interpolation.webp)
+![Spyro: Year of the Dragon: A desert level at 16:9](docs/media/spyro3-desert.png)
+![Spyro: Year of the Dragon: Frozen Altars at 16:9](docs/media/spyro3-frozen-altars.png)
+![Spyro: Year of the Dragon: Original 4:3 beside 16:9](docs/media/spyro3-widescreen.png)
 
-*The Insomniac intro at half speed, original left, interpolated right.*
+## Known problems
 
-## Features
+In v0.2.2, the current release:
 
-- **Widescreen (16:9, 21:9).** The game's own culls are widened, so the extra columns show terrain,
-  objects and sky the 4:3 view leaves out; the HUD sits at the wide edges. Nothing is stretched.
-- **60 fps.** The logic keeps its original rate; each in-between frame is the game's own draw code
-  run again with the moving state blended halfway, inside a sandbox that undoes its writes.
-- **Start/Cross skips** for logos, fade-outs, Exit Level fades, portal flights and the skies after
-  them, each ending through the game's own transition.
-- **Loading** without drive-time waits.
-- **Crop widescreen** (experimental): the world fills the wide screen as a band of the 4:3 picture
-  while HUD and menus stay whole.
-- **Internal resolution** up to 8x, and a title picker that can return to the picker and start
-  another title in the same process.
+- Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
+  Levels, bosses and credits of all three have been seen running.
+- In Spyro the Dragon, portals can flicker and the frame rate can drop, Stone Hill most of all.
+- Real shadows can come and go as the camera turns, and grass and portals do not take them correctly. Fixed for the
+  next release.
+- On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. We have not been
+  able to confirm either.
+- The macOS version has not been tried on a real Mac by us.
 
-## Running
+Press B in the game to save a report of what went wrong, or [open an
+issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
 
-No game code, asset, executable, disc image or BIOS is distributed. Supply your own discs: copy
-`.env.example` to `.env` and point it at your disc images (or drop a `.chd` in the repository root).
+## For developers
 
-```sh
-./run.sh
-```
-
-`run.sh` sets up the locked Python environment, fetches the psxport framework when it is missing,
-builds the product and launches it. It needs CMake, Ninja and a C++ compiler (GCC, Clang or
-AppleClang); a missing dependency is refused with the install command for your platform. Linux is the
-supported host today; Windows, macOS and Android builds are not released yet.
-
-A supplied executable selects its title by serial, PS-X EXE header, size and hash: `SCUS_942.28`
-(Spyro the Dragon), `SCUS_944.25` (Spyro 2) and `SCUS_944.67` (Spyro 3).
-
-## How it works
-
-The port is a native/interpreter hybrid built on
-[psxport](https://github.com/SomeoneIsWorking/psxport). Native C++ replaces the parts of each game
-that the port owns (frame loop, drawing culls, CD loading, HUD placement), and every other MIPS
-instruction runs at run time on psxport's interpreter, straight from your own game files. Nothing is
-translated offline and no guest code is shipped.
-
-`game/` holds what the three titles share; `titles/<title>/` holds each title's identity, frame
-driver and overrides. [`docs/codemap.md`](docs/codemap.md) maps every module,
-[`docs/features.md`](docs/features.md) the feature chains, and
-[`docs/project-goals.md`](docs/project-goals.md) the goals.
+The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
+says how to build it, how it works and where everything is.
 
 ## Legal
 
-psxport's vendored beetle-psx backend is GPL-2.0. Spyro is a trademark of its respective rights
-holders. This project is not affiliated with or endorsed by them.
+The code's licence is in [LICENSE](LICENSE).
+
+This is a fan project, not affiliated with or endorsed by the owners of the games, who hold all rights to them.
 
 Built with AI assistance (Claude and other LLMs).
