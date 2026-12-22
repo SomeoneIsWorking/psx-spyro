@@ -29,8 +29,8 @@ A disc image of each game you want to play; one is enough to start. No game file
 | Spyro 2: Ripto's Rage! | USA | `SCUS_944.25` |
 | Spyro: Year of the Dragon | USA | `SCUS_944.67` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. Both `.chd` and
+`.bin`/`.cue` images work.
 
 ## Play
 
@@ -40,7 +40,7 @@ Other regions and revisions are refused. The current release reads `.chd` images
    |---|---|
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
-   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+   | macOS 13.3 or later | `-macos-arm64.zip` for Apple silicon, `-macos-x86_64.zip` for Intel: unpack it and open the app; macOS asks you to allow it the first time |
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -77,13 +77,12 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.2.2, the current release:
+In v0.3.0, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
-- In Spyro the Dragon, portals can flicker and the frame rate can drop, Stone Hill most of all.
-- Real shadows can come and go as the camera turns, and grass and portals do not take them correctly. Fixed for the
-  next release.
+- In Spyro the Dragon, the frame rate can drop, Stone Hill most of all. The flicker at Stone Hill's portal is fixed;
+  other portals may still flicker.
 - On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. Neither is
   confirmed.
 - The macOS version has not been tried on a real Mac.
