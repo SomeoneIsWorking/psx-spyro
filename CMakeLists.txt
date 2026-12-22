@@ -221,6 +221,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/debug_menu.cpp
   titles/spyro2/core/draw_section.cpp
   titles/spyro2/core/continue_menu.cpp
+  titles/spyro2/core/save_screens.cpp
   titles/spyro2/core/runtime.cpp
   titles/spyro2/core/warp.cpp
   titles/spyro2/render/hud_anchor.cpp

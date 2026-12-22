@@ -4,6 +4,7 @@
 #include "core/session.h"
 #include "game.h"
 #include "native_dispatch.h"
+#include "spyro2/core/save_screens.h"
 #include "spyro2/render/render_facts.h"
 
 namespace spyro2::title_strings {
@@ -13,6 +14,9 @@ constexpr std::uint32_t kPressStartImage = 0xBu;
 
 // FUN_80079878(x, y, image, colour): the image is $a2.
 void imageDrawer(Core *core) {
+  if (save_screens::drawTitleImage(*core)) {
+    return;
+  }
   const std::uint32_t image = core->r[6];
   if (image == kPressStartImage && core->game->nobodyPlays) {
     return;

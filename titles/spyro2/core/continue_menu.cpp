@@ -3,10 +3,13 @@
 #include "core.h"
 #include "core/newest_slot.h"
 #include "core/session.h"
+#include "core/single_card.h"
 #include "game.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "r3000.h"
+#include "spyro2/core/save_screens.h"
+#include "spyro2/core/title_menu_facts.h"
 #include "spyro2/render/title_strings.h"
 
 #include <lucent/log.h>
@@ -17,38 +20,16 @@
 namespace spyro2::continue_menu {
 namespace {
 
+using namespace title_menu;
 using title_strings::kImageDrawer;
 
-// The boot overlay's menu record (spyro-2 titlescreen_and_loading): mode, its menu, the menu's
-// frame count (input waits for 4), the selection; the loaded save's slot, flag and card port, the
-// card port in use; the 0x1400-byte card file image and the three slot pointers into it.
-constexpr std::uint32_t kTick = 0x80067E00u;
-constexpr std::uint32_t kMode = 0x80067E04u;
-constexpr std::uint32_t kMenu = 0x80067E0Cu;
-constexpr std::uint32_t kMenuFrames = 0x80067E10u;
-constexpr std::uint32_t kSelection = 0x80067E14u;
-constexpr std::uint32_t kLoaded = 0x80067E20u;
-constexpr std::uint32_t kLoadedSlot = 0x80067E24u;
-constexpr std::uint32_t kLoadedPort = 0x80067E28u;
-constexpr std::uint32_t kPort = 0x80067E30u;
-constexpr std::uint32_t kFileImage = 0x80067E70u;
-constexpr std::uint32_t kSlotPointers = 0x80067E78u;
 constexpr std::uint32_t kFileName = 0x80066E6Cu; // pointer to "BASCUS-94425SP2RR"
-constexpr std::uint32_t kPressed = 0x800683A4u;
 
-constexpr std::uint32_t kSlots = 3;
-constexpr std::uint32_t kSlotUsed = 0x11u;   // slot byte, nonzero once saved
 constexpr std::uint32_t kFirstSlot = 0x200u; // file offset of slot 0
 constexpr std::uint32_t kSlotBytes = 0x600u;
 constexpr std::uint32_t kFileBytes = 0x1400u;
 
-// Title save select: mode 2, menu 1 is New Game / Load Game.
-constexpr std::uint32_t kSaveSelect = 2;
-constexpr std::uint32_t kNewOrLoad = 1;
-constexpr std::uint32_t kMenuInputFrames = 4;
 constexpr std::uint32_t kNoMenu = 0xFFFFFFFFu;
-
-constexpr std::uint32_t kPadCross = 0x0040u;
 // A move restarts the menu's frame count here, as the menu's own moves do.
 constexpr std::uint32_t kMovedMenuFrames = 0x10u;
 
@@ -59,6 +40,8 @@ constexpr std::uint32_t kTitleUpdate = 0x80079DF0u;
 constexpr std::uint32_t kTitleDraw = 0x8007BFC4u;
 constexpr std::uint32_t kCardLine = 0x80077E3Cu;
 constexpr std::uint32_t kSaveMenu = 0x80077E70u;
+constexpr std::uint32_t kSaveMenuCard = 0x80077DF8u;  // "Memory Card N" over the prompt
+constexpr std::uint32_t kSaveMenuLines = 0x80077D40u; // the prompt's lines
 constexpr std::uint32_t kAutosave = 0x800709FCu;
 constexpr std::uint32_t kApplySlot = 0x800769BCu;
 constexpr std::uint32_t kLeaveTitle = 0x800771FCu;
@@ -71,7 +54,6 @@ constexpr std::uint32_t kLineY = 0x68u;
 constexpr std::uint32_t kLoweredLineY = 0x78u;
 constexpr std::uint32_t kContinueX = 0xC0u;
 constexpr std::uint32_t kContinueImage = 0x47u;
-constexpr std::uint32_t kCardLineImage = 0x3Cu; // + card port
 constexpr std::uint32_t kSlotY = 0x1Fu;
 constexpr std::uint32_t kSlotX = 0x85u;
 constexpr std::uint32_t kSlotStep = 0x53u;
@@ -93,15 +75,12 @@ constexpr std::uint32_t kPauseMenuPhase = 1;
 constexpr std::uint32_t kPauseMenuFrames = 6;
 constexpr std::uint32_t kSaveSubmenu = 1;
 
-// Save menu (FUN_80077E70) states that wait for Cross, and the frame count they take it from.
+// Save menu (FUN_80077E70) states that wait for Cross.
 constexpr std::uint32_t kSaveSameSlot = 1;   // save over the loaded slot: 0 yes, 1 pick
-constexpr std::uint32_t kSavePickCard = 3;   // both ports answer: the selection is the port
-constexpr std::uint32_t kSaveCreate = 5;     // no file: 0 creates it
 constexpr std::uint32_t kSavePickSlot = 0xC; // selection is the slot
 constexpr std::uint32_t kSaveWriting = 0xD;
 constexpr std::uint32_t kSaveDone = 0xF;
 constexpr std::uint32_t kSaveOverwrite = 0x10; // 0 overwrites
-constexpr std::uint32_t kSaveInputFrames = 8;
 
 // Retail autosave (FUN_800709FC, from the loading screens while a loaded save's slot is known): its
 // mode word steps 1-4 through read, write, read back and verify, then 5 with the result, 0
@@ -109,6 +88,9 @@ constexpr std::uint32_t kSaveInputFrames = 8;
 constexpr std::uint32_t kAutosaveVerify = 4;
 constexpr std::uint32_t kAutosaveEnd = 5;
 constexpr std::uint32_t kAutosaveResult = 0x80067E1Cu;
+
+// libmcrd in the boot overlay: MemCardSync and the port of the last probe.
+constexpr spyro::CardLibrary kCardLibrary{.sync = 0x8007DC3Cu, .probedPort = 0x8007F0ACu};
 
 spyro::ContinueState &state(Core &core) {
   return spyro::session(core).continueMenu;
@@ -188,7 +170,11 @@ void titleUpdate(Core *core) {
     }
     core->mem_w32(kPressed, pressed & ~input.taken);
   }
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, kTitleUpdate);
+  core->mem_w32(kPressed, save_screens::answerTitle(*core, previous));
+  const bool returned = [core] {
+    const spyro::SingleCardScope oneCard(*core);
+    return psx::cpu::callOriginalOrPropagate(*core, kTitleUpdate);
+  }();
   core->mem_w32(kPressed, pressed);
   if (!returned) {
     return;
@@ -231,11 +217,24 @@ void titleDraw(Core *core) {
   }
 }
 
-// FUN_80077E3C: the card line under the options, a row lower while Continue sits there.
+// FUN_80077E3C: the card line under the options, a row lower while Continue sits there. It keeps
+// its way back to the title; the card check has none to show.
 void cardLine(Core *core) {
-  const std::uint32_t y = state(*core).row.lowered ? kLoweredLineY : kLineY;
-  psx::cpu::callGuestNow(
-      *core, "continue", kImageDrawer, 0x80u, y, kCardLineImage + core->mem_r32(kPort), 0u);
+  if (core->mem_r32(kMode) == kSaveSelect) {
+    save_screens::drawReturnLine(*core, state(*core).row.lowered ? kLoweredLineY : kLineY);
+  }
+}
+
+void cardSync(Core *core) {
+  spyro::syncSingleCard(*core, kCardLibrary);
+}
+
+void saveMenuCard(Core *) {}
+
+void saveMenuLines(Core *core) {
+  if (!save_screens::savePromptIsSilent(*core)) {
+    (void)psx::cpu::callOriginalOrPropagate(*core, kSaveMenuLines);
+  }
 }
 
 // The answer `save <slot>` gives a save menu state waiting for Cross; empty to leave it waiting.
@@ -243,8 +242,6 @@ std::optional<std::uint32_t> saveAnswer(Core &core, std::uint32_t menu, std::uin
   switch (menu) {
   case kSaveSameSlot:
     return core.mem_r32(kLoaded) != 0u && core.mem_r32(kLoadedSlot) == slot ? 0u : 1u;
-  case kSavePickCard:
-  case kSaveCreate:
   case kSaveOverwrite:
     return 0u;
   case kSavePickSlot:
@@ -285,7 +282,12 @@ void saveMenu(Core *core) {
       core->mem_w32(kPressed, pressed | kPadCross);
     }
   }
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, kSaveMenu);
+  const bool returned = [core, menu] {
+    const spyro::SingleCardScope oneCard(*core);
+    return psx::cpu::callOriginalOrPropagate(*core, kSaveMenu) &&
+           (!save_screens::answerSavePrompt(*core, menu) ||
+            psx::cpu::callOriginalOrPropagate(*core, kSaveMenu));
+  }();
   core->mem_w32(kPressed, pressed);
   if (!returned) {
     return;
@@ -313,6 +315,12 @@ void landed(Core &core, const psx::code_module::Digest &content) {
   (void)psx::cpu::tryInstallNativeOverride(core, kCardLine, "spyro2-continue-card-line", cardLine);
   (void)psx::cpu::tryInstallNativeOverride(core, kSaveMenu, "spyro2-save-menu", saveMenu);
   (void)psx::cpu::tryInstallNativeOverride(core, kAutosave, "spyro2-autosave", autosave);
+  (void)psx::cpu::tryInstallNativeOverride(core, kCardLibrary.sync, "spyro2-card-sync", cardSync);
+  (void)psx::cpu::tryInstallNativeOverride(
+      core, kSaveMenuCard, "spyro2-save-menu-card", saveMenuCard);
+  (void)psx::cpu::tryInstallNativeOverride(
+      core, kSaveMenuLines, "spyro2-save-menu-lines", saveMenuLines);
+  save_screens::rewordTexts(core);
 }
 
 std::string openSaveMenu(Core &core, std::uint32_t slot) {
