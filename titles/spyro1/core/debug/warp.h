@@ -19,6 +19,7 @@ protected:
   // GS_TitleScreen, TSM_Init, sub-state 3: Spyro on the platform, waiting for Start or the demo
   // timeout.
   [[nodiscard]] bool titleScreenIdle(Core &core) const override;
+  void hurryTitleScene(Core &core) const override;
   // func_8001277C resets progress as New Game does, then g_LevelId and the TSD_Level handoff.
   void startLevel(Core &core, std::uint32_t level) const override;
   // GS_Playing with no load running, where CheatsProcess takes input.

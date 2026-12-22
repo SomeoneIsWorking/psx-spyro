@@ -23,6 +23,8 @@ public:
   std::optional<double> presentDeadline(Core &core, psx::frame::FieldCadence cadence) final;
   // The title's wordmark, read from its WAD.
   std::optional<psx::present::ArtScene> panelArt(psx::cd::Disc &disc) const final;
+  // The title screen with Spyro waiting under the logo.
+  bool panelSceneShowing(Core &core) const final;
   // The player's aspect; the canvas holds the margins and each title widens its own culls.
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const final;
   // The packets the overlay pair's link and the screen-space emitters name

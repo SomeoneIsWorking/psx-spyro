@@ -2,15 +2,21 @@
 
 #include "core.h"
 #include "core/session.h"
+#include "game.h"
 #include "native_dispatch.h"
 #include "spyro2/render/render_facts.h"
 
 namespace spyro2::title_strings {
 namespace {
 
+constexpr std::uint32_t kPressStartImage = 0xBu;
+
 // FUN_80079878(x, y, image, colour): the image is $a2.
 void imageDrawer(Core *core) {
   const std::uint32_t image = core->r[6];
+  if (image == kPressStartImage && core->game->nobodyPlays) {
+    return;
+  }
   const std::uint32_t packet = core->mem_r32(kRenderGlobals.primitiveCursor);
   if (!psx::cpu::callOriginalOrPropagate(*core, kImageDrawer)) {
     return;

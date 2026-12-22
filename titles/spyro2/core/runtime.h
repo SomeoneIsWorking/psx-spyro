@@ -22,9 +22,14 @@ public:
   const spyro::FollowCameraFacts &followCamera() const override;
   std::optional<psx::gpu::PacketPoolExtent> packetPool(Core &core) const override;
   const spyro::WadWordmark &wordmark() const override;
+  // The title screen with Spyro waiting under the logo; measured in a 1080-line present.
+  std::optional<psx::game::PanelScene> panelScene() const override {
+    return psx::game::PanelScene{.litHeight = 969.0 / 1080.0, .settleMs = 500};
+  }
   // The 2D font (render/text_font.h), the HUD digits and the title strings.
   std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
-  // Each save the pause menu's save menu completes is kept as the newest copy (core/continue_menu.h).
+  // Each save the pause menu's save menu completes is kept as the newest copy
+  // (core/continue_menu.h).
   bool autosaves() const override {
     return true;
   }

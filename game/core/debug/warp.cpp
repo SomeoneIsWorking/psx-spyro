@@ -1,10 +1,17 @@
 #include "core/debug/warp.h"
 
+#include "core.h"
 #include <lucent/log.h>
 
 #include <utility>
 
 namespace spyro {
+
+void Warp::hurryTo(Core &core, std::uint32_t frameWord, std::uint32_t cue) {
+  if (core.mem_r32(frameWord) < cue) {
+    core.mem_w32(frameWord, cue - 1u);
+  }
+}
 
 std::string Warp::arm(Core &core, std::uint32_t level, Placement placement) {
   const bool placeNow = placement.ready && placement.ready(core);

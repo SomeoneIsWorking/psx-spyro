@@ -6,6 +6,7 @@
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "r3000.h"
+#include "spyro3/core/boot_facts.h"
 
 #include <lucent/log.h>
 
@@ -163,6 +164,14 @@ void titleUpdate(Core *core) {
 
 void titleDraw(Core *core) {
   spyro::ContinueRow &continueRow = row(*core);
+  if (core->game->nobodyPlays && core->mem_r8(kScreen) == kTitleWaiting) {
+    // Step 0 draws the same screen without "press start".
+    const std::uint8_t step = core->mem_r8(kStep);
+    core->mem_w8(kStep, 0u);
+    (void)psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
+    core->mem_w8(kStep, step);
+    return;
+  }
   if (!menuTakesInput(*core) || !continueRow.slot) {
     (void)psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
     return;

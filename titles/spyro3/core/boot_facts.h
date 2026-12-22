@@ -16,6 +16,13 @@ inline constexpr std::uint32_t kTitleState = 0x8007F12Cu;
 inline constexpr std::uint32_t kTitleStep = 0x8007F12Eu;
 inline constexpr std::uint8_t kTitleWaiting = 1u;
 inline constexpr std::uint8_t kTitleStepLogoUp = 1u;
+// The title scene's frame. FUN_8007566C plays it to 0x654 and from there goes round from 0x3FC: the others have left.
+inline constexpr std::uint32_t kTitleSceneFrame = 0x8006EDDCu;
+inline constexpr std::uint32_t kTitleSceneLoop = 0x3FCu;
+// Its cues: state 0 gives way to state 1 at the first, where a press takes it too; state 1 puts the logo up at the
+// second (kTitleStepLogoUp).
+inline constexpr std::uint32_t kTitleSceneMenu = 0x2A8u;
+inline constexpr std::uint32_t kTitleSceneLogo = 0x348u;
 // The level FUN_800584BC stores at 0x80058718.
 inline constexpr std::uint32_t kLevelId = 0x8006C5BCu;
 // Camera controller FUN_800144B4's mode and sub-state.

@@ -87,6 +87,9 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t) {
   // draw-less ones the guest chains before it.
   perf.phaseBegin(GpuPerf::Phase::GameLogic);
   spyro::Warp &warp = *spyro::session(core).warp;
+  if (core.game->reachingScene) {
+    warp.hurryTitleScene(core);
+  }
   warp.applyArmed(core, frame);
   if (const std::optional<spyro::Warp::Entry> entry = warp.takeEntry()) {
     psx::cpu::callGuestNow(core, "debug-entry", entry->function, entry->argument);

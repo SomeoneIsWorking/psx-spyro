@@ -51,7 +51,17 @@ public:
     return std::exchange(entry_, std::nullopt);
   }
 
+  // The title screen waits under its logo with nobody but Spyro on it.
+  [[nodiscard]] virtual bool titleSceneAlone(Core &core) const {
+    return titleScreenIdle(core);
+  }
+  // Before an update on the way there: moves the title scene on to that point.
+  virtual void hurryTitleScene(Core & /*core*/) const {}
+
 protected:
+  // The scene's frame word moved to just before `cue`, so the next update passes it as it would in time.
+  static void hurryTo(Core &core, std::uint32_t frameWord, std::uint32_t cue);
+
   // The title screen is idle and takes a level start.
   [[nodiscard]] virtual bool titleScreenIdle(Core &core) const = 0;
   // Enters the title's own path into `level`.

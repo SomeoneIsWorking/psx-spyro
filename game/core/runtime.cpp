@@ -33,6 +33,10 @@ std::optional<psx::present::ArtScene> Runtime::panelArt(psx::cd::Disc &disc) con
   return wadWordmark(disc, wordmark());
 }
 
+bool Runtime::panelSceneShowing(Core &core) const {
+  return session(core).warp->titleSceneAlone(core);
+}
+
 std::unique_ptr<TitleState> Runtime::createTitleState() const {
   return nullptr;
 }

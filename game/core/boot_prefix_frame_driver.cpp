@@ -203,6 +203,9 @@ void BootPrefixFrameDriver::stepMainLoop(Core &core) {
         fields_.beginLogicFrame();
         countedScreens_.observe(core, fields_.takePresentationSkip());
         Warp &warp = *session(core).warp;
+        if (core.game->reachingScene) {
+          warp.hurryTitleScene(core);
+        }
         warp.applyArmed(core, static_cast<std::uint32_t>(steps_));
         if (const std::optional<Warp::Entry> entry = warp.takeEntry()) {
           core.r[4] = entry->argument;

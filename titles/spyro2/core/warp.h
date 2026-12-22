@@ -24,6 +24,8 @@ public:
 protected:
   // Game state 11 with the title in state 2, the "press start" screen before the demo timeout.
   [[nodiscard]] bool titleScreenIdle(Core &core) const override;
+  [[nodiscard]] bool titleSceneAlone(Core &core) const override;
+  void hurryTitleScene(Core &core) const override;
   // The level id, then title state 5 from its first tick, as state 4 enters it.
   void startLevel(Core &core, std::uint32_t level) const override;
   // Game state 0, free play in a loaded level.

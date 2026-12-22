@@ -31,6 +31,10 @@ public:
   bool sealedFrameIsCut(Core &core) const override;
   psx::present::ReplayFrame *replayFrame(Core &core) override;
   const spyro::WadWordmark &wordmark() const override;
+  // The title screen with Spyro waiting under the logo; measured in a 1080-line present.
+  std::optional<psx::game::PanelScene> panelScene() const override {
+    return psx::game::PanelScene{.litHeight = 1005.0 / 1080.0, .settleMs = 500};
+  }
 
   // The title overlay's Continue (frame/continue_menu.h).
   void codeLanded(Core &core, const psx::code_module::Digest &content) override;

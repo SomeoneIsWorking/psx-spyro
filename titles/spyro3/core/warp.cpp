@@ -98,6 +98,24 @@ bool Warp::titleScreenIdle(Core &core) const {
          core.mem_r8(kTitleState) == kTitleWaiting;
 }
 
+bool Warp::titleSceneAlone(Core &core) const {
+  return titleScreenIdle(core) && core.mem_r8(kTitleStep) == kTitleStepLogoUp &&
+         core.mem_r32(kTitleSceneFrame) >= kTitleSceneLoop;
+}
+
+void Warp::hurryTitleScene(Core &core) const {
+  if (core.mem_r32(kGameState) != kTitleScreenGameState) {
+    return;
+  }
+  const std::uint8_t state = core.mem_r8(kTitleState);
+  if (state == 0u) {
+    hurryTo(core, kTitleSceneFrame, kTitleSceneMenu);
+  } else if (state == kTitleWaiting) {
+    const bool logoUp = core.mem_r8(kTitleStep) == kTitleStepLogoUp;
+    hurryTo(core, kTitleSceneFrame, logoUp ? kTitleSceneLoop : kTitleSceneLogo);
+  }
+}
+
 void Warp::startLevel(Core &core, std::uint32_t level) const {
   core.mem_w32(kLevelId, level);
   core.mem_w8(kTitleStep, 0u);

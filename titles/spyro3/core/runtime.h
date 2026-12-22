@@ -22,6 +22,10 @@ public:
   void registerOverrides(Game &game) override;
   const spyro::FollowCameraFacts &followCamera() const override;
   const spyro::WadWordmark &wordmark() const override;
+  // The title screen with Spyro waiting under the logo; measured in a 1080-line present.
+  std::optional<psx::game::PanelScene> panelScene() const override {
+    return psx::game::PanelScene{.litHeight = 969.0 / 1080.0, .settleMs = 500};
+  }
   // The 2D font (render/text_font.h).
   std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {

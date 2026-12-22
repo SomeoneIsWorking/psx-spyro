@@ -11,7 +11,7 @@ User, 2026-11-13: Spyro gets a free right-stick camera.
 
 ## Prior art
 
-- OpenPete (Spyro 1) has a keyboard free-fly camera; it is closed source, so it does not exist for us.
+- OpenPete (Spyro 1) has a keyboard free-fly camera; closed when this was designed; MIT since 2026-11-20 (plan 0275).
 - Spyro Scope (FranklyGD, GPL-3.0) rotates the view with the mouse and teleports Spyro to the camera:
   evidence only, for the camera addresses it reads in each title.
 - No PS1 patch or GameShark code gives Spyro 1/2/3 a right-stick camera; Reignited's is a remake.

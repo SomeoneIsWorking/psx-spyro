@@ -62,6 +62,7 @@ constexpr std::uint32_t kSfxMove = 0;
 
 // Sprites (TITLE_SPR_*) and their places in Titlescreen_Draw's NEW_OR_LOAD screen.
 constexpr std::uint32_t kSpriteSlotCursor = 9;
+constexpr std::uint32_t kSpritePressStart = 11;
 constexpr std::uint32_t kSpriteCardLabel = 49; // + card port
 constexpr std::uint32_t kSpriteContinue = 57;
 constexpr std::uint32_t kSpriteLoadGame = 58;
@@ -174,6 +175,9 @@ void emitSprite(Core *core) {
                      core->mem_r32(kMenu) == kNewOrLoad;
   const auto y = static_cast<std::int32_t>(core->r[psx::cpu::kA1]);
   const std::uint32_t sprite = core->r[psx::cpu::kA2];
+  if (sprite == kSpritePressStart && core->game->nobodyPlays) {
+    return;
+  }
   if (!shown) {
     (void)psx::cpu::callOriginalOrPropagate(*core, kEmitSprite);
     return;

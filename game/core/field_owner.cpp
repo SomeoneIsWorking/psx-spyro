@@ -171,7 +171,8 @@ void FieldOwner::presentFrame() {
 }
 
 bool FieldOwner::takePresentationSkip() {
-  return skipPress_.take();
+  // A selector scene on its way takes every skip the player could.
+  return skipPress_.take() || game_.reachingScene;
 }
 
 void FieldOwner::hostTurnThunk(Core *core) {

@@ -68,6 +68,18 @@ bool Warp::titleScreenIdle(Core &core) const {
          core.mem_r32(guest::kTitlescreenSubState) == guest::kTitleWaiting;
 }
 
+void Warp::hurryTitleScene(Core &core) const {
+  // The logo comes in from the scene's tick 1169, where TitlescreenUpdate puts it on a press.
+  constexpr std::uint32_t kLogoTick = 1169u;
+  if (core.mem_r32(kGamestate) == guest::kGamestateTitleScreen &&
+      core.mem_r32(kTitlescreenMode) == guest::kTitleModeInit &&
+      core.mem_r32(guest::kTitlescreenSubState) == guest::kTitleLogoIn) {
+    hurryTo(core,
+            core.mem_r32(guest::kCutsceneLayout) + guest::kCutsceneLayoutCurrentTick,
+            kLogoTick);
+  }
+}
+
 void Warp::startLevel(Core &core, std::uint32_t level) const {
   psx::cpu::callGuestNow(core, "warp-init-new-game", kInitNewGameState);
   core.mem_w32(kLevelId, level);
