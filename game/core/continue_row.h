@@ -35,6 +35,8 @@ struct ContinueState {
   ContinueRow row;
   // `save <slot>`: the slot the game's own save menu is being walked to write.
   std::optional<std::uint32_t> saveRequest;
+  // A title update that sees one card is running (single_card.h).
+  bool singleCard = false;
 };
 
 } // namespace spyro

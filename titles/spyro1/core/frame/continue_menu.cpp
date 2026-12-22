@@ -3,12 +3,15 @@
 #include "core.h"
 #include "core/newest_slot.h"
 #include "core/session.h"
+#include "core/single_card.h"
 #include "execution_control.h"
 #include "game.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "r3000.h"
 #include "spyro1/core/frame/guest_update_budget.h"
+#include "spyro1/core/frame/save_screens.h"
+#include "spyro1/core/frame/title_menu_facts.h"
 #include "spyro1/core/guest_globals.h"
 
 #include <lucent/log.h>
@@ -24,52 +27,37 @@ namespace {
 constexpr std::string_view kTitleOverlaySha256 =
     "8ee66fe644407bf15f93af1615045fbaca17fe3daa9f3b67f38bee2277a94c7c";
 
-// TitleState g_nTitleMode (open-spyro titlescreen.h) fields, after guest::kTitlescreenState.
-constexpr std::uint32_t kTitle = guest::kTitlescreenState;
-constexpr std::uint32_t kMode = kTitle + 0x00u;
-constexpr std::uint32_t kMenu = kTitle + 0x04u;
-constexpr std::uint32_t kAnimTimer = kTitle + 0x0Cu;
-constexpr std::uint32_t kSelection = kTitle + 0x14u;
-constexpr std::uint32_t kCardPort = kTitle + 0x28u;
-constexpr std::uint32_t kFile = kTitle + 0x4Cu; // MemCardSaveFile *: header, then three saves
-constexpr std::uint32_t kSaves = kTitle + 0x50u;
+using namespace title_menu;
 
 // SaveSlotInfo g_nSaveSlotLoaded_s: the session's slot, which the save menu writes.
 constexpr std::uint32_t kSessionSlot = 0x80078D1Cu;
 
 constexpr std::uint32_t kSlots = 3;
-constexpr std::uint32_t kSaveLevelVisited =
-    0x40u; // SaveGameBuffer levelVisited[0], set once played
 constexpr std::uint32_t kFirstSlot = 0x200u;
 constexpr std::uint32_t kSlotBytes = 0x600u;
 constexpr std::uint32_t kFileBytes = 0x1400u;
 constexpr std::uint32_t kMemCardSaveName = 0x80010DB8u; // g_szMemCardSaveName
 
-constexpr std::uint32_t kSaveSelect = 2; // TITLE_MODE_SAVE_SELECT
-constexpr std::uint32_t kLoadSlot = 3;   // TITLE_MENU_LOAD_SLOT
-constexpr std::uint32_t kNewOrLoad = 4;  // TITLE_MENU_NEW_OR_LOAD
-constexpr std::uint32_t kInputFrames = 8;
 constexpr std::uint32_t kMovedFrames = 16;
 constexpr std::uint32_t kNoMenu = 0xFFFFFFFFu;
 
 constexpr std::uint32_t kTitleUpdate = 0x8007ABACu;
-constexpr std::uint32_t kEmitSprite = 0x8007CD38u;   // (x, y, sprite, colour)
 constexpr std::uint32_t kPlayUiSound = 0x8007AAD4u;  // TITLE_SFX_*
 constexpr std::uint32_t kMemCardWrite = 0x800670E4u; // (port, name, buffer, offset, bytes)
 constexpr std::uint32_t kSaveMenuUpdate = 0x800314B4u;
 constexpr std::uint32_t kBeginSaveMenu = 0x8002CCC8u; // BeginSaveMenuFromWorld(host)
 constexpr std::uint32_t kSfxMove = 0;
+// MemCardSync, and the port word MemCardLoad and RunMemCardInfoOp set.
+constexpr spyro::CardLibrary kCardLibrary{.sync = 0x80067628u, .probedPort = 0x80075B5Cu};
 
 // Sprites (TITLE_SPR_*) and their places in Titlescreen_Draw's NEW_OR_LOAD screen.
 constexpr std::uint32_t kSpriteSlotCursor = 9;
 constexpr std::uint32_t kSpritePressStart = 11;
-constexpr std::uint32_t kSpriteCardLabel = 49; // + card port
 constexpr std::uint32_t kSpriteContinue = 57;
 constexpr std::uint32_t kSpriteLoadGame = 58;
 constexpr std::uint32_t kSpriteNewGame = 59;
 constexpr std::int32_t kOptionY = 88;
 constexpr std::int32_t kLineY = 106;
-constexpr std::int32_t kLoweredLineY = 122;
 constexpr std::int32_t kNewGameX = 128;
 constexpr std::int32_t kLoadGameX = 256;
 // Continue in the cell between the two options' cells.
@@ -97,7 +85,6 @@ constexpr std::uint32_t kScreenError = 5;
 constexpr std::uint32_t kScreenSaved = 7;
 constexpr std::uint32_t kRowSave = 0;
 constexpr std::uint32_t kSaveInputPhase = 8;
-constexpr std::uint32_t kPadCross = 0x0040u;
 
 spyro::ContinueState &state(Core &core) {
   return spyro::session(core).continueMenu;
@@ -133,13 +120,14 @@ void titleUpdate(Core *core) {
       std::exchange(row.lastMenu, saveSelect ? core->mem_r32(kMenu) : kNoMenu);
   const bool entered = newOrLoad && previous != kNewOrLoad;
   const std::uint32_t pressed = core->mem_r32(guest::kPad);
+  std::uint32_t seen = save_screens::answerTitle(*core, previous);
   if (!entered && newOrLoad && row.slot && core->mem_r32(kAnimTimer) >= kInputFrames) {
-    const spyro::ContinueInput input = spyro::takeContinueInput(row, pressed);
+    const spyro::ContinueInput input = spyro::takeContinueInput(row, seen);
     if (input.moved) {
       psx::cpu::callGuestNow(*core, "continue", kPlayUiSound, kSfxMove);
       core->mem_w32(kAnimTimer, kMovedFrames);
     }
-    std::uint32_t seen = pressed & ~input.taken;
+    seen &= ~input.taken;
     if (input.load) {
       // LOAD_SLOT's confirm on the slot: Sparx reset, ApplySaveGameBuffer, START_GAME.
       core->mem_w32(kMenu, kLoadSlot);
@@ -147,9 +135,10 @@ void titleUpdate(Core *core) {
       seen = kPadCross;
       lucent::info("continue", "slot {} loading", *row.slot);
     }
-    core->mem_w32(guest::kPad, seen);
   }
+  core->mem_w32(guest::kPad, seen);
   // The update's own bound: START_GAME's MemCardSync(0) waits on the card across fields.
+  const spyro::SingleCardScope oneCard(*core);
   const bool returned = psx::cpu::completeOrPropagate(
       *core,
       psx::cpu::callOriginal(
@@ -163,12 +152,16 @@ void titleUpdate(Core *core) {
     row.slot = continueSlot(*core);
     // Selected on entry from the card check, not on a return from a slot picker.
     row.selected = row.slot.has_value() && previous == kNoMenu;
+    if (!row.slot) {
+      // The menu opens on LOAD GAME, which has nothing to load.
+      core->mem_w32(kSelection, 0u);
+    }
   }
 }
 
-// Titlescreen_EmitSpriteQuad(x, y, sprite, colour) for the NEW_OR_LOAD screen with a Continue row:
-// neither retail option lit while Continue is selected, and the card label's line given to Continue
-// with the label a row lower.
+// Titlescreen_EmitSpriteQuad(x, y, sprite, colour). On the NEW_OR_LOAD screen with a Continue row
+// neither retail option is lit while Continue is selected, and Continue takes the line of the card
+// label.
 void emitSprite(Core *core) {
   const spyro::ContinueRow &row = state(*core).row;
   const bool shown = row.slot.has_value() && core->mem_r32(kMode) == kSaveSelect &&
@@ -178,43 +171,47 @@ void emitSprite(Core *core) {
   if (sprite == kSpritePressStart && core->game->nobodyPlays) {
     return;
   }
-  if (!shown) {
+  if (!shown || y != kLineY) {
+    if (save_screens::drawTitleMessage(*core)) {
+      return;
+    }
+    if (shown && row.selected && y == kOptionY &&
+        (sprite == kSpriteNewGame || sprite == kSpriteLoadGame)) {
+      core->r[psx::cpu::kA3] = kColourNormal;
+    }
     (void)psx::cpu::callOriginalOrPropagate(*core, kEmitSprite);
     return;
   }
-  if (row.selected && y == kOptionY && (sprite == kSpriteNewGame || sprite == kSpriteLoadGame)) {
-    core->r[psx::cpu::kA3] = kColourNormal;
-  }
-  if (y != kLineY || sprite != kSpriteCardLabel + core->mem_r32(kCardPort)) {
-    (void)psx::cpu::callOriginalOrPropagate(*core, kEmitSprite);
-    return;
-  }
-  const std::uint32_t x = core->r[psx::cpu::kA0];
   const std::uint32_t ra = core->r[psx::cpu::kRa];
-  const auto emit =
-      [core, ra](std::uint32_t atX, std::int32_t atY, std::uint32_t id, std::uint32_t colour) {
-        core->r[psx::cpu::kA0] = atX;
-        core->r[psx::cpu::kA1] = static_cast<std::uint32_t>(atY);
-        core->r[psx::cpu::kA2] = id;
-        core->r[psx::cpu::kA3] = colour;
-        core->r[psx::cpu::kRa] = ra;
-        return psx::cpu::callOriginalOrPropagate(*core, kEmitSprite);
-      };
+  struct Sprite {
+    std::int32_t x;
+    std::int32_t y;
+    std::uint32_t id;
+    std::uint32_t colour;
+  };
+  const auto emit = [core, ra](const Sprite &drawn) {
+    core->r[psx::cpu::kA0] = static_cast<std::uint32_t>(drawn.x);
+    core->r[psx::cpu::kA1] = static_cast<std::uint32_t>(drawn.y);
+    core->r[psx::cpu::kA2] = drawn.id;
+    core->r[psx::cpu::kA3] = drawn.colour;
+    core->r[psx::cpu::kRa] = ra;
+    return psx::cpu::callOriginalOrPropagate(*core, kEmitSprite);
+  };
   const bool lit = row.selected && (core->mem_r32(kAnimTimer) & kBlinkMask) < kBlinkLit;
-  if (!emit(static_cast<std::uint32_t>(kContinueX),
-            kLineY,
-            kSpriteContinue,
-            lit ? kColourHighlight : kColourNormal)) {
-    return;
+  if (emit({.x = kContinueX,
+            .y = kLineY,
+            .id = kSpriteContinue,
+            .colour = lit ? kColourHighlight : kColourNormal}) &&
+      lit) {
+    (void)emit({.x = kSlotX + static_cast<std::int32_t>(*row.slot) * kSlotStep,
+                .y = kSlotY,
+                .id = kSpriteSlotCursor,
+                .colour = kColourNormal});
   }
-  if (lit &&
-      !emit(static_cast<std::uint32_t>(kSlotX + static_cast<std::int32_t>(*row.slot) * kSlotStep),
-            kSlotY,
-            kSpriteSlotCursor,
-            kColourNormal)) {
-    return;
-  }
-  (void)emit(x, kLoweredLineY, sprite, kColourNormal);
+}
+
+void cardSync(Core *core) {
+  spyro::syncSingleCard(*core, kCardLibrary);
 }
 
 // MemCardWrite(port, name, buffer, offset, bytes).
@@ -236,6 +233,9 @@ void memCardWrite(Core *core) {
 
 void saveMenuUpdate(Core *core) {
   spyro::ContinueState &continueState = state(*core);
+  if (core->mem_r32(kSaveMenuMode) != kSaveModeMenu) {
+    save_screens::rewordSavePrompt(*core);
+  }
   const std::uint32_t screen = core->mem_r32(kSaveMenuScreen);
   const std::uint32_t pressed = core->mem_r32(guest::kPad);
   const bool takesInput = core->mem_r32(kSaveMenuMode) == kSaveModeMenu &&
@@ -276,6 +276,7 @@ void saveMenuUpdate(Core *core) {
 void registerOverrides(Core &core) {
   psx::cpu::installNativeOverride(core, kMemCardWrite, "spyro1-card-write", memCardWrite);
   psx::cpu::installNativeOverride(core, kSaveMenuUpdate, "spyro1-save-menu", saveMenuUpdate);
+  psx::cpu::installNativeOverride(core, kCardLibrary.sync, "spyro1-card-sync", cardSync);
 }
 
 void landed(Core &core, const psx::code_module::Digest &content) {

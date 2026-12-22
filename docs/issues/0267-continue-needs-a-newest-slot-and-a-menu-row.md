@@ -66,6 +66,8 @@ Proof: `save 0` in level 10, `save 2` in level 20; the header named slot 2, the 
 Continue showed under the options, the label a row lower; Cross landed in level 20 with the session slot
 `0x80078D1C` = 2 (the picker's default would have been slot 0).
 
+Since 2026-12-23 Spyro 1 has no card label under the options (plan fewer-memory-card-screens), so Continue sits on its line.
+
 ## Spyro 3 (done 2026-12-16)
 Boot overlay (WAD 0x23000 at 0x800742D0), `titles/spyro3/core/continue_menu.*`, names in the spyro-3 fork's
 `docs/our-names.md`:
