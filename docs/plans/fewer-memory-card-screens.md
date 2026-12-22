@@ -1,70 +1,62 @@
 ---
 id: fewer-memory-card-screens
 title: Spyro 1/2/3 talk about saves, not memory cards
-status: planned
+status: done
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Spyro 1/2/3 talk about saves, not memory cards
 
 User, 2026-12-22, for every port. The rules (what goes, what is answered for the player, what stays) are psxport
-`docs/plans/0245-fewer-memory-card-screens.md`. The card file, its format and saving by hand do not change. Not started:
-the logged reports (0269-0272, 0268, 0264, 0263) land first.
+`docs/plans/0245-fewer-memory-card-screens.md`. The card file, its format and saving by hand do not change. "Continue" and
+the kept autosaves were built before (issue 0267).
 
-"Continue" and the kept autosaves are built already (issue 0267); this covers the screens around them.
+## What retail showed
 
-## The screens
+Walked in the port on a blank card, 2026-12-23. psxport has one card file and answers both card ports with it, so every
+title asked which card to use on every start; it formats a blank card itself, so no format screen can come up.
 
-Read from the images' strings and, for Spyro 1, open-spyro's `titlescreen.h` and `SaveMenu_Update.c`. No screen has been
-walked in the port for this list yet: how Spyro 2 and 3 reach each message, and which ones the port's card can still
-raise, is the first step. "Intent" applies 0245's rules.
+| title | from PRESS START to the first level |
+|---|---|
+| Spyro 1 | ACCESSING MEMORY CARDS; SELECT MEMORY CARD, slot 1 / 2; THE MEMORY CARD IN SLOT 1 DOES NOT HAVE A SAVE FILE, CREATE SAVE FILE NOW?; NEW GAME / LOAD GAME over "Using Card In Slot 1, Press Triangle To Go Back"; Select Slot For New Game |
+| Spyro 2 | Accessing MEMORY CARDS; Select MEMORY CARD, Slot 1 / 2; This MEMORY CARD does not have a Spyro2 save block, create one?; Creating save block, Do not remove MEMORY CARD; New Game / Load Game over "Memory Card 1, Triangle to Return"; Select File for New Game |
+| Spyro 3 | (from its code, FUN_8007566C) Please wait, Accessing MEMORY CARDS; Please select a MEMORY CARD; This MEMORY CARD does not contain a Spyro 3 save block, create one?; Creating save block; the slot picker; Select an icon; Saving, Do not remove MEMORY CARD |
 
-### Spyro 1
+## How it is done
 
-The title's messages are pictures (sprite ids `TITLE_SPR_MSG_*`), not text, so rewording one needs new lettering.
+- **Which card**: while a title's front end or save menu updates, its probe of the second port finds no card
+  (`spyro::SingleCardScope`, `game/core/single_card.*`, over each title's `MemCardSync`), so the title goes on by itself.
+  Reads and writes are left alone, so a session on the second port keeps working.
+- **Create a save file?** is answered yes, and **New Game takes the first unused save** by itself. With all three used the
+  picker and the game's own overwrite question stay.
+- **Checking and creating** draw the empty frame only.
+- **Words** are the game's own strings reworded in memory (`game/core/guest_text.*`), or, where the title's messages are
+  pictures (Spyro 1 and 2), lines set from cuts of those pictures (`save_screens.*` of each title).
 
-| where | message | intent |
-|---|---|---|
-| title, `TITLE_CARD_PROBE` / `_READ` | checking (24) | not shown |
-| title, `TITLE_CARD_PICK_SLOT` | pick a card, slot 1 or 2 (51, 60, 61) | answered |
-| title, not formatted | warning, format?, sure?, formatting, done (27, 33-38) | answered |
-| title, `TITLE_CARD_CREATE_ASK` | no file, create? creating (40-42) | answered |
-| title, `TITLE_CARD_NONE`, continue without saving | no card, warning (25, 27-30, 52) | not reached with the port's card; check |
-| title, New Game / Load Game | "memory card in slot N" label (31, 49) | dropped or reworded |
-| title, failures | unusable, format failed, card full, create failed (26, 39, 43-45, 63) | kept, about the save |
-| save host in a level (`SaveMenu_Update`) | SAVE GAME, REPLAY DRAGON, leave; SAVING..., GAME SAVED | kept |
-| same, `SAVE_SCREEN_NO_SESSION`, `_NO_FILE` | NO SAVE FILE, "restart with a memory card" | the game gets a save file at New Game; reworded |
-| same, `SAVE_SCREEN_NO_CARD`, `_ERROR` | NO MEMORY CARD, SAVE ERROR, SAVE FAILED | kept, about the save |
+## The screens now
 
-### Spyro 2
+| | Spyro 1 | Spyro 2 | Spyro 3 |
+|---|---|---|---|
+| PRESS START to the menu, no save file yet | an empty frame for 14 frames, then NEW GAME / LOAD GAME on NEW GAME | the same, 21 frames | no menu: the first new game's Select an icon |
+| New Game, a save unused | starts | starts | Select an icon, Saving, starts |
+| New Game, all three used | Select Save For New Game, OVERWRITE? | Select File for New Game, Overwrite | the picker; This save game is already in use |
+| Load Game | Select Save To Load | Select File to Load Game | the picker, Loading |
+| under the menu | CONTINUE | Continue, Triangle to Return | Continue, Press Triangle to reset |
+| saving by hand | the save host's SAVE GAME, SAVING, GAME SAVED, no slot named | Save to same file?, or the list; Saving, Save Complete, no card named | has none: it saves as a level loads (Saving your progress, Saved successfully) |
+| the save cannot be read | SAVE FILE UNAVAILABLE | Could not access a Spyro2 save | Saved games were not found; An error has occurred, Saved games may be corrupt |
+| no room | UNABLE TO CREATE SAVE FILE, SAVE DATA IS FULL | Could not create a save, Spyro2 requires 1 free block | The saved games are full |
 
-| where | message | intent |
-|---|---|---|
-| title save select | "Memory Card N, Triangle to Return" (`0x80077E3C`) | dropped |
-| title and pause save menus | Accessing MEMORY CARDS; Select MEMORY CARD | not shown; answered |
-| same | not formatted, format? Formatting; no Spyro2 save block, create one? Creating | answered |
-| same | Select Save File, Overwrite?, Save to same file?, Saving, Save Complete | kept |
-| same | not inserted; full, 1 free block; Format Error; Save Error | kept, about the save |
-| loading screens' autosave (`0x800709FC`) | Auto Saving..., Save Complete! | the autosave icon |
-| same | No save file selected!, card removed, card changed, could not write | kept, about the save |
+Spyro 3's icon choice stays: it is the picture a save has in the list, not a question about the card.
 
-### Spyro 3
+Left as they are: the format screens, which psxport's card never raises. Spyro 3's options overlay (WAD 0x9654000) has its
+own copy of the front end's strings, reworded if it loads; nothing seen so far loads it.
 
-| where | message | intent |
-|---|---|---|
-| title front end (screen byte `0x8007F12C`) | Accessing MEMORY CARDS; MEMORY CARD SLOT 1 / 2 | not shown; answered |
-| same | not formatted, format it? Formatting; no Spyro 3 save block, create one? Creating | answered |
-| same | not inserted, will not be able to save, start anyway? | not reached with the port's card; check |
-| same | already in use, overwrite it? save to the same game? | kept |
-| same | full, 1 free block; an error has occurred; data may be corrupt | kept, about the save |
-| loading screens' autosave (`0x80077438`) | Saving, Do not remove MEMORY CARD, Saved successfully | the autosave icon |
-| same | No save game selected, card removed, card changed, SAVE ERROR | kept, about the save |
+## Seen, 2026-12-23
 
-## Order
-
-1. A blank card in each title: walk New Game, a save, a reboot and a load, and note every screen shown.
-2. The title checks and one-answer questions, one title at a time, through each screen's own transition.
-3. The words left on screen, in each game's own lettering, then the failure texts.
+In the port, hidden runs: a fresh card, one save, every save taken, in all three; Continue, Load Game's picker, the
+overwrite question refused, a save by hand in Spyro 1 and from Spyro 2's pause menu, Spyro 3's save on a level change.
+The failure screens were shown by setting the title's screen, not by a failing card. Spyro 2's pause menu and autosave
+failures and Spyro 3's autosave failures are reworded and were not shown.
 
 ## Done when
 

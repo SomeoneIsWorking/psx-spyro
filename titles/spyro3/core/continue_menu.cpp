@@ -2,11 +2,14 @@
 
 #include "core.h"
 #include "core/session.h"
+#include "core/single_card.h"
 #include "game.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "r3000.h"
 #include "spyro3/core/boot_facts.h"
+#include "spyro3/core/front_end_facts.h"
+#include "spyro3/core/save_screens.h"
 
 #include <lucent/log.h>
 
@@ -17,6 +20,8 @@
 namespace spyro3::continue_menu {
 namespace {
 
+using namespace front_end;
+
 // Overlays as their stock reads land: the boot overlay (title front end) and the loading screens,
 // both at 0x800742D0.
 constexpr std::string_view kBootOverlaySha256 =
@@ -24,21 +29,11 @@ constexpr std::string_view kBootOverlaySha256 =
 constexpr std::string_view kLoadingOverlaySha256 =
     "0e94063f258479586ae630c23260b77014be18bac5891fbb9a894156b5763ae2";
 
-// Front end (FUN_8007566C): the screen, the screen the last update ended on, the screen's step, the
-// option chosen and the one before; frames on this step (the blink); frames without input.
-constexpr std::uint32_t kScreen = 0x8007F12Cu;
-constexpr std::uint32_t kScreenSeen = 0x8007F12Du;
-constexpr std::uint32_t kStep = 0x8007F12Eu;
-constexpr std::uint32_t kChoice = 0x8007F130u;
+// The front end's frames on this step (the blink); frames without input.
 constexpr std::uint32_t kStepFrames = 0x8007F134u;
 constexpr std::uint32_t kIdleFrames = 0x8007F138u;
 constexpr std::uint32_t kPressed = 0x8006E53Cu;
 
-// The card file image: three 0x900-byte slots after the 0x280-byte head; a slot's byte 8 is zero
-// while it is empty (FUN_8007928C).
-constexpr std::uint32_t kSlotImage = 0x8007F3D4u;
-constexpr std::uint32_t kSlotBytes = 0x900u;
-constexpr std::uint32_t kSlotUsed = 8u;
 constexpr std::uint32_t kSlots = 3;
 constexpr std::uint32_t kFileBytes = 0x1D80u;
 
@@ -54,7 +49,6 @@ constexpr std::uint8_t kLoadSlot = 0x12; // reads the session slot back, applies
 constexpr std::uint8_t kInputStep = 1;
 constexpr std::uint8_t kLoadGame = 0;
 constexpr std::uint8_t kNoOption = 2; // neither retail option lit while Continue is selected
-constexpr std::uint32_t kPadCross = 0x0040u;
 
 // Draw: the slot panels (FUN_8007AB24(lit slot or -1, y)), the text drawer (string, centre x, y,
 // 2 or 3 lit) and the blink; the options' row at y 0x62, Continue one row under it.
@@ -89,6 +83,9 @@ constexpr SaveRoutine kTitleSave{
     .entry = 0x800793C8u, .step = 0x8007F12Eu, .fileName = 0x8007EC9Cu};
 constexpr SaveRoutine kLoadingSave{
     .entry = 0x80079240u, .step = 0x8007B956u, .fileName = 0x8007B710u};
+
+// libmcrd in the boot overlay: MemCardSync and the port of the last probe.
+constexpr spyro::CardLibrary kCardLibrary{.sync = 0x8007D218u, .probedPort = 0x80080F24u};
 
 spyro::ContinueRow &row(Core &core) {
   return spyro::session(core).continueMenu.row;
@@ -148,8 +145,15 @@ void titleUpdate(Core *core) {
     }
     core->mem_w32(kPressed, seen);
   }
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, kTitleUpdate);
+  core->mem_w32(kPressed, save_screens::answerPicker(*core, core->mem_r32(kPressed)));
+  const bool returned = [core] {
+    const spyro::SingleCardScope oneCard(*core);
+    return psx::cpu::callOriginalOrPropagate(*core, kTitleUpdate);
+  }();
   core->mem_w32(kPressed, pressed);
+  if (returned) {
+    save_screens::answerCreate(*core);
+  }
   if (!returned || !load || core->mem_r8(kScreen) != kLoadPicker) {
     return;
   }
@@ -160,6 +164,10 @@ void titleUpdate(Core *core) {
   core->mem_w8(kScreen, kLoadSlot);
   core->mem_w8(kScreenSeen, kLoadSlot);
   lucent::info("continue", "slot {} loading", *continueRow.slot);
+}
+
+void cardSync(Core *core) {
+  spyro::syncSingleCard(*core, kCardLibrary);
 }
 
 void titleDraw(Core *core) {
@@ -229,9 +237,14 @@ void landed(Core &core, const psx::code_module::Digest &content) {
         core, kSlotPanels, "spyro3-continue-slots", slotPanels);
     (void)psx::cpu::tryInstallNativeOverride(
         core, kTitleSave.entry, "spyro3-title-save", save<kTitleSave>);
+    (void)psx::cpu::tryInstallNativeOverride(core, kCardLibrary.sync, "spyro3-card-sync", cardSync);
+    save_screens::rewordFrontEnd(core);
   } else if (content.hex == kLoadingOverlaySha256) {
     (void)psx::cpu::tryInstallNativeOverride(
         core, kLoadingSave.entry, "spyro3-autosave", save<kLoadingSave>);
+    save_screens::rewordLoading(core);
+  } else {
+    save_screens::rewordOptions(core);
   }
 }
 
