@@ -84,9 +84,9 @@ In v0.2.2, the current release:
 - In Spyro the Dragon, portals can flicker and the frame rate can drop, Stone Hill most of all.
 - Real shadows can come and go as the camera turns, and grass and portals do not take them correctly. Fixed for the
   next release.
-- On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. We have not been
-  able to confirm either.
-- The macOS version has not been tried on a real Mac by us.
+- On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. Neither is
+  confirmed.
+- The macOS version has not been tried on a real Mac.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
