@@ -1,7 +1,7 @@
 ---
 id: 0271
 title: Spyro draws over the grass in front of him
-status: open
+status: resolved
 created: 2026-12-22
 updated: 2026-12-22
 ---
@@ -16,3 +16,14 @@ between the camera and his feet covers them.
 The guest sorts Spyro nearer than he lies by his record's depth bias (`spyro_record::kDepthBias`, bins of 32 view
 units), so the ground at his feet never covers them. A blade draws in the bin of its own depth, which is behind his
 biased bin although the blade stands in front of him.
+
+## Fix
+
+The blades about Spyro are drawn once more after his packets, over his pixels only and only where they stand no farther
+than his own biased depth (psxport `CoverRun::tested`, `DepthTest::standsAmidCover`). His drawer hands the vegetation
+the bin he was sorted into and his bias (`Vegetation::playerDrawn`).
+
+## Proof
+
+The report's `state.bin`, ires 0, fps60, 3840x2160 sink: blades between the camera and Spyro cover his feet and tail, those
+behind him stay behind, and Sparx and his glow keep no blade over them.

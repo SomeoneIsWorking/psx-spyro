@@ -14,8 +14,8 @@ namespace spyro::real_shadows {
 namespace {
 
 psx::config::Var<long> cv_real_shadows("real_shadows", 0, psx::config::kSaved);
-// How far back from Spyro the light's eye stands, in camera distances, and half the shadow map's width across the
-// light at the far cascade: the level the shadows reach.
+// How far back from Spyro the light's eye stands, in camera distances, and half the shadow map's
+// width across the light at the far cascade: the level the shadows reach.
 psx::config::Var<long> cv_eye_distance("real_shadows_eye", 5, psx::config::kSaved);
 psx::config::Var<long> cv_reach("real_shadows_reach", 16384, psx::config::kSaved);
 const psx::config::Registration kRegistration{cv_real_shadows, cv_eye_distance, cv_reach};
@@ -27,6 +27,8 @@ const psx::game::TitleIntSetting kSetting{.id = "real_shadows",
                                           .range = {.min = 0, .max = 1, .step = 1},
                                           .labels = kOffOn};
 
+// The slope from the light past which no shadow shows: about 76 degrees from facing it.
+constexpr float kGrazing = 4.0F;
 constexpr float kStrength = 0.45F;
 constexpr double kTurn = 4096.0;
 constexpr float kMatrixOne = 4096.0F;
@@ -83,8 +85,11 @@ std::uint32_t guestAngle(double radians) {
 psx::present::ShadowLight light(Core &core,
                                 const std::array<std::uint32_t, 5> &projection,
                                 const std::array<std::int32_t, 3> &eye) {
-  return psx::present::ShadowLight{
-      .camera = sceneCamera(core, projection, eye), .strength = kStrength, .reach = reach()};
+  return psx::present::ShadowLight{.camera = sceneCamera(core, projection, eye),
+                                   .strength = kStrength,
+                                   .reach = reach(),
+                                   .grazing = kGrazing,
+                                   .behind = reach()};
 }
 
 bool replacesBlobs(Core &core) {

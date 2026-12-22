@@ -9,10 +9,12 @@
 #include "host_packets.h"
 #include "render/field/guest_moby_visibility.h"
 #include "render/field/guest_render_globals.h"
+#include "render/field/guest_word.h"
 #include "render/field/moby_record.h"
 #include "render/terrain/guest_depth_bins.h"
 #include "render/terrain/guest_terrain_frame.h"
 #include "render/terrain/guest_terrain_polygon.h"
+#include "render/terrain/near_sector.h"
 
 #include <lucent/log.h>
 
@@ -24,6 +26,7 @@
 #include <optional>
 #include <ranges>
 #include <unordered_set>
+#include <utility>
 
 namespace spyro::guest_terrain {
 namespace {
@@ -69,6 +72,9 @@ constexpr float kTrailFields = 40.0f;
 constexpr float kBendRadius = 1.4f;
 constexpr float kBendLean = 0.85f;
 constexpr float kBendSink = 0.35f;
+// The tufts sorted with the player: those within this of him across the ground, and to this far
+// behind him (vertex units), past every part of his model.
+constexpr float kPlayerReach = 160.0f;
 // The blades' draw site and model: KSEG2, where no guest function or render-list entry lies.
 constexpr std::uint32_t kBladeSite = 0xC0000000u;
 
@@ -83,52 +89,12 @@ float unit(std::uint32_t value) {
   return static_cast<float>(value >> 8) / static_cast<float>(1u << 24);
 }
 
-struct Vertex {
-  std::int32_t x = 0;
-  std::int32_t y = 0;
-  std::int32_t z = 0;
-  bool operator==(const Vertex &) const = default;
-};
-
 struct VertexHash {
-  std::size_t operator()(const Vertex &v) const {
+  std::size_t operator()(const SectorVertex &v) const {
     return mix(static_cast<std::uint32_t>(v.x) ^
                mix(static_cast<std::uint32_t>(v.y) ^ mix(static_cast<std::uint32_t>(v.z))));
   }
 };
-
-// One near sector as the detail pass reads it (guest_terrain_mesh.h): vertices in vertex units,
-// its colour table and its polygon records.
-struct Sector {
-  std::vector<Vertex> vertices;
-  std::uint32_t colours = 0;
-  std::uint32_t records = 0;
-  std::uint32_t end = 0;
-  bool translucent = false;
-};
-
-Sector readSector(Core &core, const VegetationFacts &facts, std::uint32_t sector) {
-  Sector out;
-  out.translucent = (core.mem_r32(sector + 4) & 0x5000u) == 0x5000u;
-  const std::uint32_t zx = core.mem_r32(sector + near_sector::kOriginZX);
-  const std::uint32_t y = core.mem_r32(sector + near_sector::kOriginY);
-  const std::uint32_t layout = core.mem_r32(sector + near_sector::kLayout);
-  const std::uint32_t first = sector + near_sector::kData + ((layout >> 22) & 0x3FCu);
-  const std::uint32_t count = layout & 0xFFu;
-  out.vertices.reserve(count);
-  for (std::uint32_t v = 0; v < count; ++v) {
-    const std::uint32_t word = core.mem_r32(first + 4 * v);
-    out.vertices.push_back(
-        {.x = static_cast<std::int32_t>(((zx & 0xFFFFu) << 2) + ((word >> 8) & 0x1FFCu)),
-         .y = static_cast<std::int32_t>((y >> 14) +
-                                        ((word << facts.heightShift) & facts.heightMask)),
-         .z = static_cast<std::int32_t>((zx >> 14) + ((word >> 19) & 0x1FFCu))});
-  }
-  out.colours = first + 4 * count;
-  out.records = out.colours + 2 * ((layout >> 6) & 0x3FCu);
-  out.end = out.records + ((layout >> 12) & 0xFF0u);
-  return out;
-}
 
 std::uint32_t textureOf(Core &core, const VegetationFacts &facts, std::uint32_t record) {
   if (facts.textureByte) {
@@ -297,13 +263,16 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
   const auto isPath = [&level](std::uint32_t texture) {
     return std::ranges::find(level.paths, texture) != level.paths.end();
   };
-  std::unordered_set<Vertex, VertexHash> pathCorners;
-  std::vector<Sector> sectors;
+  std::unordered_set<SectorVertex, VertexHash> pathCorners;
+  std::vector<NearSector> sectors;
   sectors.reserve(count);
   for (std::uint32_t i = 0; i < count; ++i) {
     const std::uint32_t address = core.mem_r32(table + 4 * i);
-    sectors.push_back(address != 0 ? readSector(core, facts, address) : Sector{});
-    const Sector &sector = sectors.back();
+    sectors.push_back(
+        address != 0
+            ? readNearSector(core, {.shift = facts.heightShift, .mask = facts.heightMask}, address)
+            : NearSector{});
+    const NearSector &sector = sectors.back();
     for (std::uint32_t r = sector.records; r < sector.end; r += polygon::kSize) {
       if (!isPath(textureOf(core, facts, r))) {
         continue;
@@ -325,7 +294,7 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
   std::vector<Placed> placed;
   std::array<std::uint32_t, static_cast<std::size_t>(Status::Count)> census{};
   const double density = static_cast<double>(psx::config::enh_int(cv_vegetation_density)) / 1.0e6;
-  for (const Sector &sector : sectors) {
+  for (const NearSector &sector : sectors) {
     for (std::uint32_t r = sector.records; r < sector.end; r += polygon::kSize) {
       const std::uint32_t texture = textureOf(core, facts, r);
       const bool path = isPath(texture);
@@ -357,9 +326,9 @@ void Vegetation::place(Core &core, const VegetationFacts &facts, const Vegetatio
       // A quad is (first, second, third) and (first, third, fourth); a triangle repeats its third.
       const bool quad = !ids.triangle();
       for (std::uint32_t half = 0; half < (quad ? 2u : 1u); ++half) {
-        const Vertex &a = sector.vertices[corner[0]];
-        const Vertex &b = sector.vertices[corner[1 + half]];
-        const Vertex &c = sector.vertices[corner[2 + half]];
+        const SectorVertex &a = sector.vertices[corner[0]];
+        const SectorVertex &b = sector.vertices[corner[1 + half]];
+        const SectorVertex &c = sector.vertices[corner[2 + half]];
         const Source source{.a = {a.x, a.y, a.z},
                             .u = {b.x - a.x, b.y - a.y, b.z - a.z},
                             .v = {c.x - a.x, c.y - a.y, c.z - a.z},
@@ -567,11 +536,39 @@ void Vegetation::buildCell(std::uint32_t index,
                 tally(Status::Object));
 }
 
+void Vegetation::castShadows(Core &core) {
+  const std::optional<std::uint32_t> scene = core.shadowScenes.current();
+  if (!scene || scene == castScene_) {
+    return;
+  }
+  castScene_ = scene;
+  for (Piece &piece : pieces_) {
+    if (piece.cells == 0) {
+      continue;
+    }
+    if (!piece.caster) {
+      auto mesh = std::make_shared<psx::present::ShadowMesh>();
+      mesh->corners.reserve(3 * piece.cover->triangles.size());
+      for (const psx::present::CoverTriangle &triangle : piece.cover->triangles) {
+        for (const psx::present::CoverCorner &corner : triangle.corners) {
+          mesh->corners.push_back({corner.base[0] + corner.rise[0],
+                                   corner.base[1] + corner.rise[1],
+                                   corner.base[2] + corner.rise[2]});
+        }
+      }
+      piece.caster = std::move(mesh);
+    }
+    // The cover's axes are the world's y, z and x.
+    core.shadowScenes.place(
+        {.mesh = piece.caster, .rotation = {0, 0, 1, 1, 0, 0, 0, 1, 0}, .translation = {}});
+  }
+}
+
 void Vegetation::dropCell(std::uint32_t index) {
   Cell &cell = cells_[index];
   Piece &piece = pieces_[cell.piece];
   if (--piece.cells == 0) {
-    piece.cover.reset();
+    piece = {};
     freePieces_.push_back(cell.piece);
   }
   cell.piece = kNoPiece;
@@ -599,8 +596,10 @@ float Vegetation::cellGap(std::int32_t cx,
 
 void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   runs_.clear();
+  const std::optional<Player> player = std::exchange(player_, std::nullopt);
   Core &core = frame.core;
-  if (facts.levels.empty() || psx::config::enh_int(cv_more_vegetation) == 0) {
+  if (facts.levels.empty() || psx::config::enh_int(cv_more_vegetation) == 0 ||
+      core.shadowScenes.lighting()) {
     return;
   }
   const std::uint32_t levelId = core.mem_r32(facts.levelId);
@@ -745,6 +744,17 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       });
     }
   }
+  castShadows(core);
+  // The player in the cover's axes, and the bins his tufts lie in: from his nearest packet's to one
+  // past his far side.
+  const std::array<float, 3> stands = playerAt(core, facts);
+  constexpr float kBinDepth = 32.0f;
+  std::uint32_t playerEnd = 0;
+  if (player) {
+    const float farSide = viewOf(stands[0], stands[1], stands[2])[2] + kPlayerReach;
+    playerEnd = std::min(static_cast<std::uint32_t>(std::max(farSide, 0.0f) / kBinDepth) + 1,
+                         depth_bins::kBins);
+  }
   seen_.clear();
   for (std::int32_t cz = firstZ; cz <= lastZ; ++cz) {
     for (std::int32_t cx = firstX; cx <= lastX; ++cx) {
@@ -808,6 +818,10 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       if (seen.bound[0] >= seen.bound[2] || seen.bound[1] >= seen.bound[3]) {
         continue;
       }
+      const auto across = [&](std::size_t axis) {
+        return std::max({cell.low[axis] - stands[axis], 0.0f, stands[axis] - cell.high[axis]});
+      };
+      seen.aboutPlayer = player && std::hypot(across(0), across(2)) < kPlayerReach;
       seen_.push_back(seen);
     }
   }
@@ -827,7 +841,6 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
   }
   // A blade sorts by its first base corner's view depth as the guest's terrain does (polygonBin of
   // four times it): bin b holds depths [kBinDepth b, kBinDepth (b + 1)).
-  constexpr float kBinDepth = 32.0f;
   const auto binOf = [](float depth) {
     return std::min(polygonBin(4 * static_cast<std::uint32_t>(std::max(depth, 0.0f)), 0),
                     depth_bins::kBins - 1);
@@ -851,20 +864,18 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
     }
     return anchors[bin];
   };
-  // One run for each stretch of reached bins sharing an anchor, deepest (first walked) first.
-  for (std::uint32_t b = depth_bins::kBins; b-- > 0;) {
-    if (!reached[b] || anchorOf(b) == 0) {
-      continue;
-    }
-    const std::uint32_t anchor = anchorOf(b);
-    const std::uint32_t deepest = b;
-    while (b > 0 && reached[b - 1] && anchorOf(b - 1) == anchor) {
-      --b;
-    }
-    const float nearDepth = kBinDepth * static_cast<float>(b);
-    const float farDepth = deepest == depth_bins::kBins - 1
+  // The cells `takes` admits, drawn in the bins [nearest, deepest] after `anchor`.
+  struct Stretch {
+    std::uint32_t anchor = 0;
+    std::uint32_t nearest = 0;
+    std::uint32_t deepest = 0;
+    bool tested = false;
+  };
+  const auto addRun = [&](const Stretch &stretch, auto &&takes) {
+    const float nearDepth = kBinDepth * static_cast<float>(stretch.nearest);
+    const float farDepth = stretch.deepest == depth_bins::kBins - 1
                                ? std::numeric_limits<float>::infinity()
-                               : kBinDepth * static_cast<float>(deepest + 1);
+                               : kBinDepth * static_cast<float>(stretch.deepest + 1);
     // The cells whose depths overlap its own, farthest first: each run lists its own, so a cell
     // reaches the GPU once for each run it can draw in.
     const auto first = std::ranges::partition_point(seen_, [&](const Seen &s) {
@@ -879,7 +890,7 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                                std::numeric_limits<float>::lowest()};
     const auto firstCell = static_cast<std::uint32_t>(viewCells_.size());
     for (auto at = first; at < end; ++at) {
-      if (at->near < farDepth) {
+      if (at->near < farDepth && takes(*at)) {
         const Cell &cell = cells_[at->cell];
         if (viewPiece_[cell.piece] == kNoPiece) {
           viewPiece_[cell.piece] = static_cast<std::uint32_t>(viewCovers_.size());
@@ -895,14 +906,36 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
       }
     }
     if (bound[0] >= bound[2]) {
-      continue;
+      return;
     }
-    runs_.push_back({.anchor = anchor,
+    runs_.push_back({.anchor = stretch.anchor,
                      .run = {.firstCell = firstCell,
                              .cells = static_cast<std::uint32_t>(viewCells_.size()) - firstCell,
+                             .tested = stretch.tested,
                              .nearDepth = nearDepth,
                              .farDepth = farDepth,
                              .bound = bound}});
+  };
+  // One run for each stretch of reached bins sharing an anchor, deepest (first walked) first. After
+  // the player's packets the tufts about him are drawn again, over his pixels alone.
+  for (std::uint32_t b = depth_bins::kBins; b-- > 0;) {
+    if (reached[b] && anchorOf(b) != 0) {
+      const std::uint32_t anchor = anchorOf(b);
+      const std::uint32_t deepest = b;
+      while (b > 0 && reached[b - 1] && anchorOf(b - 1) == anchor &&
+             !(player && b == player->bin)) {
+        --b;
+      }
+      addRun({.anchor = anchor, .nearest = b, .deepest = deepest}, [](const Seen &) {
+        return true;
+      });
+    }
+    if (player && b == player->bin && b < playerEnd && anchorOf(b) != 0) {
+      addRun({.anchor = anchorOf(b), .nearest = b, .deepest = playerEnd - 1, .tested = true},
+             [](const Seen &seen) {
+               return seen.aboutPlayer;
+             });
+    }
   }
   if (runs_.empty()) {
     return;
@@ -912,6 +945,7 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                                 .eye = eye,
                                 .reach = reach,
                                 .nearest = kNearDepth,
+                                .nearer = player ? player->nearer : 0.0f,
                                 .cells = viewCells_};
   move(core, facts, shown);
   view_ = core.coverViews.add(std::move(shown));
@@ -940,6 +974,18 @@ void Vegetation::draw(TerrainFrame &frame, const VegetationFacts &facts) {
                 candidates);
 }
 
+// The player's world x, y, z are the cover's z, x and y, a quarter the scale.
+std::array<float, 3> Vegetation::playerAt(Core &core, const VegetationFacts &facts) {
+  if (facts.player == 0) {
+    return {};
+  }
+  const auto axis = [&core, &facts](std::uint32_t offset) {
+    return static_cast<float>(guest_word::asSigned(guest_word::sra(
+        core.mem_r32(facts.player + offset), guest_render_globals::kNearViewShift)));
+  };
+  return {axis(4), axis(8), axis(0)};
+}
+
 void Vegetation::move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view) {
   constexpr float kPhasePerField = 0.045f;
   const std::uint64_t field = core.game->timing.displayField();
@@ -952,12 +998,7 @@ void Vegetation::move(Core &core, const VegetationFacts &facts, psx::present::Co
     return;
   }
   const auto size = static_cast<float>(facts.bladeHeight);
-  // The player's world x, y, z are the cover's z, x and y, a quarter the scale.
-  constexpr std::uint32_t shift = guest_render_globals::kNearViewShift;
-  const std::array<float, 3> here{
-      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player + 4)) >> shift),
-      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player + 8)) >> shift),
-      static_cast<float>(static_cast<std::int32_t>(core.mem_r32(facts.player)) >> shift)};
+  const std::array<float, 3> here = playerAt(core, facts);
   const auto flat = [](const std::array<float, 3> &a, const std::array<float, 3> &b) {
     return std::hypot(a[0] - b[0], a[2] - b[2]);
   };

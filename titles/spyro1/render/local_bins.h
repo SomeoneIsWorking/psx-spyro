@@ -36,6 +36,7 @@ public:
   struct Merged {
     std::uint32_t table = 0;
     std::uint32_t stride = 0;
+    std::uint32_t nearest = 0; // the last table bin merged into
   };
   // The ordering table, 0x100 >> `shift` local bytes to a table bin, and the record's table bin.
   struct Target {

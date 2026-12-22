@@ -17,6 +17,7 @@ void flattenOverride(Core *core) {
   if (psx::cpu::callOriginalOrPropagate(*core, OrderingTable::kFlatten)) {
     spyro::session(*core).vegetation.link(*core, core->r[2]);
     if (bins != 0) {
+      nativeState(*core).terrainCasters.place(*core);
       spyro::real_shadows::linkScene(
           *core, core->r[2], spyro::real_shadows::sceneCamera(*core, terrain::kRenderGlobals));
     }

@@ -1,7 +1,7 @@
 #include "spyro1/render/local_bins.h"
 
-#include "render/field/guest_working_memory.h"
 #include "render/field/guest_word.h"
+#include "render/field/guest_working_memory.h"
 #include "render/terrain/guest_depth_bins.h"
 #include "spyro1/render/actor_facts.h"
 
@@ -60,7 +60,7 @@ LocalBins::Merged LocalBins::merge(const Target &target) {
   if (asSigned(at) < 0) {
     at = 0;
   }
-  const Merged merged{.table = table, .stride = 0x100u >> shift};
+  Merged merged{.table = table, .stride = 0x100u >> shift};
   const std::uint32_t lowest = lowest_ - 8;
   at += table;
   for (;;) {
@@ -106,6 +106,7 @@ LocalBins::Merged LocalBins::merge(const Target &target) {
       at -= 8;
     }
   }
+  merged.nearest = (at - table) >> 3u;
   return merged;
 }
 

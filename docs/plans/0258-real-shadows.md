@@ -95,3 +95,9 @@ triangles p99 7.7k to 11.3k (S2) and 9.3k to 12.3k (S3) a present; pixels, shade
 replay's CPU p99 goes from 38 to 103 (S2) and 42 to 92 (S3) Minsn a frame, the light draw being a second run of the
 section. Spyro 1 with `real_shadows=1` at the Artisans start is byte-identical to the pre-change build after its aim
 moved onto `real_shadows::lightEye`.
+
+## Reports of 2026-12-18 (2026-12-22)
+
+Spyro 1's terrain casts as placed static meshes, not from the light's draw, so shadows hold still and reach the whole level
+(issue 0269); the added grass takes and casts shadows (0270); portal openings take none (0272). Spyro 2 and 3 still cast
+their terrain from the light's draw.

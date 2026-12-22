@@ -3,6 +3,7 @@
 #include "spyro1/render/paired_actor.h"
 
 #include "core.h"
+#include "core/session.h"
 #include "cpu_divide.h"
 #include "render/field/guest_packet.h"
 #include "spyro1/render/paired_actor_layout.h"
@@ -371,10 +372,13 @@ void PairedActor::cutEdge(const CutEdge &edge) {
   memory_.mem_w32(written_ + 4, colour);
   channels(1, half);
   gte.execute(gte::kIntpl);
-  const std::uint32_t screen = (gte.readData(gte::kMac1) & 0xFFFFu) + (gte.readData(gte::kMac2) << 16);
+  const std::uint32_t screen =
+      (gte.readData(gte::kMac1) & 0xFFFFu) + (gte.readData(gte::kMac2) << 16u);
   const float along = static_cast<float>(static_cast<std::int32_t>(weight)) / 4096.0f;
   const auto [near, far] = edge.places;
-  memory_.storeVertex(written_ + 8, {screen, {near.x + (far.x - near.x) * along, near.y + (far.y - near.y) * along}});
+  memory_.storeVertex(
+      written_ + 8,
+      {screen, {near.x + (far.x - near.x) * along, near.y + (far.y - near.y) * along}});
   channels(2, byte);
   gte.execute(gte::kIntpl);
   memory_.mem_w16(
@@ -396,6 +400,12 @@ bool PairedActor::mergeBins() {
                    .table = memory_.mem_r32(kRenderGlobals.orderingTable)});
   v0_ = merged.table;
   v1_ = merged.stride;
+  if (!core_.shadowScenes.lighting()) {
+    spyro::session(core_).vegetation.playerDrawn(
+        {.bin = merged.nearest,
+         .nearer =
+             static_cast<float>(sortedNearer_ << spyro::guest_render_globals::kDepthBinShift)});
+  }
   memory_.mem_w32(kRenderGlobals.primitiveCursor, bins_.cursor());
   return true;
 }

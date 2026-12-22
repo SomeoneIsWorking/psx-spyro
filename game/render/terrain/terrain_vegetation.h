@@ -9,6 +9,7 @@
 #include "ground_cover.h"
 #include "host_packets.h"
 #include "render/terrain/vegetation_ground.h"
+#include "shadow_scene.h"
 #include "title_settings.h"
 
 #include <lucent/operation_meter.h>
@@ -67,6 +68,17 @@ const psx::game::TitleIntSetting &moreVegetationSetting();
 
 class Vegetation {
 public:
+  // How the player was sorted in the draw under way: the nearest bin holding one of his packets,
+  // and the view units his depth was brought nearer by.
+  struct Player {
+    std::uint32_t bin = 0;
+    float nearer = 0.0f;
+  };
+  // The player's drawer drew him; the draw that follows draws the tufts about him again after his
+  // packets, tested against his depth, so he stands among them.
+  void playerDrawn(const Player &player) {
+    player_ = player;
+  }
   // The terrain drawer drew `frame`: tufts near its camera built for the bins they sort into.
   void draw(TerrainFrame &frame, const VegetationFacts &facts);
   // The flatten returned `root`, the chain the walk draws: each built tuft goes after its bin's
@@ -163,6 +175,8 @@ private:
   struct Piece {
     std::shared_ptr<const psx::present::GroundCover> cover;
     std::uint32_t cells = 0;
+    // Its blades standing whole and still, as they cast; built with the first scene they cast in.
+    std::shared_ptr<const psx::present::ShadowMesh> caster;
   };
   // A texture group's page and CLUT, and the texels its blades span.
   struct Group {
@@ -187,6 +201,8 @@ private:
                  bool map);
   // Cell `index` no longer drawn: its piece is dropped with its last cell.
   void dropCell(std::uint32_t index);
+  // The built pieces' blades added to the current shadow scene, once a scene.
+  void castShadows(Core &core);
   // Every built cell dropped and the texture groups forgotten, for a new level or map.
   void dropCells();
   // How far cell (cx, cz)'s blades can lie from `eye` across the ground, at the least (vertex
@@ -224,6 +240,7 @@ private:
   std::vector<std::uint32_t> builtCells_;
   std::vector<Piece> pieces_;
   std::vector<std::uint32_t> freePieces_;
+  std::optional<std::uint32_t> castScene_;
   std::vector<Group> groups_;
   // Each piece's index in the last draw's view, kNoPiece where it names none.
   std::vector<std::uint32_t> viewPiece_;
@@ -236,8 +253,10 @@ private:
     float near = 0.0f;
     float far = 0.0f;
     std::array<float, 4> bound{};
+    bool aboutPlayer = false;
   };
   std::vector<Seen> seen_;
+  std::optional<Player> player_;
   std::vector<psx::present::CoverCell> viewCells_;
   // Where the player has stood lately, newest last, each with the display field it was sampled in.
   struct Foot {
@@ -245,6 +264,7 @@ private:
     std::uint64_t field = 0;
   };
   std::vector<Foot> trail_;
+  static std::array<float, 3> playerAt(Core &core, const VegetationFacts &facts);
   // The motion the draw hands the cover: the sway's phase and amplitude, the bend's numbers, the
   // trail as feet.
   void move(Core &core, const VegetationFacts &facts, psx::present::CoverView &view);

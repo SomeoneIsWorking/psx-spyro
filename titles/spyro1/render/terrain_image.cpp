@@ -52,6 +52,10 @@ void TerrainImage::drawPasses(spyro::guest_terrain::TerrainFrame &frame) const {
 namespace {
 
 void drawTerrain(Core *core) {
+  // The level casts its whole mesh (TerrainCasters), not what the light's camera would draw of it.
+  if (core->shadowScenes.lighting()) {
+    return;
+  }
   spyro::guest_terrain::draw(*core, kTerrainImage);
 }
 

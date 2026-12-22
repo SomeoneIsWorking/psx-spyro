@@ -230,6 +230,9 @@ identical within a side, `scratch/vegload/`): Spyro 1 Stone Hill (`warp 0/1/0`):
 0/1/0`, level 11): frame max 762 to 259 Minsn. The pictures at five points (arrival, three along the walk, standing
 after it) are byte-identical to the build before, in every run of all three titles (`picture-sha256.txt`).
 
+**Shadows and the player (2026-12-22).** With `real_shadows` on, the blades take shadows and cast them (issue 0270). The
+tufts about Spyro are drawn again over him, so he stands in the lawn (issue 0271).
+
 ## Proof
 
 On each step-2 level, reached through its warp: frames with the setting on and off showing tufts only on
