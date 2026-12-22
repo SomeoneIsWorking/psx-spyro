@@ -47,6 +47,7 @@ def render(*, root: pathlib.Path = ROOT) -> str:
                     f"        .stackOffset = 0x{facts['stack_offset']:08X}u,",
                     f"        .discEnvVar = {_cpp_string(manifest['disc_env'])},",
                     f"        .discExecutablePath = {_cpp_string(manifest['disc_executable'])},",
+                    f"        .discName = {_cpp_string(manifest.get('disc_name', ''))},",
                     "    },",
                 )
             )
