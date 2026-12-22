@@ -16,8 +16,10 @@ struct StickPan {
   double angle = 0.0;
   double speed = 0.0;
   std::optional<std::int32_t> base;
-  // The stick wrote this frame's manual yaw.
-  bool yawing = false;
+  // Which way the stick or the mouse turned the camera this frame, 0 for neither.
+  std::int32_t turn = 0;
+  // The mouse moved the camera's angles this frame.
+  bool mouseMoved = false;
   // Where the eye ended last tick while the stick's hold is on (issue 0258).
   std::optional<std::int32_t> heldYaw;
 };

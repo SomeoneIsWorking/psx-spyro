@@ -1,15 +1,17 @@
 #include "core/stick_camera.h"
 
 #include "core.h"
+#include "core/session.h"
 #include "enhancement_gate.h"
+#include "field_rate.h"
 #include "game.h"
 #include "host_input.h"
-#include "field_rate.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 
 namespace spyro {
 namespace {
@@ -32,6 +34,13 @@ constexpr std::int32_t kLookMaxDown = 0x3D0;
 constexpr std::int32_t kLookSplit = 0x140;
 // A quarter turn: past it the orbit goes over the top.
 constexpr std::int32_t kOverhead = 0x400;
+// Where the mouse stops, about 11 degrees short of overhead: from straight above, the eye's place
+// gives the camera no yaw, and it swings round.
+constexpr std::int32_t kMouseHighest = 0x380;
+// A count of the mouse turns the camera one 12-bit angle step at 100% sensitivity.
+constexpr double kMouseStepsPerCount = 1.0;
+// A quarter second of fields: no played tick takes that long.
+constexpr std::uint64_t kUnreadFields = 15;
 
 } // namespace
 
@@ -49,7 +58,10 @@ std::int32_t scaledBy(double deflection, std::int32_t full) {
 
 StickLook stickLook(const Core &core, std::int32_t elevation) {
   const double lift = -rightStickCamera(core).y;
-  const std::int32_t look = scaledBy(lift, lift > 0.0 ? kLookMaxUp : kLookMaxDown);
+  const std::int32_t look = std::clamp(scaledBy(lift, lift > 0.0 ? kLookMaxUp : kLookMaxDown) +
+                                           session(core).stickHold.lift(),
+                                       -kLookMaxDown,
+                                       kLookMaxUp);
   if (look < -kLookSplit) {
     return {.elevation = -kLookSplit, .bias = kLookSplit + look};
   }
@@ -58,6 +70,37 @@ StickLook stickLook(const Core &core, std::int32_t elevation) {
 
 void StickHold::touched(const Core &core) {
   touched_ = core.game->timing.displayField();
+}
+
+std::int32_t MouseLook::elevationFrom(std::uint32_t current) const {
+  constexpr std::int32_t kHalf = 0x800;
+  constexpr std::int32_t kTurn = 0x1000;
+  const auto word = static_cast<std::int32_t>(current & 0xFFFu);
+  const std::int32_t from = word > kHalf ? word - kTurn : word;
+  if (look.elevation > 0) {
+    return std::max(from, std::min(from + look.elevation, goal));
+  }
+  return std::min(from, std::max(from + look.elevation, goal));
+}
+
+MouseLook StickHold::takeMouse(const Core &core, std::int32_t elevation) {
+  const std::uint64_t now = core.game->timing.displayField();
+  const psx::input::MouseMotion moved = std::exchange(moved_, {});
+  // Motion gathered while no camera read it (a cutscene, a pause, a load) must not turn it after.
+  const bool unread = now - std::exchange(taken_, now) > kUnreadFields;
+  const psx::input::MouseSteps steps =
+      mouse_.take(unread ? psx::input::MouseMotion{} : moved, kMouseStepsPerCount);
+  if (steps.x != 0 || steps.y != 0) {
+    touched(core);
+  }
+  const StickLook before = stickLook(core, elevation);
+  const std::int32_t highest = std::clamp(kMouseHighest - elevation, 0, kLookMaxUp);
+  lift_ = std::clamp(lift_ + steps.y, -kLookMaxDown, highest);
+  const StickLook after = stickLook(core, elevation);
+  return {
+      .turn = steps.x,
+      .look = {.elevation = after.elevation - before.elevation, .bias = after.bias - before.bias},
+      .goal = elevation + after.elevation};
 }
 
 bool StickHold::holds(const Core &core, bool moving) {

@@ -35,6 +35,10 @@ public:
   // The right-stick camera (core/stick_camera.h) and more vegetation
   // (render/terrain/terrain_vegetation.h) rows.
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const final;
+  // The follow cameras take the mouse's turn (StickHold::takeMouse).
+  bool mouseLook() const final {
+    return true;
+  }
   // A read the title's loader landed, published as code, for overrides keyed on its content: S2/S3
   // stock reads (BootPrefixRuntime), S1 WAD reads (core/archive_transfer.h).
   virtual void codeLanded(Core &core, const psx::code_module::Digest &content) {

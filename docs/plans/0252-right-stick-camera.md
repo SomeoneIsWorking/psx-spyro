@@ -3,7 +3,7 @@ id: 0252
 title: Right-stick camera (G007)
 status: done
 created: 2026-11-13
-updated: 2026-12-15
+updated: 2026-12-23
 ---
 # 0252 — Right-stick camera (G007)
 
@@ -81,3 +81,24 @@ Phases 1 and 2 are built (722aa232, 64fb0f60) and the settings row exists (`righ
 
 Phase 3 done: state row S040. Release behaviour decided with the user's report 0258: the camera holds until Spyro
 moves with the stick at rest for the `right_stick_camera_hold_ms` grace.
+
+## The mouse (2026-12-23)
+
+The mouse turns the same cameras (psxport plan 0241; its rows are Mouse Look, Sensitivity and Invert Y). A motion is a
+distance, not a speed, so it moves the camera's own angles in that tick: Spyro 1's spring yaw and pitch
+(`0x80076E48`, `+4`), Spyro 2/3's camera azimuth and elevation (camera+0xA4, +0xA8). One count is one 12-bit angle step
+at 100% sensitivity. Its y also stays on the target elevation, within the stick's limits, until the hold drops; it stops
+at 0x380, short of overhead, where the eye's place gives no yaw. Refusals, L2/R2 and the hold's release are the stick's.
+
+- The pad is served once a field and the camera reads once a tick, so `StickHold` adds the fields' motions up. A motion
+  gathered while no camera read it for a quarter second (a cutscene, a pause) is dropped.
+- Spyro 1's passive camera rests while Spyro stands and no manual yaw is set, so a mouse motion sets the least one.
+- Spyro 1's eye walk counts the camera as stuck while Spyro projects outside the screen's middle, by the view of the
+  frame before. A large mouse step did that, the passive camera kept the count, and the count refuses the input. A
+  mouse look with a clear line of sight clears it.
+- Spyro 2/3's wait after a shoulder turn (mode 6) steps the elevation toward a fixed one. A mouse look ends the wait as
+  the game does when its time is up (mode 0, substate 1). The stick's y in that wait has not been checked.
+
+Proof: injected motion, hidden, unpaced, Artisans Home, Glimmer and Sunny Villa. 300 counts turn the camera 300 steps
+(303 in Spyro 1) and back; 200 down, 400 up and 3000 down are there within three frames and stay; both also after R2;
+while Spyro runs, 20 counts a move turn it 20 (22 in Spyro 1). Not checked: a real mouse in a shown window.

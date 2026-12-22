@@ -114,6 +114,7 @@ bool FieldOwner::deliver(FieldRequest request) {
   inField_ = true;
 
   game_.pad.serviceFrame();
+  session(core).stickHold.mouseMoved(game_.pad.mouseLook());
   const bool startEdge = game_.pad.pressedButton(psx::input::kButtonStart);
   skipPress_.observe(game_.pad.pressedButton(psx::input::kButtonStart | psx::input::kButtonCross));
   if (!game_.timing.advanceDisplayFields(

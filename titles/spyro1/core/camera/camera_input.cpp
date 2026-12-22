@@ -28,6 +28,8 @@ constexpr std::uint32_t kCameraTargetYaw =
 constexpr std::uint32_t kCameraTargetPitch = kCameraTargetYaw + 4u;
 constexpr std::uint32_t kCameraTargetPitchBias = kCameraTargetYaw + 0x10u;
 constexpr std::uint32_t kCameraSpringYaw = 0x80076E48u; // the yaw the spring steps from
+constexpr std::uint32_t kCameraSpringPitch = kCameraSpringYaw + 4u;
+constexpr std::uint32_t kCameraSpringPitchBias = kCameraSpringYaw + 0x10u;
 constexpr std::uint32_t kCameraYaw = 0x80076E60u; // re-derived from where the eye ended
 constexpr std::uint32_t kCameraSpringYawBias = 0x80076E5Cu;
 constexpr std::uint32_t kCameraSnapped = 0x80076E9Cu; // set when the walk reached its eye untouched
@@ -152,7 +154,8 @@ bool manualInputRefused(Core *c) {
 //     same word, full deflection matching a shoulder.
 void cameraManualYawInput(Core *c) {
   StickPan &pan = nativeState(*c).stickPan;
-  pan.yawing = false;
+  pan.turn = 0;
+  pan.mouseMoved = false;
   c->mem_w32(kManualYawInput, 0u);
   spyro::StickHold &hold = spyro::session(*c).stickHold;
   const std::uint32_t controlFlags = c->mem_r32(kPlayerControlFlags);
@@ -193,8 +196,12 @@ void cameraManualYawInput(Core *c) {
   }
   // R2 turns the camera with -0x400, so a stick pushed right does the same.
   const std::int32_t stickYaw = spyro::scaledBy(-stick.x, kManualYawFull);
+  const spyro::MouseLook mouse = hold.takeMouse(
+      *c, static_cast<std::int32_t>(c->mem_r32(c->mem_r32(kCameraTargetParams) + 4u)));
+  const std::int32_t mouseYaw = -mouse.turn;
+  pan.turn = stickYaw != 0 ? stickYaw : mouseYaw;
   // Let go, or turned the other way: the pan goes back to rest.
-  if (stickYaw == 0 || (pan.angle != 0.0 && (stickYaw > 0) != (pan.angle > 0.0))) {
+  if (pan.turn == 0 || (pan.angle != 0.0 && (pan.turn > 0) != (pan.angle > 0.0))) {
     returnPan(*c, pan);
   } else {
     pan.speed = 0.0;
@@ -202,7 +209,28 @@ void cameraManualYawInput(Core *c) {
   layPan(*c, pan);
   if (stickYaw != 0) {
     c->mem_w32(kManualYawInput, static_cast<std::uint32_t>(stickYaw));
-    pan.yawing = true;
+  }
+  // The mouse's motion is a distance: the spring's own angles move by it. The least manual yaw goes
+  // with it: it keeps the follow's own error out of this tick, and the passive camera, which holds
+  // the eye while Spyro stands and nothing turns it, takes the angles.
+  const auto move = [c](std::uint32_t word, std::int32_t by) {
+    if (by != 0) {
+      c->mem_w32(word, (c->mem_r32(word) + static_cast<std::uint32_t>(by)) & kAngleMask);
+    }
+  };
+  move(kCameraSpringYaw, mouseYaw);
+  if (mouse.look.elevation != 0) {
+    c->mem_w32(kCameraSpringPitch,
+               static_cast<std::uint32_t>(mouse.elevationFrom(c->mem_r32(kCameraSpringPitch))) &
+                   kAngleMask);
+  }
+  move(kCameraSpringPitchBias, mouse.look.bias);
+  pan.mouseMoved = mouseYaw != 0 || mouse.look.elevation != 0 || mouse.look.bias != 0;
+  if (pan.mouseMoved && stickYaw == 0) {
+    c->mem_w32(kManualYawInput, static_cast<std::uint32_t>(mouseYaw < 0 ? -1 : 1));
+  }
+  if (pan.heldYaw) {
+    *pan.heldYaw += mouseYaw;
   }
 }
 
@@ -220,8 +248,8 @@ void applyStickPitch(Core *c) {
 
 // While the stick's hold is on, AdvanceCameraSpringStep's yaw error, the follow's pull back
 // behind Spyro, is zero: the target yaw is the spring's. With the stick at rest the spring also
-// keeps the yaw the eye ended on last tick, where Active's FollowBehind re-seats it on that eye seen
-// from Spyro's new place, which trails the camera behind him as he moves.
+// keeps the yaw the eye ended on last tick, where Active's FollowBehind re-seats it on that eye
+// seen from Spyro's new place, which trails the camera behind him as he moves.
 void holdTargetYaw(Core *c) {
   StickPan &pan = nativeState(*c).stickPan;
   spyro::StickHold &hold = spyro::session(*c).stickHold;
@@ -272,13 +300,18 @@ void noteOrbitShortfall(Core &core, std::uint32_t commandedYaw) {
   if (spyro::session(core).stickHold.on()) {
     pan.heldYaw = static_cast<std::int32_t>(core.mem_r32(kCameraYaw));
   }
-  const auto manual = static_cast<std::int32_t>(core.mem_r32(kManualYawInput));
-  if (!pan.yawing || manual == 0 || core.mem_r32(kCameraSnapped) != 0u ||
-      core.mem_r32(kCameraLosClear) == 0u) {
+  // The walk counts the camera as stuck while Spyro projects outside the screen's middle, by the
+  // view of the frame before, which a mouse step leaves behind; and a mouse look may hold him
+  // there. The count refuses the camera's input, and the passive camera would keep it.
+  if ((pan.mouseMoved || spyro::session(core).stickHold.lift() != 0) &&
+      core.mem_r32(kCameraLosClear) != 0u) {
+    core.mem_w32(kCameraStuckFrames, 0u);
+  }
+  if (pan.turn == 0 || core.mem_r32(kCameraSnapped) != 0u || core.mem_r32(kCameraLosClear) == 0u) {
     return;
   }
   const std::int32_t shortfall = wrapped(commandedYaw - core.mem_r32(kCameraYaw));
-  if (shortfall == 0 || (shortfall > 0) != (manual > 0)) {
+  if (shortfall == 0 || (shortfall > 0) != (pan.turn > 0)) {
     return;
   }
   const double limit = panLimit(core);
