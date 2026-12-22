@@ -6,45 +6,110 @@
   "inputs": [
     {
       "id": "spyro1",
-      "label": "Your Spyro the Dragon disc (.chd)",
-      "help": "A .chd image of the original PlayStation disc of Spyro the Dragon.",
+      "label": "Your Spyro the Dragon disc (.chd, .cue or .bin)",
+      "help": "An image of the original PlayStation disc of Spyro the Dragon, USA (SCUS-94228). For a .cue, keep its .bin beside it.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "chd"
+            "chd",
+            "cue",
+            "bin"
           ]
         }
       ],
-      "optional": true
+      "check": {
+        "ids": [
+          "SCUS-94228"
+        ]
+      }
     },
     {
       "id": "spyro2",
-      "label": "Your Spyro 2: Ripto's Rage! disc (.chd)",
-      "help": "A .chd image of the original PlayStation disc of Spyro 2: Ripto's Rage!.",
+      "label": "Your Spyro 2: Ripto's Rage! disc (.chd, .cue or .bin)",
+      "help": "An image of the original PlayStation disc of Spyro 2: Ripto's Rage!, USA (SCUS-94425). For a .cue, keep its .bin beside it.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "chd"
+            "chd",
+            "cue",
+            "bin"
           ]
         }
       ],
-      "optional": true
+      "check": {
+        "ids": [
+          "SCUS-94425"
+        ]
+      }
     },
     {
       "id": "spyro3",
-      "label": "Your Spyro: Year of the Dragon disc (.chd)",
-      "help": "A .chd image of the original PlayStation disc of Spyro: Year of the Dragon.",
+      "label": "Your Spyro: Year of the Dragon disc (.chd, .cue or .bin)",
+      "help": "An image of the original PlayStation disc of Spyro: Year of the Dragon, USA (SCUS-94467). For a .cue, keep its .bin beside it.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "chd"
+            "chd",
+            "cue",
+            "bin"
           ]
         }
       ],
-      "optional": true
+      "check": {
+        "ids": [
+          "SCUS-94467"
+        ]
+      }
+    }
+  ],
+  "games": [
+    {
+      "id": "spyro1",
+      "name": "Spyro the Dragon",
+      "console": "ps1",
+      "args": [
+        "{input:spyro1}"
+      ],
+      "inputs": [
+        "spyro1"
+      ],
+      "saves": [
+        "{data}/spyro1/card.mcr",
+        "{data}/spyro1/*.sav"
+      ]
+    },
+    {
+      "id": "spyro2",
+      "name": "Spyro 2: Ripto's Rage!",
+      "console": "ps1",
+      "args": [
+        "{input:spyro2}"
+      ],
+      "inputs": [
+        "spyro2"
+      ],
+      "saves": [
+        "{data}/spyro2/card.mcr",
+        "{data}/spyro2/*.sav"
+      ]
+    },
+    {
+      "id": "spyro3",
+      "name": "Spyro: Year of the Dragon",
+      "console": "ps1",
+      "args": [
+        "{input:spyro3}"
+      ],
+      "inputs": [
+        "spyro3"
+      ],
+      "saves": [
+        "{data}/spyro3/card.mcr",
+        "{data}/spyro3/*.sav"
+      ]
     }
   ],
   "start": {
