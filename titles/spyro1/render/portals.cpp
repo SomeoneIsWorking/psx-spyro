@@ -64,11 +64,8 @@ constexpr std::uint32_t kBinShift = 7u;
 constexpr std::int32_t kScreenHeight = 0xF0;
 // 8005193C: the near outline's points step this far out from its middle.
 constexpr std::uint32_t kNearPush = 2u;
-// 8004FE4C..8004FE64: the crossing's fraction, 12 bits of IR0.
-constexpr std::uint32_t kCrossingShift = 7u;
-constexpr std::uint32_t kCrossingRound = 0x40u;
-constexpr std::uint32_t kFractionShift = 5u;
-constexpr std::uint32_t kFractionRound = 0x10u;
+// 8004FE4C..8004FE64: the crossing's fraction, 12 bits of IR0; DPCS goes the whole way at this.
+constexpr float kWholeFraction = 4096.0f;
 // 80050C24..80050C58: the near sky's spin, 2 a call, its pitch wrapped and held at 0x80.
 constexpr std::uint32_t kSpinStep = 2u;
 constexpr std::int32_t kPitchWrap = 0x800;
@@ -393,14 +390,18 @@ void Portals::drawNear(const Approach &approach, const sky::Rotations &rotations
 }
 
 void Portals::drawSky(std::uint32_t skyAt, bool fading, const sky::Rotations &rotations) {
-  const spyro::guest_terrain::VerticalBounds vertical{.top = memory_.mem_r32(kWindow),
-                                                      .bottom = memory_.mem_r32(kWindow + 4)};
-  sky::Cyclorama cyclorama(core_,
-                           memory_,
-                           spyro::guest_terrain::ScreenBounds::edges(
-                               {.left = asSigned(sra(memory_.mem_r32(kWindow + 0xC), 16)),
-                                .right = asSigned(sra(memory_.mem_r32(kWindow + 0x8), 16))},
-                               vertical));
+  // The window in whole pixels, and one more on each side: a vertex lies up to a pixel past the
+  // one its word names, so a triangle whose words all miss the window may still reach the outline.
+  const auto edge = [this](std::uint32_t offset, std::uint32_t out) {
+    return memory_.mem_r32(kWindow + offset) + (out << 16u);
+  };
+  const std::uint32_t before = asWord(-1);
+  sky::Cyclorama cyclorama(
+      core_,
+      memory_,
+      spyro::guest_terrain::ScreenBounds::edges(
+          {.left = asSigned(sra(edge(0xC, before), 16)), .right = asSigned(sra(edge(0x8, 1), 16))},
+          {.top = edge(0x0, before), .bottom = edge(0x4, 1)}));
   std::optional<sky::SkyFade> fade;
   if (fading) {
     fade = sky::SkyFade{.colour = memory_.mem_r32(kFadeColour), .step = memory_.mem_r32(kFadeStep)};
@@ -523,7 +524,7 @@ void Portals::clip(std::array<Corner, 3> p,
       break;
     }
     const std::uint32_t next = at + kEdgeBytes;
-    switch (outsideCorners({p[0].point.word(), p[1].point.word(), p[2].point.word()}, at)) {
+    switch (outsideCorners(p, at)) {
     case 0:
       continue;
     case kFirstOut: {
@@ -596,7 +597,7 @@ void Portals::cutShaded(std::array<Corner, 3> q, std::uint32_t at, sky::Cycloram
     if (memory_.mem_r32(at + edge::kFlag) == 0) {
       break;
     }
-    switch (outsideCorners({q[0].point.word(), q[1].point.word(), q[2].point.word()}, at)) {
+    switch (outsideCorners(q, at)) {
     case 0:
       continue;
     case kFirstOut: {
@@ -662,53 +663,40 @@ void Portals::finishSector(sky::Cyclorama &sky) {
   }
 }
 
-std::uint32_t Portals::outsideCorners(const std::array<std::uint32_t, 3> &points,
-                                      std::uint32_t at) {
-  auto &gte = core_.gte();
-  gte.writeData(gte::kSxy0, memory_.mem_r32(at + edge::kFrom));
-  gte.writeData(gte::kSxy1, memory_.mem_r32(at + edge::kTo));
+float Portals::insideEdge(const psx::gte::ProjectedVertex &point, std::uint32_t at) const {
+  const GtePlace from = memory_.loadVertex(at + edge::kFrom).place();
+  const GtePlace to = memory_.loadVertex(at + edge::kTo).place();
+  const GtePlace place = point.place();
+  return (to.x - from.x) * (place.y - from.y) - (place.x - from.x) * (to.y - from.y);
+}
+
+std::uint32_t Portals::outsideCorners(const std::array<Corner, 3> &corners,
+                                      std::uint32_t at) const {
   std::uint32_t outside = 0;
   for (std::uint32_t corner = 0; corner < 3; ++corner) {
-    gte.writeData(gte::kSxy2, points[corner]);
-    gte.execute(gte::kNclip);
-    if (asSigned(gte.readData(gte::kMac0)) <= 0) {
+    if (insideEdge(corners.at(corner).point, at) <= 0.0f) {
       outside |= kFirstOut << corner;
     }
   }
   return outside;
 }
 
-// The crossing's fraction is -((A x0 + B y0 + C) << 7 + 0x40) / (A dx + B dy), widened to 12 bits;
-// GPL moves the inside point that far toward the outside one and DPCS its colour toward the
-// outside's.
+// The inside point moved toward the outside one by the crossing's fraction, and its colour by DPCS.
+// Retail takes the fraction and the point from whole pixels. The pixel a point rounds to can lie
+// across the edge from the point, and a far corner's word stops at the screen coordinates' limit
+// while its place does not, so here the places give both and the word is the pixel nearest.
 Portals::Corner Portals::crossing(Corner inside, Corner outside, std::uint32_t at) {
+  const float from = insideEdge(inside.point, at);
+  const float fraction = from / (from - insideEdge(outside.point, at));
   auto &gte = core_.gte();
   gte.writeData(gte::kRgbc, inside.colour);
   spyro::guest_terrain::loadFarColour(gte, outside.colour);
-  const std::uint32_t x0 = signedHalf(inside.point.word());
-  const std::uint32_t y0 = sra(inside.point.word(), 16);
-  const std::uint32_t dx = signedHalf(outside.point.word()) - x0;
-  const std::uint32_t dy = sra(outside.point.word(), 16) - y0;
-  const std::uint32_t a = memory_.mem_r32(at + edge::kA);
-  const std::uint32_t b = memory_.mem_r32(at + edge::kB);
-  const std::uint32_t c = memory_.mem_r32(at + edge::kC);
-  gte.writeData(gte::kMac1, x0);
-  gte.writeData(gte::kMac2, y0);
-  gte.writeData(gte::kIr1, dx);
-  gte.writeData(gte::kIr2, dy);
-  const std::uint32_t along = a * dx + b * dy;
-  if (along == 0) {
-    // 8004FE98: retail returns with its scratch registers as they stand.
-    return Corner{.point = {x0, inside.point.place()}, .colour = y0 | dy};
-  }
-  const std::uint32_t side = ((a * x0 + c + b * y0) << kCrossingShift) + kCrossingRound;
-  gte.writeData(gte::kIr0,
-                ((0u - psx::cpu::quotient({side, along})) << kFractionShift) + kFractionRound);
-  gte.execute(gte::kGplSf);
-  const std::uint32_t point =
-      (gte.readData(gte::kMac2) << 16) | (gte.readData(gte::kMac1) & 0xFFFFu);
+  gte.writeData(gte::kIr0, static_cast<std::uint32_t>(std::lround(fraction * kWholeFraction)));
   gte.execute(gte::kDpcs);
-  return Corner{.point = {point, crossingPlace(inside.point.place(), outside.point.place(), at)},
+  const GtePlace a = inside.point.place();
+  const GtePlace b = outside.point.place();
+  return Corner{.point = psx::gte::ProjectedVertex::nearest(
+                    {.x = a.x + (b.x - a.x) * fraction, .y = a.y + (b.y - a.y) * fraction}),
                 .colour = spyro::guest_packet::kG3Code | gte.readData(gte::kRgb2)};
 }
 
@@ -757,6 +745,8 @@ gte::ProjectedVertex Portals::onOutlinePlane(gte::ProjectedVertex point) const {
   GtePlace place = point.place();
   place.back = 0.0f;
   place.z = 0.0f;
+  // Two pieces' corners on one pixel are two places on the outline, not one vertex to weld.
+  place.placed = 1;
   if (outlinePlane_) {
     const float inverse =
         outlinePlane_->a * place.x + outlinePlane_->b * place.y + outlinePlane_->c;
@@ -765,21 +755,6 @@ gte::ProjectedVertex Portals::onOutlinePlane(gte::ProjectedVertex point) const {
     }
   }
   return {point.word(), place};
-}
-
-GtePlace Portals::crossingPlace(GtePlace inside, GtePlace outside, std::uint32_t at) const {
-  const GtePlace from = memory_.loadVertex(at + edge::kFrom).place();
-  const GtePlace to = memory_.loadVertex(at + edge::kTo).place();
-  const float a = from.y - to.y;
-  const float b = to.x - from.x;
-  const float c = -a * from.x - b * from.y;
-  const float along = a * (outside.x - inside.x) + b * (outside.y - inside.y);
-  if (along == 0.0f) {
-    return inside;
-  }
-  const float fraction = std::clamp(-(a * inside.x + b * inside.y + c) / along, 0.0f, 1.0f);
-  return {inside.x + (outside.x - inside.x) * fraction,
-          inside.y + (outside.y - inside.y) * fraction};
 }
 
 SkySpin advanceSkySpin(Core &core) {

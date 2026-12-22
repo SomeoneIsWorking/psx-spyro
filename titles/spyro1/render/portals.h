@@ -153,13 +153,14 @@ private:
             std::uint32_t slot);
   // 0x8004F7E8: a sky triangle cut by each edge from `edge` on, then drawn.
   void cutShaded(std::array<Corner, 3> corners, std::uint32_t edge, sky::Cyclorama &sky);
-  // NCLIP's verdict against `edge`: bit 3 + n set for each corner n outside it.
-  [[nodiscard]] std::uint32_t outsideCorners(const std::array<std::uint32_t, 3> &points,
-                                             std::uint32_t edge);
+  // Twice the area `point`'s place spans with `edge`, positive inside it.
+  [[nodiscard]] float insideEdge(const psx::gte::ProjectedVertex &point, std::uint32_t edge) const;
+  // Retail's NCLIP verdict against `edge`, on the unrounded places: kFirstOut << n set for each
+  // corner n outside it.
+  [[nodiscard]] std::uint32_t outsideCorners(const std::array<Corner, 3> &corners,
+                                             std::uint32_t edge) const;
   // 0x8004FDAC: where the segment from `inside` to `outside` crosses `edge`, and the colour there.
   [[nodiscard]] Corner crossing(Corner inside, Corner outside, std::uint32_t edge);
-  // The same crossing on the edge's unrounded line, between the two places.
-  [[nodiscard]] GtePlace crossingPlace(GtePlace inside, GtePlace outside, std::uint32_t edge) const;
   // ColorLerp 0x80017E54.
   [[nodiscard]] std::uint32_t
   colourToward(std::uint32_t colour, std::uint32_t target, std::uint32_t amount);

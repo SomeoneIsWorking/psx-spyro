@@ -3,7 +3,7 @@ id: 0264
 title: Spyro 1 flicker
 status: open
 created: 2026-12-05
-updated: 2026-12-15
+updated: 2026-12-22
 ---
 # 0264 — Spyro 1 flicker
 
@@ -37,3 +37,9 @@ back to the report's distance, then standing still (ires 0, fps60, 3840x2160 sin
 `scratch/reports-1215/flkq`), and the report's `repro.pad` from boot (`flk`). A scan for a block that differs from
 both neighbours while they agree (`scratch/reports-1215/flick.py`) finds nothing at the portal's foot in either run;
 its only hits are Sparx's wings and a passing gnorc. Stays open, not reproduced.
+
+## Third pass (2026-12-22)
+
+The mark is on the foot of the Stone Hill portal's opening, the line that issue 0268's state shows moving up to 23 px
+between presents; 0268 has its cause and fix. This report's own state still does not load, so the fix has not been seen
+on it. Stays open until the user has played the fixed build.
