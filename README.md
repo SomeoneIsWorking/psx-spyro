@@ -3,21 +3,24 @@
 Play *Spyro the Dragon*, *Spyro 2: Ripto's Rage!* and *Spyro: Year of the Dragon* on your PC, from your own
 PlayStation discs. One program holds all three and asks which one to play.
 
-![Spyro the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro1-widescreen.png)
-*Spyro the Dragon at the original 4:3 and at 16:9.*
+![Spyro the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro1-widescreen.jpg)
+*Spyro the Dragon: the original 4:3 on the left, 16:9 on the right.*
 
 ![Spyro the Dragon: the original 30 fps beside 60 fps, half speed](docs/media/spyro1-interpolation.webp)
 *At half speed: the original 30 fps on the left, 60 fps on the right.*
 
 ## What the port adds
 
-- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Counters sit at the edges.
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Counters sit at the edges. A few still
+  pictures in Spyro 2 and 3, such as the game over, exist only in 4:3 and keep black sides.
 - **60 fps.** The originals run at 30; the frames in between are drawn from the game's own movement.
-- **Right-stick camera.**
+- **Free camera.** The right stick or the mouse turns and tilts it.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
-- **Continue.** The title menu starts with Continue, which loads your newest save.
+- **Continue.** The title menu starts with Continue, which loads your newest save. Your saves are a list, with no memory
+  card screens.
+- **Infinite lives,** if you want them: a death takes no life. Off until you turn it on in the port's menu.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
-- **Options:** infinite lives, more grass on the ground, and real shadows.
+- **Options:** more grass on the ground, and real shadows.
 
 ## What you need
 
@@ -61,20 +64,20 @@ above; F11 switches full screen.
 
 ### Spyro the Dragon
 
-![Spyro the Dragon: Artisans at 16:9](docs/media/spyro1-artisans.png)
-![Spyro the Dragon: Gems under a stone arch at 16:9](docs/media/spyro1-gems.png)
+![Spyro the Dragon: Artisans at 16:9](docs/media/spyro1-artisans.jpg)
+![Spyro the Dragon: Town Square at 16:9](docs/media/spyro1-town-square.jpg)
 
 ### Spyro 2: Ripto's Rage!
 
-![Spyro 2: Ripto's Rage!: A canyon with a bone arch at 16:9](docs/media/spyro2-bone-canyon.png)
-![Spyro 2: Ripto's Rage!: Idol Springs at 16:9](docs/media/spyro2-idol-springs.png)
-![Spyro 2: Ripto's Rage!: Original 4:3 beside 16:9](docs/media/spyro2-widescreen.png)
+![Spyro 2: Ripto's Rage!: Summer Forest at 16:9](docs/media/spyro2-summer-forest.jpg)
+![Spyro 2: Ripto's Rage!: The opening of Idol Springs at 16:9](docs/media/spyro2-idol-springs.jpg)
+![Spyro 2: Ripto's Rage!: Glimmer, original 4:3 beside 16:9](docs/media/spyro2-widescreen.jpg)
 
 ### Spyro: Year of the Dragon
 
-![Spyro: Year of the Dragon: A desert level at 16:9](docs/media/spyro3-desert.png)
-![Spyro: Year of the Dragon: Frozen Altars at 16:9](docs/media/spyro3-frozen-altars.png)
-![Spyro: Year of the Dragon: Original 4:3 beside 16:9](docs/media/spyro3-widescreen.png)
+![Spyro: Year of the Dragon: Bamboo Terrace at 16:9](docs/media/spyro3-bamboo-terrace.jpg)
+![Spyro: Year of the Dragon: Frozen Altars at 16:9](docs/media/spyro3-frozen-altars.jpg)
+![Spyro: Year of the Dragon: Sunny Villa, original 4:3 beside 16:9](docs/media/spyro3-widescreen.jpg)
 
 ## Known problems
 
