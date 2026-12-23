@@ -48,6 +48,7 @@ def render(*, root: pathlib.Path = ROOT) -> str:
                     f"        .discEnvVar = {_cpp_string(manifest['disc_env'])},",
                     f"        .discExecutablePath = {_cpp_string(manifest['disc_executable'])},",
                     f"        .discName = {_cpp_string(manifest.get('disc_name', ''))},",
+                    f"        .discCrc32 = {_cpp_string(manifest['disc_crc32'])},",
                     "    },",
                 )
             )

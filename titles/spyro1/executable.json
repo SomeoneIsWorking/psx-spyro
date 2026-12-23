@@ -4,6 +4,7 @@
   "serial": "SCUS_942.28",
   "executable": "SCUS_942.28",
   "disc_env": "PSXPORT_SPYRO_DISC",
+  "disc_crc32": "D5E11056",
   "disc_executable": "SCUS_942.28",
   "file_size": 417792,
   "sha1": "84e3728ab94720d0873e2514adf4aade4935e0c5",

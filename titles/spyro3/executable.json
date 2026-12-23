@@ -4,6 +4,7 @@
   "serial": "SCUS_944.67",
   "executable": "SCUS_944.67",
   "disc_env": "PSXPORT_SPYRO3_DISC",
+  "disc_crc32": "B515DD0D",
   "disc_executable": "SCUS_944.67",
   "disc_name": "the first USA release, listed as Spyro - Year of the Dragon (USA) and not as its Rev 1",
   "file_size": 380928,

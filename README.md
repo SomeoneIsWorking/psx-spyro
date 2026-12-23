@@ -23,14 +23,15 @@ PlayStation discs. One program holds all three and asks which one to play.
 
 A disc image of each game you want to play; one is enough to start. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| Spyro the Dragon | USA | `SCUS_942.28` |
-| Spyro 2: Ripto's Rage! | USA | `SCUS_944.25` |
-| Spyro: Year of the Dragon | USA | `SCUS_944.67` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| Spyro the Dragon | USA | `SCUS_942.28` | `D5E11056` |
+| Spyro 2: Ripto's Rage! | USA | `SCUS_944.25` | `BC8734F8` |
+| Spyro: Year of the Dragon | USA | `SCUS_944.67` | `B515DD0D` |
 
 Other regions and revisions are refused. Both `.chd` and
-`.bin`/`.cue` images work.
+`.bin`/`.cue` images work. The CRC32 is that of the disc's raw data track, the `.bin` file; a `.chd` file has a
+different one.
 
 ## Play
 
@@ -77,7 +78,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.0, the current release:
+In v0.3.1, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
