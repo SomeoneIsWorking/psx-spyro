@@ -31,7 +31,7 @@ User, 2026-11-13: Spyro gets a free right-stick camera.
 
 ## Spyro 1 (done)
 
-- The pad owner reads the right stick (psxport `Pad::rightStick()`, centred during a pad replay or while the
+- The pad owner reads the right stick (psxport `Pad::cameraStick()`, centred during a pad replay or while the
   host holds the input); `game/core/stick_camera.*` turns it into a deflection past the rest deadzone and
   owns the `right_stick_camera` setting row (on by default).
 - Yaw: `UpdateCameraManualYawInput` (0x80035F58, `titles/spyro1/core/camera/camera_input.cpp`) writes
@@ -97,7 +97,12 @@ at 0x380, short of overhead, where the eye's place gives no yaw. Refusals, L2/R2
   frame before. A large mouse step did that, the passive camera kept the count, and the count refuses the input. A
   mouse look with a clear line of sight clears it.
 - Spyro 2/3's wait after a shoulder turn (mode 6) steps the elevation toward a fixed one. A mouse look ends the wait as
-  the game does when its time is up (mode 0, substate 1). The stick's y in that wait has not been checked.
+  the game does when its time is up (mode 0, substate 1). The stick's y does the
+  same (2026-12-23): before, a tilt right after a turn did nothing.
+
+Both look right when pushed right and up when pushed up, each with its own invert settings (psxport plan 0271,
+2026-12-23). Until then right looked left in all three games: Spyro 1's rising yaw looks right, Spyro 2/3's rising
+azimuth looks left. L2/R2 keep the game's own sense.
 
 Proof: injected motion, hidden, unpaced, Artisans Home, Glimmer and Sunny Villa. 300 counts turn the camera 300 steps
 (303 in Spyro 1) and back; 200 down, 400 up and 3000 down are there within three frames and stay; both also after R2;

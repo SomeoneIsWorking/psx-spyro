@@ -190,15 +190,15 @@ void cameraManualYawInput(Core *c) {
     c->mem_w32(kManualYawInput, kManualYawLeft);
     return;
   }
-  const spyro::StickDeflection stick = spyro::rightStickCamera(*c);
+  const psx::input::CameraLook stick = spyro::rightStickCamera(*c);
   if (stick.x != 0.0 || stick.y != 0.0) {
     hold.touched(*c);
   }
-  // R2 turns the camera with -0x400, so a stick pushed right does the same.
-  const std::int32_t stickYaw = spyro::scaledBy(-stick.x, kManualYawFull);
+  // A rising yaw, L2's turn, looks right.
+  const std::int32_t stickYaw = spyro::scaledBy(stick.x, kManualYawFull);
   const spyro::MouseLook mouse = hold.takeMouse(
       *c, static_cast<std::int32_t>(c->mem_r32(c->mem_r32(kCameraTargetParams) + 4u)));
-  const std::int32_t mouseYaw = -mouse.turn;
+  const std::int32_t mouseYaw = mouse.turn;
   pan.turn = stickYaw != 0 ? stickYaw : mouseYaw;
   // Let go, or turned the other way: the pan goes back to rest.
   if (pan.turn == 0 || (pan.angle != 0.0 && (pan.turn > 0) != (pan.angle > 0.0))) {

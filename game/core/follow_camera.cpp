@@ -69,11 +69,12 @@ void shoulderPoll(Core *core) {
     hold.drop();
     return;
   }
-  const StickDeflection stick = rightStickCamera(*core);
+  const psx::input::CameraLook stick = rightStickCamera(*core);
   if (stick.x != 0.0 || stick.y != 0.0) {
     hold.touched(*core);
   }
-  const std::int32_t yaw = scaledBy(stick.x, speed);
+  // A falling azimuth looks right.
+  const std::int32_t yaw = scaledBy(-stick.x, speed);
   if (yaw != 0) {
     core->mem_w32(facts.camera + kAzimuthOverride, static_cast<std::uint32_t>(yaw));
     core->mem_w32(facts.camera + kRotationState, kRotating);
@@ -86,7 +87,7 @@ void shoulderPoll(Core *core) {
   // The wait after a shoulder turn steps its elevation toward a fixed one (S2 0x80021558), so a
   // look ends it the way the game does when its time is up (S2 0x80021DC0, S3 0x80017028). The
   // hold then keeps the azimuth.
-  if ((mouse.look.elevation != 0 || mouse.look.bias != 0) &&
+  if ((stick.y != 0.0 || mouse.look.elevation != 0 || mouse.look.bias != 0) &&
       core->mem_r32(facts.camera + kMode) == kWaitMode) {
     core->mem_w32(facts.camera + kMode, kStandMode);
     core->mem_w32(facts.camera + kSubstate, kWaitOver);
@@ -100,7 +101,7 @@ void shoulderPoll(Core *core) {
       core->mem_w32(facts.camera + offset, moved > kAngleHalf ? moved - kAngleTurn : moved);
     }
   };
-  move(kAzimuth, mouse.turn);
+  move(kAzimuth, -mouse.turn);
   if (mouse.look.elevation != 0) {
     core->mem_w32(
         facts.camera + kElevation,

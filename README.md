@@ -14,7 +14,7 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Counters sit at the edges. A few still
   pictures in Spyro 2 and 3, such as the game over, exist only in 4:3 and keep black sides.
 - **60 fps.** The originals run at 30; the frames in between are drawn from the game's own movement.
-- **Free camera.** The right stick or the mouse turns and tilts it.
+- **Free camera.** The right stick or the mouse turns and tilts it, and each can be inverted.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Continue.** The title menu starts with Continue, which loads your newest save. Your saves are a list, with no memory
   card screens.

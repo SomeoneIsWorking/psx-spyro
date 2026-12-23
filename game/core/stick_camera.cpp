@@ -44,12 +44,9 @@ constexpr std::uint64_t kUnreadFields = 15;
 
 } // namespace
 
-StickDeflection rightStickCamera(const Core &core) {
-  if (psx::config::enh_int(cv_right_stick_camera) == 0) {
-    return {};
-  }
-  const psx::input::StickAxes stick = core.game->pad.rightStick();
-  return {.x = psx::input::stickDeflection(stick.x), .y = -psx::input::stickDeflection(stick.y)};
+psx::input::CameraLook rightStickCamera(const Core &core) {
+  return psx::config::enh_int(cv_right_stick_camera) == 0 ? psx::input::CameraLook{}
+                                                          : core.game->pad.cameraStick();
 }
 
 std::int32_t scaledBy(double deflection, std::int32_t full) {

@@ -37,6 +37,9 @@ public:
   // The right-stick camera (core/stick_camera.h) and more vegetation
   // (render/terrain/terrain_vegetation.h) rows.
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const final;
+  psx::input::CameraStickAxes cameraStickAxes() const final {
+    return psx::input::CameraStickAxes::TurnAndTilt;
+  }
   // The follow cameras take the mouse's turn (StickHold::takeMouse).
   bool mouseLook() const final {
     return true;
