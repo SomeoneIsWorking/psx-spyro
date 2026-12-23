@@ -40,6 +40,8 @@ struct Facts {
   std::span<const std::uint32_t> wholeScreenReturns;
   std::uint32_t primitiveCursor = 0;
   std::array<TextLayout, 2> textLayouts;
+  // Moves a packet the leaf is called with (its caller in $ra) to its widescreen place.
+  void (*placePacket)(Core &core, std::uint32_t packet) = nullptr;
 };
 
 struct Appended {

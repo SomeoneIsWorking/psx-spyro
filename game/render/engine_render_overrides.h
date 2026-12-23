@@ -52,6 +52,8 @@ struct EngineRenderFacts {
   // The dispatcher's HUD pass (bit 0x20), whose gems and heads go through the GTE.
   std::uint32_t hud = 0;
   const char *hudName = "";
+  // Runs the HUD pass with the title's widescreen places.
+  void (*drawHud)(Core &core) = nullptr;
   guest_sky::Facts sky;
   std::uint32_t flatten = 0;
   const char *flattenName = "";
@@ -119,7 +121,7 @@ template <const EngineRenderFacts &facts> void drawSpyro(Core *core) {
 // The HUD casts no shadow.
 template <const EngineRenderFacts &facts> void drawHud(Core *core) {
   if (!core->shadowScenes.lighting()) {
-    psx::cpu::callOriginalOrPropagate(*core, facts.hud);
+    facts.drawHud(*core);
   }
 }
 

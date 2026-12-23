@@ -7,6 +7,7 @@
 #include "spyro2/core/boot_facts.h"
 #include "spyro2/core/continue_menu.h"
 #include "spyro2/core/draw_section.h"
+#include "spyro2/core/title_state.h"
 #include "spyro2/core/warp.h"
 #include "spyro2/core/wordmark.h"
 #include "spyro2/render/hud_anchor.h"
@@ -134,6 +135,10 @@ const spyro::DrawMotionFacts &Runtime::drawMotion() const {
 
 const spyro::EngineLightFacts &Runtime::light() const {
   return kLight;
+}
+
+std::unique_ptr<spyro::TitleState> Runtime::createTitleState() const {
+  return std::make_unique<TitleState>();
 }
 
 std::unique_ptr<spyro::Warp> Runtime::createWarp() const {

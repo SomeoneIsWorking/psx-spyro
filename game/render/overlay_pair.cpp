@@ -23,6 +23,9 @@ append(const psx::present::EmitMemory &memory, std::uint32_t pairWord, std::uint
 
 void link(Core &core, const Facts &facts) {
   const std::uint32_t packet = core.r[4];
+  if (facts.placePacket != nullptr) {
+    facts.placePacket(core, packet);
+  }
   const Appended appended = append(psx::present::EmitMemory(core), facts.pairWord, packet);
   core.r[3] = appended.pair;
   core.r[1] = appended.head;

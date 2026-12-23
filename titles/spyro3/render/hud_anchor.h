@@ -1,6 +1,12 @@
-// hud_anchor.h — Spyro 3's HUD widgets anchored by the element their drawer was called with,
-// applied to the x argument of the icon (FUN_800289C8) and value (FUN_800291B8) emitters; the value
-// emitter's own icon calls (ra 0x80029378) are not shifted again.
+// hud_anchor.h — Spyro 3's HUD in widescreen: each widget moved as one piece to the side it stood
+// at in 4:3, by `spyro::ui_anchor`.
+//
+// FUN_8002803C puts a widget in one of eight 0x54-byte slots from 80067248, placed from the table
+// its slot indexes: the gem counter at the top left, the lives at the top centre, the eggs at the
+// top right, and a level's own widgets in those and at the middle and bottom. Byte 0x18 says which
+// side it is laid out from: 4 the left, 8 the right, neither the centre. The HUD pass FUN_80029E48
+// calls each slot's drawer (its word 0x34, resident or the level's), and every drawer starts at the
+// slot's x; so the pass runs with that x moved, and sliding or flying parts move with it.
 #pragma once
 
 #include "core/session.h"
@@ -14,60 +20,24 @@ class Core;
 
 namespace spyro3::hud_anchor {
 
-// The two widget drawers FUN_800285A4 registers, and the two emitters both of them draw through.
-inline constexpr std::uint32_t kCounterDrawer = 0x80029904u;
-inline constexpr std::uint32_t kLivesDrawer = 0x80029BB0u;
+inline constexpr std::uint32_t kHudPass = 0x80029E48u;
+
+// The two emitters the widget drawers draw through.
 inline constexpr std::uint32_t kIconEmitter = 0x800289C8u;
 inline constexpr std::uint32_t kValueEmitter = 0x800291B8u;
 
-// The widget elements FUN_8002803C registers, and what each one is anchored to.
-inline constexpr std::uint32_t kGemCounter = 0x80067248u;
-inline constexpr std::uint32_t kLivesCounter = 0x8006729Cu;
-inline constexpr std::uint32_t kEggCounter = 0x800672F0u;
-
-// The class of a HUD widget; nullopt for the 3D passes' calls to the same emitters.
-constexpr std::optional<spyro::ui_anchor::Anchor> counterAnchor(std::uint32_t element) {
-  switch (element) {
-  case kGemCounter:
+constexpr spyro::ui_anchor::Anchor widgetAnchor(std::uint8_t placement) {
+  if ((placement & 4u) != 0) {
     return spyro::ui_anchor::Anchor::LeftEdge;
-  case kLivesCounter:
-    return spyro::ui_anchor::Anchor::Centred;
-  case kEggCounter:
-    return spyro::ui_anchor::Anchor::RightEdge;
-  default:
-    return std::nullopt;
   }
+  if ((placement & 8u) != 0) {
+    return spyro::ui_anchor::Anchor::RightEdge;
+  }
+  return spyro::ui_anchor::Anchor::Centred;
 }
 
-// The widget whose drawer is running, carried down to the emitters it calls; zero is none.
 class DrawState {
 public:
-  void begin(std::uint32_t widgetElement) {
-    element_ = widgetElement;
-  }
-
-  void end() {
-    element_ = 0;
-    inValue_ = false;
-  }
-
-  [[nodiscard]] std::uint32_t current() const {
-    return element_;
-  }
-
-  void beginValue() {
-    inValue_ = true;
-  }
-
-  void endValue() {
-    inValue_ = false;
-  }
-
-  // Between the value emitter's entry and return, where its digit glyphs reach the icon emitter.
-  [[nodiscard]] bool insideValue() const {
-    return inValue_;
-  }
-
   // The earlier tick's slide FUN_80029708 handed on, for the digit drawer its caller (at `sp`)
   // calls next inside the same replay run with the slide `handed`.
   struct SlideCarry {
@@ -92,12 +62,13 @@ public:
   }
 
 private:
-  std::uint32_t element_ = 0;
-  bool inValue_ = false;
   std::optional<SlideCarry> carry_;
 };
 
-// Install the drawer and emitter overrides for this Core's resident SCUS_944.67 image.
+// FUN_80029E48, its widgets moved to their sides.
+void drawPass(Core &core);
+
+// Install the emitter overrides for this Core's resident SCUS_944.67 image.
 void registerOverrides(Core &core);
 
 } // namespace spyro3::hud_anchor

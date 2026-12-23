@@ -229,6 +229,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/runtime.cpp
   titles/spyro2/core/warp.cpp
   titles/spyro2/render/hud_anchor.cpp
+  titles/spyro2/core/title_state.cpp
   titles/spyro2/render/hud_element.cpp
   titles/spyro2/render/title_strings.cpp
   titles/spyro3/core/continue_menu.cpp

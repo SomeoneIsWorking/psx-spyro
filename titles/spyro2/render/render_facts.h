@@ -8,6 +8,7 @@
 #include "render/engine_render_overrides.h"
 #include "render/text_font.h"
 #include "spyro2/core/game_state.h"
+#include "spyro2/render/hud_anchor.h"
 #include "spyro2/render/intro_card_facts.h"
 #include "spyro2/render/title_strings.h"
 
@@ -383,8 +384,9 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
     .spyroDrawer = kSpyroDrawer,
     // The object pass's Spyro shadow (0x800495E8's lui of 0x800698D0).
     .spyroShadow = {.entry = 0x800495E8u, .overrideName = "spyro2-spyro-shadow", .block = 0x800698D0u},
-    .hud = 0x80053E78u,
+    .hud = hud_anchor::kHudPass,
     .hudName = "spyro2-hud",
+    .drawHud = hud_anchor::drawPass,
     .sky = kSkyFacts,
     .flatten = kFlatten,
     .flattenName = "spyro2-depth-bins",
@@ -395,7 +397,8 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
                     .wholeScreenReturns = kWholeScreenReturns,
                     .primitiveCursor = kRenderGlobals.primitiveCursor,
                     .textLayouts = {{{.entry = 0x8004A374u, .overrideName = "spyro2-text"},
-                                     {.entry = 0x8004A59Cu, .overrideName = "spyro2-text-quads"}}}},
+                                     {.entry = 0x8004A59Cu, .overrideName = "spyro2-text-quads"}}},
+                    .placePacket = hud_anchor::placePacket},
     .wholeFrameUi = {.gameState = kGameState, .states = kWholeFrameUiStates},
 };
 

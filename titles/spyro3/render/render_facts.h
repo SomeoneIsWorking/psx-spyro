@@ -7,6 +7,7 @@
 #include "render/engine_light_aim.h"
 #include "render/engine_render_overrides.h"
 #include "render/text_font.h"
+#include "spyro3/render/hud_anchor.h"
 #include "spyro3/render/intro_card_facts.h"
 
 #include <array>
@@ -331,8 +332,9 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
     .spyroDrawer = kSpyroDrawer,
     // The object pass's Spyro shadow (0x8002D9BC's lui of 0x8006FBA8).
     .spyroShadow = {.entry = 0x8002D9BCu, .overrideName = "spyro3-spyro-shadow", .block = 0x8006FBA8u},
-    .hud = 0x80029E48u,
+    .hud = hud_anchor::kHudPass,
     .hudName = "spyro3-hud",
+    .drawHud = hud_anchor::drawPass,
     .sky = kSkyFacts,
     .flatten = kFlatten,
     .flattenName = "spyro3-depth-bins",

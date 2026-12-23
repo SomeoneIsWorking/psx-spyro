@@ -736,11 +736,14 @@ void drawQueue(Core *core) {
     }
     const bool screenSpace =
         (guest.mem_r16(record + moby::kCullDistance) & moby::kScreenSpace) != 0;
-    const std::int32_t hudShift =
-        screenSpace ? spyro::ui_anchor::correction(guest,
-                                                   {.name = "spyro1-hud-record", .index = record},
-                                                   anchors.next(record))
-                    : 0;
+    std::int32_t hudShift = 0;
+    if (screenSpace) {
+      const spyro::ui_anchor::Anchor anchor = anchors.next(record);
+      const std::optional<std::int32_t> flight = hud_anchor::flightShift(guest, record);
+      hudShift = flight ? *flight
+                        : spyro::ui_anchor::correction(
+                              guest, {.name = "spyro1-hud-record", .index = record}, anchor);
+    }
     const std::optional<std::uint32_t> drawn = state.drawnRecords.queued(guest, record);
     const std::uint32_t fractions = drawn.value_or(state.replayAngles.at(record));
     if (const auto chain =
