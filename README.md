@@ -81,14 +81,13 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.1, the current release:
+In v0.3.2, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
 - In Spyro the Dragon, the frame rate can drop, Stone Hill most of all. The flicker at Stone Hill's portal is fixed;
   other portals may still flicker.
-- On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. Neither is
-  confirmed.
+- On a Steam Deck, one player reported a black screen when choosing a game. It is not confirmed.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
