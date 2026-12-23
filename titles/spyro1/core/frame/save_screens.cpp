@@ -2,9 +2,9 @@
 
 #include "core.h"
 #include "core/guest_text.h"
-#include "native_dispatch.h"
 #include "r3000.h"
 #include "spyro1/core/frame/title_menu_facts.h"
+#include "spyro1/core/frame/title_sprites.h"
 #include "spyro1/core/guest_globals.h"
 
 #include <array>
@@ -22,13 +22,6 @@ constexpr std::uint32_t kCreateAsk = 10; // 0 creates the file
 constexpr std::uint32_t kCreating = 11;
 constexpr std::uint32_t kFull = 12;
 
-// g_aTitlescreenSprites: tpage, clut, width, height, u, v.
-constexpr std::uint32_t kSprites = 0x8006FACCu;
-constexpr std::uint32_t kSpriteBytes = 8;
-constexpr std::uint32_t kSpriteWidth = 4;
-constexpr std::uint32_t kSpriteU = 6;
-
-constexpr std::uint32_t kBorder = 1; // -1 draws it mirrored
 constexpr std::uint32_t kFirstMessage = 24;
 constexpr std::uint32_t kLastMessage = 51;
 constexpr std::uint32_t kNoCard = 25;
@@ -99,31 +92,33 @@ bool passesSilently(std::uint32_t step) {
 }
 
 void drawCuts(Core &core, std::span<const Cut> cuts) {
-  const std::uint32_t x = core.r[psx::cpu::kA0];
-  const std::uint32_t y = core.r[psx::cpu::kA1];
+  const auto x = static_cast<std::int32_t>(core.r[psx::cpu::kA0]);
+  const auto y = static_cast<std::int32_t>(core.r[psx::cpu::kA1]);
   const std::uint32_t colour = core.r[psx::cpu::kA3];
-  const std::uint32_t ra = core.r[psx::cpu::kRa];
   for (const Cut &cut : cuts) {
-    const std::uint32_t entry = kSprites + cut.sprite * kSpriteBytes;
-    const std::uint8_t width = core.mem_r8(entry + kSpriteWidth);
-    const std::uint8_t u = core.mem_r8(entry + kSpriteU);
-    core.mem_w8(entry + kSpriteWidth, cut.width);
-    core.mem_w8(entry + kSpriteU, static_cast<std::uint8_t>(u + cut.u));
-    core.r[psx::cpu::kA0] = x + cut.x;
-    core.r[psx::cpu::kA1] = y;
-    core.r[psx::cpu::kA2] = cut.sprite;
-    core.r[psx::cpu::kA3] = colour;
-    core.r[psx::cpu::kRa] = ra;
-    const bool returned = psx::cpu::callOriginalOrPropagate(core, kEmitSprite);
-    core.mem_w8(entry + kSpriteWidth, width);
-    core.mem_w8(entry + kSpriteU, u);
-    if (!returned) {
+    if (!title_sprites::drawPart(
+            core,
+            cut.sprite,
+            {.u = cut.u, .v = 0, .width = cut.width, .height = title_sprites::kTextRows},
+            {.x = x + cut.x, .y = y, .colour = colour})) {
       return;
     }
   }
 }
 
 } // namespace
+
+bool asksOnCells(Core &core) {
+  return core.mem_r32(kMode) == kCardCheck && !passesSilently(core.mem_r32(kSubState));
+}
+
+bool takesUnusedSave(Core &core) {
+  return !saveUsed(core, core.mem_r32(kSelection));
+}
+
+bool isMessage(std::uint32_t sprite) {
+  return (sprite >= kFirstMessage && sprite <= kLastMessage) || sprite == kFullToCreate;
+}
 
 std::uint32_t answerTitle(Core &core, std::uint32_t previousMenu) {
   const std::uint32_t pressed = core.mem_r32(guest::kPad);
@@ -137,7 +132,7 @@ std::uint32_t answerTitle(Core &core, std::uint32_t previousMenu) {
     return pressed;
   }
   const std::uint32_t menu = core.mem_r32(kMenu);
-  if (menu == kNewSlot && previousMenu == kRoute && !saveUsed(core, core.mem_r32(kSelection))) {
+  if (menu == kNewSlot && previousMenu == kRoute && takesUnusedSave(core)) {
     core.mem_w32(kAnimTimer, kInputFrames);
     return kPadCross;
   }
@@ -150,11 +145,9 @@ bool drawTitleMessage(Core &core) {
   const std::uint32_t mode = core.mem_r32(kMode);
   const std::uint32_t step = core.mem_r32(kSubState);
   if (mode == kCardCheck && passesSilently(step)) {
-    return sprite != kBorder && sprite != 0u - kBorder;
+    return true;
   }
-  const bool message =
-      (sprite >= kFirstMessage && sprite <= kLastMessage) || sprite == kFullToCreate;
-  if (!message) {
+  if (!isMessage(sprite)) {
     return false;
   }
   if (sprite >= kNoActiveCard && sprite <= kLastCardLabel) {
@@ -180,10 +173,7 @@ bool drawTitleMessage(Core &core) {
     drawCuts(core, kUnavailable);
     return true;
   case kPickNewSlot:
-    // On an unused save the screen passes by itself.
-    if (saveUsed(core, core.mem_r32(kSelection))) {
-      drawCuts(core, kPickNewSave);
-    }
+    drawCuts(core, kPickNewSave);
     return true;
   case kPickLoadSlot:
     drawCuts(core, kPickLoadSave);

@@ -91,6 +91,8 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/title_slide.cpp
   titles/spyro1/core/frame/continue_menu.cpp
   titles/spyro1/core/frame/save_screens.cpp
+  titles/spyro1/core/frame/title_menu_draw.cpp
+  titles/spyro1/core/frame/title_sprites.cpp
   titles/spyro1/core/frame/draw_cuts.cpp
   titles/spyro1/core/frame/level_transition_update.cpp
   titles/spyro1/core/frame/frame_driver.cpp

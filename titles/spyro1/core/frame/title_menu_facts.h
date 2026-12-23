@@ -2,6 +2,8 @@
 // title_state.h).
 #pragma once
 
+#include "core.h"
+#include "core/continue_row.h"
 #include "spyro1/core/guest_globals.h"
 
 #include <cstdint>
@@ -26,6 +28,7 @@ inline constexpr std::uint32_t kCardCheck = 1;
 inline constexpr std::uint32_t kSaveSelect = 2;
 inline constexpr std::uint32_t kRoute = 0;
 inline constexpr std::uint32_t kNewSlot = 1;
+inline constexpr std::uint32_t kOverwrite = 2;
 inline constexpr std::uint32_t kLoadSlot = 3;
 inline constexpr std::uint32_t kNewOrLoad = 4;
 
@@ -36,5 +39,13 @@ inline constexpr std::uint32_t kEmitSprite =
     0x8007CD38u; // Titlescreen_EmitSpriteQuad(x, y, sprite, colour)
 inline constexpr std::uint32_t kPadCross = 0x0040u;
 inline constexpr std::uint32_t kPadTriangle = 0x0010u;
+
+// NEW_OR_LOAD's chosen line: Continue is the port's, the other two are kSelection.
+inline spyro::MenuChoice menuChoice(Core &core, const spyro::ContinueRow &row) {
+  if (row.selected) {
+    return spyro::MenuChoice::Continue;
+  }
+  return core.mem_r32(kSelection) == 0u ? spyro::MenuChoice::NewGame : spyro::MenuChoice::LoadGame;
+}
 
 } // namespace spyro1::title_menu

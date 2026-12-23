@@ -7,6 +7,9 @@
 
 namespace spyro {
 
+// The title menu's list, from the top (docs/plans/0277).
+enum class MenuChoice : std::uint8_t { Continue, NewGame, LoadGame };
+
 struct ContinueRow {
   // The slot Continue loads: the stamped newest, else the first used; empty without a save.
   std::optional<std::uint32_t> slot;
@@ -30,6 +33,16 @@ struct ContinueInput {
 // comes back to it; while Continue is selected the d-pad and the confirm buttons are its own, and
 // Cross or Start loads.
 ContinueInput takeContinueInput(ContinueRow &row, std::uint32_t pressed);
+
+// One frame of that list: Up and Down move and wrap, Cross or Start picks.
+struct MenuMove {
+  MenuChoice choice;
+  bool moved = false;
+  bool picked = false;
+};
+MenuMove moveMenu(MenuChoice choice, std::uint32_t pressed);
+// The d-pad, which the list keeps from the title's own update.
+inline constexpr std::uint32_t kPadDirections = 0xF000u;
 
 struct ContinueState {
   ContinueRow row;

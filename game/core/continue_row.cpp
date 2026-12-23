@@ -30,4 +30,16 @@ ContinueInput takeContinueInput(ContinueRow &row, std::uint32_t pressed) {
   return input;
 }
 
+MenuMove moveMenu(MenuChoice choice, std::uint32_t pressed) {
+  constexpr std::uint32_t kChoices = 3;
+  const auto at = static_cast<std::uint32_t>(choice);
+  if ((pressed & kPadUp) != 0u) {
+    return {.choice = static_cast<MenuChoice>((at + kChoices - 1u) % kChoices), .moved = true};
+  }
+  if ((pressed & kPadDown) != 0u) {
+    return {.choice = static_cast<MenuChoice>((at + 1u) % kChoices), .moved = true};
+  }
+  return {.choice = choice, .picked = (pressed & (kPadStart | kPadCross)) != 0u};
+}
+
 } // namespace spyro

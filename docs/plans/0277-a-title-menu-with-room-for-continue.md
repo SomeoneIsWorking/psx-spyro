@@ -1,7 +1,7 @@
 ---
 id: 0277
 title: A title menu with room for Continue, in Spyro 1, 2 and 3
-status: planned
+status: in-progress
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -29,7 +29,7 @@ PRESS START opens one frame of the title's own art, with a list read from the to
   dragons, Spyro 2 its orbs, Spyro 3 its eggs), so the player sees what Continue opens.
 - The three save pictures show only where a save is chosen: Load Game, and New Game when all three are used, which still asks before
   it overwrites one.
-- Up and Down move, Cross or Start picks, Triangle goes back. No line under the frame; button hints use the port's own glyphs.
+- Up and Down move, Cross or Start picks, Triangle leaves a save picker for the list. No line under the frame; button hints use the port's own glyphs.
 - All three titles have the same order and behaviour, each in its own frame, letters and sounds. Spyro behind it stays in
   view and keeps animating.
 - Continue, New Game and Load Game keep running the title's own confirm paths, as issue 0267 built them. Only layout and
@@ -44,3 +44,12 @@ PRESS START opens one frame of the title's own art, with a list read from the to
 
 In all three titles each row is picked with the pad from a card with no save, one save and three, and does what it did before, at
 4:3 and 16:9.
+
+## Progress
+
+- 2026-12-23, Spyro 1: built (`titles/spyro1/core/frame/title_menu_draw.*`, `title_sprites.*`, `moveMenu` in
+  `game/core/continue_row.*`). The frame is the title's own picture with its dividing lines covered by plain panel; the
+  question in the save pickers stands inside the frame, under the pictures. The newest save's picture dims while another row is
+  chosen. Shown in hidden runs with no save, one and three: Continue, New Game (an unused slot by itself; all used: the
+  picker, Overwrite) and Load Game (second save) each reached play; pictures at 4:3 and 16:9.
+- Spyro 2 and 3 wait for the user's look at Spyro 1's picture.
