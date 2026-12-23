@@ -81,7 +81,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.2, the current release:
+In v0.3.3, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
