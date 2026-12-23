@@ -85,7 +85,7 @@ In v0.3.0, the current release:
   other portals may still flicker.
 - On a Steam Deck, one player reported a black screen when choosing a game and no music in Spyro 2. Neither is
   confirmed.
-- The macOS version has not been tried on a real Mac.
+- The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
