@@ -187,6 +187,8 @@ saving (Spyro 2 and 3 already autosave). Where a title stops to ask about saving
 replaced by an autosave through the game's own save routine with an autosave icon, as the workspace title scope
 says.
 
+The menu has room for it: one list with Continue at its head (plan 0277).
+
 Success requires "Continue" in Spyro 1, 2 and 3 restoring the newest save's terminal state as the retail load
 would.
 
