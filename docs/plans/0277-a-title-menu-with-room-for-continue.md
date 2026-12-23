@@ -1,7 +1,7 @@
 ---
 id: 0277
 title: A title menu with room for Continue, in Spyro 1, 2 and 3
-status: in-progress
+status: done
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -52,4 +52,11 @@ In all three titles each row is picked with the pad from a card with no save, on
   question in the save pickers stands inside the frame, under the pictures. The newest save's picture dims while another row is
   chosen. Shown in hidden runs with no save, one and three: Continue, New Game (an unused slot by itself; all used: the
   picker, Overwrite) and Load Game (second save) each reached play; pictures at 4:3 and 16:9.
-- Spyro 2 and 3 wait for the user's look at Spyro 1's picture.
+- 2026-12-23, the user approved Spyro 1's picture. Spyro 2 (`titles/spyro2/core/title_menu_draw.*`): the frame set from pieces of
+  the title's two panel images without the dividing line. Spyro 3 (`titles/spyro3/core/title_menu_draw.*`): the title's open
+  yellow frame, the save's own icon and percentage beside the list; the "Press Triangle to reset" line shows only on the title's
+  own questions.
+- Shown in hidden runs, 4:3 and 16:9. Spyro 2: no save (New Game alone, started), one, three; Continue and New Game reached
+  play, the load and new-game pickers and the overwrite question looked right. Spyro 3: Continue left the menu for its load,
+  Load Game reached play, the new-game picker reached its overwrite question. Spyro 3 without a save starts a new game with no
+  menu, as retail does: a list of one row adds nothing there.

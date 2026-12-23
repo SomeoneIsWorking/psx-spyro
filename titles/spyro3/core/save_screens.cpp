@@ -13,16 +13,14 @@ using namespace front_end;
 
 constexpr std::uint8_t kCreateAsk = 7;
 constexpr std::uint8_t kCreating = 0xA;
-constexpr std::uint8_t kNewSlot = 0xD; // the choice is the slot
-constexpr std::uint8_t kNewSlotInput = 2;
 
 // The card port in use and, by port, whether its card is formatted.
 constexpr std::uint32_t kPort = 0x800725E0u;
 constexpr std::uint32_t kFormatted = 0x800725D4u;
 
 constexpr std::array kFrontEnd{
-    // The label over every screen
-    spyro::Rewording{0x80074708u, "MEMORY CARD SLOT 2", ""},
+    // The label over every screen names the one card's port, so the other port's string is free
+    spyro::Rewording{kPickSaveText, "MEMORY CARD SLOT 2", "Select a save"},
     spyro::Rewording{0x8007471Cu, "MEMORY CARD SLOT 1", ""},
     // Silent: the check, creating the file
     spyro::Rewording{0x80074794u, "Accessing", ""},
@@ -58,6 +56,15 @@ constexpr auto kOptions = [] {
 }();
 
 } // namespace
+
+bool takesUnusedSave(Core &core) {
+  for (std::uint32_t slot = 0; slot < kSlots; ++slot) {
+    if (core.mem_r8(kSlotImage + slot * kSlotBytes + kSlotUsed) == 0u) {
+      return true;
+    }
+  }
+  return false;
+}
 
 std::uint32_t answerPicker(Core &core, std::uint32_t pressed) {
   const bool unused = core.mem_r8(kScreen) == kNewSlot && core.mem_r8(kStep) == kNewSlotInput &&

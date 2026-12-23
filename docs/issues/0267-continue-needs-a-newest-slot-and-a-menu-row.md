@@ -7,6 +7,8 @@ updated: 2026-12-16
 ---
 # 0267 — Continue (G008)
 
+The layout below is replaced by the list of plan 0277; loading and saving are as described here.
+
 The user asked for G008 to be built after an earlier pass parked it as too costly; there is no such cost rule.
 Spyro 1, 2 and 3 are done.
 

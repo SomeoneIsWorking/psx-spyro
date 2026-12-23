@@ -21,7 +21,6 @@ namespace spyro2::continue_menu {
 namespace {
 
 using namespace title_menu;
-using title_strings::kImageDrawer;
 
 constexpr std::uint32_t kFileName = 0x80066E6Cu; // pointer to "BASCUS-94425SP2RR"
 
@@ -37,7 +36,6 @@ constexpr std::uint32_t kMovedMenuFrames = 0x10u;
 // leave-to-game (0 loads, 1 starts new), the sound player (0, sound, 1), the card line drawer.
 constexpr std::uint32_t kCardWrite = 0x8007D9D0u;
 constexpr std::uint32_t kTitleUpdate = 0x80079DF0u;
-constexpr std::uint32_t kTitleDraw = 0x8007BFC4u;
 constexpr std::uint32_t kCardLine = 0x80077E3Cu;
 constexpr std::uint32_t kSaveMenu = 0x80077E70u;
 constexpr std::uint32_t kSaveMenuCard = 0x80077DF8u;  // "Memory Card N" over the prompt
@@ -47,21 +45,6 @@ constexpr std::uint32_t kApplySlot = 0x800769BCu;
 constexpr std::uint32_t kLeaveTitle = 0x800771FCu;
 constexpr std::uint32_t kPlaySound = 0x800506ACu;
 constexpr std::uint32_t kSoundMove = 0;
-
-// The draw's places: option row y, the line under it, slot pictures; the Continue line's image
-// ("Continue", 128 wide) centred on the 512-wide screen, the slot cursor image.
-constexpr std::uint32_t kLineY = 0x68u;
-constexpr std::uint32_t kLoweredLineY = 0x78u;
-constexpr std::uint32_t kContinueX = 0xC0u;
-constexpr std::uint32_t kContinueImage = 0x47u;
-constexpr std::uint32_t kSlotY = 0x1Fu;
-constexpr std::uint32_t kSlotX = 0x85u;
-constexpr std::uint32_t kSlotStep = 0x53u;
-constexpr std::uint32_t kSlotCursorImage = 7u;
-constexpr std::uint32_t kBlinkMask = 0xFu;
-constexpr std::uint32_t kBlinkLit = 0xBu;
-// A selection neither retail option is, so the draw highlights neither while Continue is selected.
-constexpr std::uint32_t kNoOption = 2;
 
 // Pause menu (0x800176A4): enter (func_800175A4), its phase, frame count, item and submenu; the
 // save submenu 1 loads this overlay and runs the save menu from item 0, once the phase-1 count
@@ -161,14 +144,22 @@ void titleUpdate(Core *core) {
   }
   const std::uint32_t pressed = core->mem_r32(kPressed);
   bool load = false;
-  if (newOrLoad && row.slot && core->mem_r32(kMenuFrames) >= kMenuInputFrames) {
-    const spyro::ContinueInput input = spyro::takeContinueInput(row, pressed);
-    load = input.load;
-    if (input.moved) {
-      psx::cpu::callGuestNow(*core, "continue", kPlaySound, 0u, kSoundMove, 1u);
-      core->mem_w32(kMenuFrames, kMovedMenuFrames);
+  if (newOrLoad) {
+    if (!row.slot) {
+      core->mem_w32(kSelection, 0u);
+    } else if (core->mem_r32(kMenuFrames) >= kMenuInputFrames) {
+      const spyro::MenuMove move =
+          spyro::moveMenu(spyro::menuChoice(row, core->mem_r32(kSelection) == 0u), pressed);
+      if (move.moved) {
+        psx::cpu::callGuestNow(*core, "continue", kPlaySound, 0u, kSoundMove, 1u);
+        core->mem_w32(kMenuFrames, kMovedMenuFrames);
+        row.selected = move.choice == spyro::MenuChoice::Continue;
+        core->mem_w32(kSelection, move.choice == spyro::MenuChoice::LoadGame ? 1u : 0u);
+      }
+      load = move.picked && row.selected;
     }
-    core->mem_w32(kPressed, pressed & ~input.taken);
+    core->mem_w32(kPressed,
+                  pressed & ~(spyro::kPadDirections | (load ? kPadCross | kPadStart : 0u)));
   }
   core->mem_w32(kPressed, save_screens::answerTitle(*core, previous));
   const bool returned = [core] {
@@ -184,46 +175,8 @@ void titleUpdate(Core *core) {
   }
 }
 
-void titleDraw(Core *core) {
-  spyro::ContinueRow &row = state(*core).row;
-  const bool shown = core->mem_r32(kMode) == kSaveSelect && core->mem_r32(kMenu) == kNewOrLoad &&
-                     row.slot.has_value();
-  if (!shown) {
-    (void)psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
-    return;
-  }
-  const std::uint32_t selection = core->mem_r32(kSelection);
-  if (row.selected) {
-    core->mem_w32(kSelection, kNoOption);
-  }
-  row.lowered = true;
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
-  row.lowered = false;
-  core->mem_w32(kSelection, selection);
-  if (!returned) {
-    return;
-  }
-  const bool lit = row.selected && (core->mem_r32(kMenuFrames) & kBlinkMask) < kBlinkLit;
-  psx::cpu::callGuestNow(
-      *core, "continue", kImageDrawer, kContinueX, kLineY, kContinueImage, lit ? 1u : 0u);
-  if (lit) {
-    psx::cpu::callGuestNow(*core,
-                           "continue",
-                           kImageDrawer,
-                           kSlotX + *row.slot * kSlotStep,
-                           kSlotY,
-                           kSlotCursorImage,
-                           0u);
-  }
-}
-
-// FUN_80077E3C: the card line under the options, a row lower while Continue sits there. It keeps
-// its way back to the title; the card check has none to show.
-void cardLine(Core *core) {
-  if (core->mem_r32(kMode) == kSaveSelect) {
-    save_screens::drawReturnLine(*core, state(*core).row.lowered ? kLoweredLineY : kLineY);
-  }
-}
+// FUN_80077E3C: the line under the frame that names the card.
+void cardLine(Core *) {}
 
 void cardSync(Core *core) {
   spyro::syncSingleCard(*core, kCardLibrary);
@@ -311,7 +264,6 @@ void landed(Core &core, const psx::code_module::Digest &content) {
   (void)psx::cpu::tryInstallNativeOverride(core, kCardWrite, "spyro2-card-write", cardWrite);
   (void)psx::cpu::tryInstallNativeOverride(
       core, kTitleUpdate, "spyro2-continue-update", titleUpdate);
-  (void)psx::cpu::tryInstallNativeOverride(core, kTitleDraw, "spyro2-continue-draw", titleDraw);
   (void)psx::cpu::tryInstallNativeOverride(core, kCardLine, "spyro2-continue-card-line", cardLine);
   (void)psx::cpu::tryInstallNativeOverride(core, kSaveMenu, "spyro2-save-menu", saveMenu);
   (void)psx::cpu::tryInstallNativeOverride(core, kAutosave, "spyro2-autosave", autosave);

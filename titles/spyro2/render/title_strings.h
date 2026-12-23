@@ -135,6 +135,24 @@ inline constexpr psx::present::OutlineFont kFont{
     .textFace = "Fredoka.ttf",
     .weight = 500};
 
+struct Place {
+  std::int32_t x;
+  std::int32_t y;
+  std::uint32_t colour; // the drawer's: 0 plain, 1 lit, 2 dimmed
+};
+// The part of an image a cut shows.
+struct Part {
+  std::uint8_t u;
+  std::uint8_t v;
+  std::uint8_t width;
+  std::uint8_t height;
+};
+
+// For the image drawer's override: draws an image, whole or a part, through the original, its words
+// in the outline font. False when the original left for host work instead of returning.
+bool draw(Core &core, std::uint32_t image, const Place &place);
+bool drawPart(Core &core, std::uint32_t image, const Part &part, const Place &place);
+
 // Installs the image drawer's override on the boot overlay as it lands.
 void landed(Core &core, const psx::code_module::Digest &content);
 

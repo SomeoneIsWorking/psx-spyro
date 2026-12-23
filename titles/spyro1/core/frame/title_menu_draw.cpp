@@ -93,7 +93,7 @@ void coverLines(Core &core, std::int32_t x, std::int32_t y) {
 }
 
 void drawList(Core &core, const spyro::ContinueRow &row) {
-  const spyro::MenuChoice chosen = menuChoice(core, row);
+  const spyro::MenuChoice chosen = spyro::menuChoice(row, core.mem_r32(kSelection) == 0u);
   const bool lit = (core.mem_r32(kAnimTimer) & kBlinkMask) < kBlinkLit;
   std::int32_t y = kListY;
   for (const Option &option : kOptions) {

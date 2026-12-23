@@ -11,6 +11,12 @@ class Core;
 
 namespace spyro3::save_screens {
 
+// The line under a save picker, in the overlay's strings.
+inline constexpr std::uint32_t kPickSaveText = 0x80074708u;
+
+// One of the three saves is unused, which New Game takes by itself.
+bool takesUnusedSave(Core &core);
+
 // The front end's slot picker (screen 0xD, step 2) on an unused save: Cross for the buttons
 // `pressed`.
 std::uint32_t answerPicker(Core &core, std::uint32_t pressed);

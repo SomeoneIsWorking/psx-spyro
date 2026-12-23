@@ -15,12 +15,15 @@ namespace spyro2::save_screens {
 // it. `previousMenu` is the save-select menu the last update started in.
 std::uint32_t answerTitle(Core &core, std::uint32_t previousMenu);
 
-// The image drawer's arguments in the registers: true when the image is a card message, which is
-// then left out or drawn in its new words.
+// The image drawer's arguments in the registers, for an image other than the panel: true when it is
+// a card message, which is then left out or drawn in its new words.
 bool drawTitleImage(Core &core);
 
-// "Triangle to Return" out of the card line's picture, centred at `y`.
-void drawReturnLine(Core &core, std::uint32_t y);
+// The card check's step puts a question on the frame's two cells.
+bool asksOnCells(Core &core);
+
+// The save picker's chosen save is unused, which New Game takes by itself.
+bool takesUnusedSave(Core &core);
 
 // After an update of the pause menu's save prompt that came to "create a save file?": answers it
 // and returns true, so the update is run again before anything is drawn.

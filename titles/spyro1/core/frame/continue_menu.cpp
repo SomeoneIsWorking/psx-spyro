@@ -105,7 +105,8 @@ void titleUpdate(Core *core) {
   std::uint32_t seen = save_screens::answerTitle(*core, previous);
   if (!entered && newOrLoad && core->mem_r32(kAnimTimer) >= kInputFrames) {
     if (row.slot) {
-      const spyro::MenuMove move = spyro::moveMenu(menuChoice(*core, row), seen);
+      const spyro::MenuMove move =
+          spyro::moveMenu(spyro::menuChoice(row, core->mem_r32(kSelection) == 0u), seen);
       if (move.moved) {
         psx::cpu::callGuestNow(*core, "continue", kPlayUiSound, kSfxMove);
         core->mem_w32(kAnimTimer, kMovedFrames);

@@ -224,6 +224,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/draw_section.cpp
   titles/spyro2/core/continue_menu.cpp
   titles/spyro2/core/save_screens.cpp
+  titles/spyro2/core/title_menu_draw.cpp
   titles/spyro2/core/runtime.cpp
   titles/spyro2/core/warp.cpp
   titles/spyro2/render/hud_anchor.cpp
@@ -231,6 +232,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/render/title_strings.cpp
   titles/spyro3/core/continue_menu.cpp
   titles/spyro3/core/save_screens.cpp
+  titles/spyro3/core/title_menu_draw.cpp
   titles/spyro3/core/draw_section.cpp
   titles/spyro3/core/loader_checksum.cpp
   titles/spyro3/core/runtime.cpp

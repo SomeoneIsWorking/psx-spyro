@@ -1,0 +1,204 @@
+#include "spyro2/core/title_menu_draw.h"
+
+#include "core.h"
+#include "core/continue_row.h"
+#include "r3000.h"
+#include "spyro2/core/save_screens.h"
+#include "spyro2/core/title_menu_facts.h"
+#include "spyro2/render/title_strings.h"
+
+#include <array>
+#include <cstdint>
+#include <span>
+
+namespace spyro2::title_menu_draw {
+namespace {
+
+using namespace title_menu;
+using title_strings::Part;
+using title_strings::Place;
+
+constexpr std::uint32_t kPanelLeft = 1;
+constexpr std::uint32_t kPanelRight = 2;
+constexpr std::uint32_t kPickNewSave = 0x3E;
+constexpr std::uint32_t kPickLoadSave = 0x3F;
+constexpr std::uint32_t kContinue = 0x47;
+constexpr std::uint32_t kNewGame = 0x48;
+constexpr std::uint32_t kLoadGame = 0x49;
+constexpr std::uint32_t kFirstWords = 0x20;
+
+constexpr std::uint32_t kPlain = 0;
+constexpr std::uint32_t kLit = 1;
+constexpr std::uint32_t kDimmed = 2;
+
+// The panel's halves, 160 x 104 each: a bar with a post in its middle parts it into a panel and two
+// cells. A frame without them is set from the rows above the bar, the columns at the sides and the
+// foot, whose rail hides the post's end. x is in the half.
+struct Piece {
+  std::uint8_t x;
+  Part part;
+};
+constexpr std::uint8_t kBarY = 75;
+constexpr std::uint8_t kPostY = 81;
+constexpr std::uint8_t kFootY = 95;
+constexpr Piece whole(std::uint8_t y, std::uint8_t end) {
+  return {.x = 0,
+          .part = {.u = 0, .v = y, .width = 160, .height = static_cast<std::uint8_t>(end - y)}};
+}
+// The column, which widens over its foot.
+constexpr Piece column(bool right, std::uint8_t y, std::uint8_t end, std::uint8_t width) {
+  const auto x = static_cast<std::uint8_t>(right ? 160 - width : 0);
+  return {.x = x,
+          .part = {.u = x, .v = y, .width = width, .height = static_cast<std::uint8_t>(end - y)}};
+}
+constexpr std::uint8_t kColumn = 28;
+constexpr std::uint8_t kColumnFoot = 33;
+constexpr std::uint8_t kColumnFootY = 85;
+constexpr std::uint8_t kFootRows = 9;
+
+constexpr std::array<Piece, 6> open(bool right) {
+  return {whole(0, kBarY),
+          column(right, kBarY, kColumnFootY, kColumn),
+          column(right, kColumnFootY, kFootY, kColumnFoot),
+          right ? Piece{.x = 4, .part = {.u = 4, .v = kFootY, .width = 156, .height = kFootRows}}
+                : Piece{.x = 0, .part = {.u = 0, .v = kFootY, .width = 155, .height = kFootRows}},
+          right ? Piece{.x = 0, .part = {.u = 50, .v = kFootY, .width = 4, .height = kFootRows}}
+                : Piece{.x = 155, .part = {.u = 100, .v = kFootY, .width = 5, .height = kFootRows}},
+          Piece{}};
+}
+constexpr std::array<Piece, 6> strip(bool right) {
+  std::array<Piece, 6> pieces = open(right);
+  pieces[1] = column(right, kPostY, kColumnFootY, kColumn);
+  pieces[5] = whole(kBarY, kPostY);
+  return pieces;
+}
+constexpr std::array kOpen{open(false), open(true)};
+constexpr std::array kStrip{strip(false), strip(true)};
+
+// The list: each option's letters start at the same column.
+constexpr std::int32_t kListX = 146;
+constexpr std::int32_t kListY = 31;
+constexpr std::int32_t kListStep = 23;
+constexpr std::int32_t kAloneX = 215; // New Game alone, in the middle of the frame
+struct Option {
+  spyro::MenuChoice choice;
+  std::uint32_t image;
+  std::int32_t ink; // the empty columns before its letters
+};
+constexpr std::array kOptions{
+    Option{.choice = spyro::MenuChoice::Continue, .image = kContinue, .ink = 31},
+    Option{.choice = spyro::MenuChoice::NewGame, .image = kNewGame, .ink = 24},
+    Option{.choice = spyro::MenuChoice::LoadGame, .image = kLoadGame, .ink = 22}};
+
+// Where retail draws save i's picture and percentage, and where the list has the one it shows.
+constexpr std::int32_t kSaveX = 0x85;
+constexpr std::int32_t kSaveStep = 0x53;
+constexpr std::int32_t kNewestX = 282;
+constexpr std::int32_t kNewestDown = 13;
+
+constexpr std::int32_t kStripTextY = 0x55;
+constexpr std::uint32_t kBlinkMask = 0xFu;
+constexpr std::uint32_t kBlinkLit = 0xBu;
+
+bool onMenu(Core &core, std::uint32_t menu) {
+  return core.mem_r32(kMode) == kSaveSelect && core.mem_r32(kMenu) == menu;
+}
+
+// The pieces of a panel half for this screen; none leaves the half as it is, for a question on the
+// two cells.
+std::span<const Piece> piecesOf(Core &core, bool right) {
+  if (save_screens::asksOnCells(core) || onMenu(core, kOverwrite)) {
+    return {};
+  }
+  const bool picking =
+      onMenu(core, kLoadSlot) || (onMenu(core, kNewSlot) && !save_screens::takesUnusedSave(core));
+  return (picking ? kStrip : kOpen)[right ? 1 : 0];
+}
+
+bool drawPanel(Core &core, std::uint32_t image, std::int32_t x, std::int32_t y) {
+  const std::span<const Piece> pieces = piecesOf(core, image == kPanelRight);
+  if (pieces.empty()) {
+    return title_strings::draw(core, image, {.x = x, .y = y, .colour = kPlain});
+  }
+  for (const Piece &piece : pieces) {
+    if (piece.part.width != 0u &&
+        !title_strings::drawPart(
+            core, image, piece.part, {.x = x + piece.x, .y = y + piece.part.v, .colour = kPlain})) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void drawList(Core &core, const spyro::ContinueRow &row) {
+  const spyro::MenuChoice chosen = spyro::menuChoice(row, core.mem_r32(kSelection) == 0u);
+  const bool lit = (core.mem_r32(kMenuFrames) & kBlinkMask) < kBlinkLit;
+  std::int32_t y = kListY;
+  for (const Option &option : kOptions) {
+    const std::uint32_t colour = lit && option.choice == chosen ? kLit : kPlain;
+    const bool alone = !row.slot && option.choice == spyro::MenuChoice::NewGame;
+    if ((row.slot || alone) &&
+        !title_strings::draw(
+            core,
+            option.image,
+            {.x = (alone ? kAloneX : kListX) - option.ink, .y = y, .colour = colour})) {
+      return;
+    }
+    y += kListStep;
+  }
+}
+
+// One of retail's images for its three saves: only those of the save Continue loads are kept, lit
+// while Continue is chosen.
+void drawNewestSave(Core &core, const spyro::ContinueRow &row, std::uint32_t image) {
+  if (!row.slot) {
+    return;
+  }
+  const auto x = static_cast<std::int32_t>(core.r[psx::cpu::kA0]) - kSaveX -
+                 static_cast<std::int32_t>(*row.slot) * kSaveStep;
+  if (x < 0 || x >= kSaveStep) {
+    return;
+  }
+  (void)title_strings::draw(core,
+                            image,
+                            {.x = kNewestX + x,
+                             .y = static_cast<std::int32_t>(core.r[psx::cpu::kA1]) + kNewestDown,
+                             .colour = row.selected ? kPlain : kDimmed});
+}
+
+} // namespace
+
+bool drawImage(Core &core, const spyro::ContinueRow &row) {
+  const std::uint32_t image = core.r[psx::cpu::kA2];
+  const bool list = onMenu(core, kNewOrLoad);
+  if (image == kPanelLeft || image == kPanelRight) {
+    if (drawPanel(core,
+                  image,
+                  static_cast<std::int32_t>(core.r[psx::cpu::kA0]),
+                  static_cast<std::int32_t>(core.r[psx::cpu::kA1])) &&
+        list && image == kPanelRight) {
+      drawList(core, row);
+    }
+    return true;
+  }
+  if (list) {
+    if (image < kFirstWords) {
+      drawNewestSave(core, row, image);
+    }
+    return true;
+  }
+  if (onMenu(core, kNewSlot) && save_screens::takesUnusedSave(core)) {
+    return true;
+  }
+  if (onMenu(core, kNewSlot) || onMenu(core, kLoadSlot)) {
+    if (image == kNewGame || image == kLoadGame) {
+      return true;
+    }
+    if (image == kPickNewSave || image == kPickLoadSave) {
+      core.r[psx::cpu::kA1] = static_cast<std::uint32_t>(kStripTextY);
+    }
+  }
+  return false;
+}
+
+} // namespace spyro2::title_menu_draw

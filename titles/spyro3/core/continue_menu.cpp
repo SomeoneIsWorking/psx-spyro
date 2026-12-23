@@ -10,6 +10,7 @@
 #include "spyro3/core/boot_facts.h"
 #include "spyro3/core/front_end_facts.h"
 #include "spyro3/core/save_screens.h"
+#include "spyro3/core/title_menu_draw.h"
 
 #include <lucent/log.h>
 
@@ -29,12 +30,10 @@ constexpr std::string_view kBootOverlaySha256 =
 constexpr std::string_view kLoadingOverlaySha256 =
     "0e94063f258479586ae630c23260b77014be18bac5891fbb9a894156b5763ae2";
 
-// The front end's frames on this step (the blink); frames without input.
-constexpr std::uint32_t kStepFrames = 0x8007F134u;
+// The front end's frames without input.
 constexpr std::uint32_t kIdleFrames = 0x8007F138u;
 constexpr std::uint32_t kPressed = 0x8006E53Cu;
 
-constexpr std::uint32_t kSlots = 3;
 constexpr std::uint32_t kFileBytes = 0x1D80u;
 
 // The session: the card port, the slot (the header's newest after screen 0xB), the flag that skips
@@ -43,27 +42,12 @@ constexpr std::uint32_t kSessionSlot = 0x800725E4u;
 constexpr std::uint32_t kSkipAutosave = 0x800725E8u;
 
 constexpr std::uint8_t kCardRead = 0xB;  // the file read, then 0xC with a used slot
-constexpr std::uint8_t kNewOrLoad = 0xC; // choice 0 Load Game, 1 New Game
-constexpr std::uint8_t kLoadPicker = 0x11;
 constexpr std::uint8_t kLoadSlot = 0x12; // reads the session slot back, applies it, starts
 constexpr std::uint8_t kInputStep = 1;
-constexpr std::uint8_t kLoadGame = 0;
-constexpr std::uint8_t kNoOption = 2; // neither retail option lit while Continue is selected
 
-// Draw: the slot panels (FUN_8007AB24(lit slot or -1, y)), the text drawer (string, centre x, y,
-// 2 or 3 lit) and the blink; the options' row at y 0x62, Continue one row under it.
 constexpr std::uint32_t kTitleUpdate = 0x8007566Cu;
 constexpr std::uint32_t kTitleDraw = 0x80077CFCu;
-constexpr std::uint32_t kSlotPanels = 0x8007AB24u;
-constexpr std::uint32_t kDrawText = 0x800202DCu;
-constexpr std::uint32_t kContinueText =
-    0x80069DE8u; // the pause menu's "Continue" in its item table
-constexpr std::uint32_t kContinueX = 0x100u;
-constexpr std::uint32_t kContinueY = 0x7Au;
-constexpr std::uint32_t kTextLit = 3u;
-constexpr std::uint32_t kTextPlain = 2u;
-constexpr std::uint32_t kBlinkMask = 0x1Fu;
-constexpr std::uint32_t kBlinkLit = 0x16u;
+constexpr std::uint32_t kTitleFrame = 0x8007AA54u; // (y)
 
 // The menu's move sound: the sound player (sound, 0, 0x80) with the table's move entry.
 constexpr std::uint32_t kPlaySound = 0x8003BB50u;
@@ -125,9 +109,10 @@ void titleUpdate(Core *core) {
   const std::uint32_t pressed = core->mem_r32(kPressed);
   bool load = false;
   if (menuTakesInput(*core) && continueRow.slot) {
-    const spyro::ContinueInput input = spyro::takeContinueInput(continueRow, pressed);
-    std::uint32_t seen = pressed & ~input.taken;
-    if (input.moved) {
+    const spyro::MenuMove move = spyro::moveMenu(
+        spyro::menuChoice(continueRow, core->mem_r8(kChoice) == kChoiceNewGame), pressed);
+    std::uint32_t seen = pressed & ~spyro::kPadDirections;
+    if (move.moved) {
       psx::cpu::callGuestNow(*core,
                              "continue",
                              kPlaySound,
@@ -136,11 +121,14 @@ void titleUpdate(Core *core) {
                              0x80u);
       core->mem_w32(kStepFrames, 0u);
       core->mem_w32(kIdleFrames, 0u);
+      continueRow.selected = move.choice == spyro::MenuChoice::Continue;
+      core->mem_w8(kChoice,
+                   move.choice == spyro::MenuChoice::NewGame ? kChoiceNewGame : kChoiceLoadGame);
     }
-    if (input.load) {
+    if (move.picked && continueRow.selected) {
       // Load Game's confirm, which the update turns into the picker; the picker's confirm follows.
       load = true;
-      core->mem_w8(kChoice, kLoadGame);
+      core->mem_w8(kChoice, kChoiceLoadGame);
       seen |= kPadCross;
     }
     core->mem_w32(kPressed, seen);
@@ -171,7 +159,6 @@ void cardSync(Core *core) {
 }
 
 void titleDraw(Core *core) {
-  spyro::ContinueRow &continueRow = row(*core);
   if (core->game->nobodyPlays && core->mem_r8(kScreen) == kTitleWaiting) {
     // Step 0 draws the same screen without "press start".
     const std::uint8_t step = core->mem_r8(kStep);
@@ -180,38 +167,15 @@ void titleDraw(Core *core) {
     core->mem_w8(kStep, step);
     return;
   }
-  if (!menuTakesInput(*core) || !continueRow.slot) {
+  if (!title_menu_draw::drawScreen(*core, row(*core))) {
     (void)psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
-    return;
   }
-  const std::uint8_t choice = core->mem_r8(kChoice);
-  if (continueRow.selected) {
-    core->mem_w8(kChoice, kNoOption);
-  }
-  continueRow.lowered = true;
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, kTitleDraw);
-  continueRow.lowered = false;
-  core->mem_w8(kChoice, choice);
-  if (!returned) {
-    return;
-  }
-  const bool lit = continueRow.selected && (core->mem_r32(kStepFrames) & kBlinkMask) < kBlinkLit;
-  psx::cpu::callGuestNow(*core,
-                         "continue",
-                         kDrawText,
-                         core->mem_r32(kContinueText),
-                         kContinueX,
-                         kContinueY,
-                         lit ? kTextLit : kTextPlain);
 }
 
-// FUN_8007AB24 inside the menu's draw: the slot Continue loads lit while it is selected.
-void slotPanels(Core *core) {
-  const spyro::ContinueRow &continueRow = row(*core);
-  if (continueRow.lowered && continueRow.selected) {
-    core->r[psx::cpu::kA0] = *continueRow.slot;
+void titleFrame(Core *core) {
+  if (!title_menu_draw::drawFrame(*core)) {
+    (void)psx::cpu::callOriginalOrPropagate(*core, kTitleFrame);
   }
-  (void)psx::cpu::callOriginalOrPropagate(*core, kSlotPanels);
 }
 
 template <const SaveRoutine &routine> void save(Core *core) {
@@ -233,8 +197,7 @@ void landed(Core &core, const psx::code_module::Digest &content) {
     (void)psx::cpu::tryInstallNativeOverride(
         core, kTitleUpdate, "spyro3-continue-update", titleUpdate);
     (void)psx::cpu::tryInstallNativeOverride(core, kTitleDraw, "spyro3-continue-draw", titleDraw);
-    (void)psx::cpu::tryInstallNativeOverride(
-        core, kSlotPanels, "spyro3-continue-slots", slotPanels);
+    (void)psx::cpu::tryInstallNativeOverride(core, kTitleFrame, "spyro3-title-frame", titleFrame);
     (void)psx::cpu::tryInstallNativeOverride(
         core, kTitleSave.entry, "spyro3-title-save", save<kTitleSave>);
     (void)psx::cpu::tryInstallNativeOverride(core, kCardLibrary.sync, "spyro3-card-sync", cardSync);

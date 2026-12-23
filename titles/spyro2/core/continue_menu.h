@@ -1,9 +1,10 @@
-// continue_menu.h — Spyro 2's Continue (G008) on the boot overlay (WAD 0x23000 at 0x8006D264), which
-// holds the title's save-select menu (update FUN_80079DF0, draw FUN_8007BFC4), the pause menu's
-// save menu (FUN_80077E70) and the loading screens' autosave of the loaded slot (FUN_800709FC): the
-// card write FUN_8007D9D0 stamps the slot it writes as the newest, the New Game / Load Game menu
-// gets a selected Continue row under it that loads that slot as the slot picker's confirm does, and
-// each save the save menu or the autosave verifies becomes the newest CardAutosave copy.
+// continue_menu.h — Spyro 2's Continue (G008) on the boot overlay (WAD 0x23000 at 0x8006D264),
+// which holds the title's save-select menu (update FUN_80079DF0, draw FUN_8007BFC4), the pause
+// menu's save menu (FUN_80077E70) and the loading screens' autosave of the loaded slot
+// (FUN_800709FC): the card write FUN_8007D9D0 stamps the slot it writes as the newest, the New Game
+// / Load Game menu becomes a list, Continue first and selected, that loads that slot as the slot
+// picker's confirm does, and each save the save menu or the autosave verifies becomes the newest
+// CardAutosave copy.
 #pragma once
 
 #include "guest_code_module.h"

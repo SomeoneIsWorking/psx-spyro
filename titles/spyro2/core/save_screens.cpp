@@ -34,9 +34,7 @@ constexpr std::uint32_t kPromptRead = 4;
 constexpr std::uint32_t kPromptCreateAsk = 5;
 constexpr std::uint32_t kPromptCreating = 9;
 
-// The drawer's images: the panel's halves, then one line of words each.
-constexpr std::uint32_t kPanelLeft = 1;
-constexpr std::uint32_t kPanelRight = 2;
+// The drawer's images: one line of words each.
 constexpr std::uint32_t kNotInserted = 0x22;    // MEMORY CARD is not inserted.
 constexpr std::uint32_t kCouldNotAccess = 0x25; // Could not access a Spyro2 save
 constexpr std::uint32_t kBlockOnThis = 0x26;    // block on this MEMORY CARD.
@@ -44,8 +42,6 @@ constexpr std::uint32_t kStartAnyway = 0x27;    // Start a new game anyway?
 constexpr std::uint32_t kHaveASave = 0x33;      // have a Spyro2 save block.
 constexpr std::uint32_t kCreateOne = 0x34;      // Would you like to create one?
 constexpr std::uint32_t kCardIsFull = 0x37;     // This MEMORY CARD is full.
-constexpr std::uint32_t kReturnLine = 0x3C;     // Memory Card 1 Triangle to Return
-constexpr std::uint32_t kSelectForNew = 0x3E;   // Select File for New Game
 
 // A two-line message's lines.
 constexpr std::uint32_t kFirstOfTwoY = 0x23;
@@ -71,7 +67,6 @@ constexpr std::array kCouldNotCreate{Cut{48, kCouldNotAccess, 26, 60},
                                      Cut{164, kHaveASave, 79, 6},
                                      Cut{178, kHaveASave, 143, 26},
                                      Cut{205, kHaveASave, 209, 3}};
-constexpr Cut kReturn{80, kReturnLine, 156, 96};
 
 constexpr std::array kTexts{
     // Autosave
@@ -115,6 +110,11 @@ bool saveUsed(Core &core, std::uint32_t slot) {
   return core.mem_r8(core.mem_r32(kSlotPointers + slot * 4u) + kSlotUsed) != 0u;
 }
 
+// The steps that pass by themselves: only the empty frame shows.
+bool passesSilently(std::uint32_t step) {
+  return step == kProbe || step == kRead || step == kCreateAsk || step == kCreating;
+}
+
 // Not a card the format screens still have to be asked about.
 bool formatted(Core &core) {
   return core.mem_r32(kUnformatted + core.mem_r32(kPort) * 4u) == 0u;
@@ -122,12 +122,20 @@ bool formatted(Core &core) {
 
 } // namespace
 
+bool asksOnCells(Core &core) {
+  return core.mem_r32(kMode) == kCardCheck && !passesSilently(core.mem_r32(kMenu));
+}
+
+bool takesUnusedSave(Core &core) {
+  return !saveUsed(core, core.mem_r32(kSelection));
+}
+
 std::uint32_t answerTitle(Core &core, std::uint32_t previousMenu) {
   const std::uint32_t mode = core.mem_r32(kMode);
   const std::uint32_t menu = core.mem_r32(kMenu);
   const bool create = mode == kCardCheck && menu == kCreateAsk;
   const bool unusedSave = mode == kSaveSelect && menu == kNewSlot && previousMenu == kNewOrLoad &&
-                          !saveUsed(core, core.mem_r32(kSelection));
+                          takesUnusedSave(core);
   if (!create && !unusedSave) {
     return core.mem_r32(kPressed);
   }
@@ -142,19 +150,13 @@ bool drawTitleImage(Core &core) {
   const std::uint32_t image = core.r[psx::cpu::kA2];
   const std::uint32_t mode = core.mem_r32(kMode);
   const std::uint32_t menu = core.mem_r32(kMenu);
-  if (mode == kSaveSelect) {
-    // On an unused save the picker passes by itself.
-    return image == kSelectForNew && !saveUsed(core, core.mem_r32(kSelection));
-  }
   if (mode != kCardCheck) {
     return false;
   }
+  if (passesSilently(menu)) {
+    return true;
+  }
   switch (menu) {
-  case kProbe:
-  case kRead:
-  case kCreateAsk:
-  case kCreating:
-    return image != kPanelLeft && image != kPanelRight;
   case kNoCard:
     if (image == kNotInserted) {
       core.r[psx::cpu::kA2] = kCouldNotAccess;
@@ -177,13 +179,6 @@ bool drawTitleImage(Core &core) {
   default:
     return false;
   }
-}
-
-void drawReturnLine(Core &core, std::uint32_t y) {
-  const std::uint32_t packet = core.mem_r32(kRenderGlobals.primitiveCursor);
-  psx::cpu::callGuestNow(
-      core, "saves", kImageDrawer, kLineX, y, static_cast<std::uint32_t>(kReturn.image), 0u);
-  placeCut(core, packet, kReturn);
 }
 
 bool answerSavePrompt(Core &core, std::uint32_t previousMenu) {

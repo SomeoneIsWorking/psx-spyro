@@ -29,11 +29,14 @@ inline constexpr std::uint32_t kSlotUsed = 0x11u; // slot byte, nonzero once sav
 inline constexpr std::uint32_t kCardCheck = 1;
 inline constexpr std::uint32_t kSaveSelect = 2;
 inline constexpr std::uint32_t kNewOrLoad = 1;
+inline constexpr std::uint32_t kLoadSlot = 2;
 inline constexpr std::uint32_t kNewSlot = 3;
+inline constexpr std::uint32_t kOverwrite = 4;
 // The title takes input from this frame of a menu on, the save prompt from the later one.
 inline constexpr std::uint32_t kMenuInputFrames = 4;
 inline constexpr std::uint32_t kSaveInputFrames = 8;
 
 inline constexpr std::uint32_t kPadCross = 0x0040u;
+inline constexpr std::uint32_t kPadStart = 0x0800u;
 
 } // namespace spyro2::title_menu
