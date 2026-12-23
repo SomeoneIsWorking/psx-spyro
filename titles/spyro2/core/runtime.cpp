@@ -3,8 +3,10 @@
 #include "core.h"
 #include "core/spare_life.h"
 #include "game.h"
+#include "render/still_picture_margins.h"
 #include "spyro2/core/boot_facts.h"
 #include "spyro2/core/continue_menu.h"
+#include "spyro2/core/draw_section.h"
 #include "spyro2/core/warp.h"
 #include "spyro2/core/wordmark.h"
 #include "spyro2/render/hud_anchor.h"
@@ -58,6 +60,10 @@ constexpr psx::hle::StockLibgte::Entries kLibgte{.setGeomOffset = 0x80057AF8u,
 
 constexpr psx::game::Crt0Image kCrt0{.entry = 0x8005478Cu};
 
+// Game state 9's case of the draw body's switch.
+constexpr spyro::still_picture_margins::Facts kGameOverPicture{.handler = 0x800154F8u,
+                                                               .step = kGameSubState};
+
 // The death's fade-out: at its end it takes a life, or starts the game over.
 constexpr spyro::DeathProgram kDeath{.takeLife = 0x80032E74u, .lives = 0x8006712Cu};
 
@@ -102,6 +108,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::registerEngineRenderOverrides<kRenderFacts>(game.core);
   hud_anchor::registerOverrides(game.core);
   spyro::installSpareLife<kDeath>(game.core);
+  spyro::still_picture_margins::install<kGameOverPicture, kDrawSectionFacts>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
   spyro::installHudSlide<kHudSlide>(game.core);
   spyro::installSkyWave(game.core, kSkyWave);

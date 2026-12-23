@@ -160,6 +160,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/render/field/moby_motion.cpp
   game/render/field/moby_record.cpp
   game/render/screen_overlays.cpp
+  game/render/still_picture_margins.cpp
   game/render/field/effect_pools.cpp
   game/render/field/keyframe_blend.cpp
   game/render/field/guest_moby_visibility.cpp
