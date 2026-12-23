@@ -1,6 +1,7 @@
 #include "spyro2/core/runtime.h"
 
 #include "core.h"
+#include "core/spare_life.h"
 #include "game.h"
 #include "spyro2/core/boot_facts.h"
 #include "spyro2/core/continue_menu.h"
@@ -57,6 +58,9 @@ constexpr psx::hle::StockLibgte::Entries kLibgte{.setGeomOffset = 0x80057AF8u,
 
 constexpr psx::game::Crt0Image kCrt0{.entry = 0x8005478Cu};
 
+// The death's fade-out: at its end it takes a life, or starts the game over.
+constexpr spyro::DeathProgram kDeath{.takeLife = 0x80032E74u, .lives = 0x8006712Cu};
+
 // The ready callback 0x8001379C ends a read on `$a0 & 0xFF == 2`.
 // Its loads poll that callback, so a completion at the drive's rate is a loading-only wait.
 constexpr psx::cd::GuestInterruptLibcd::Completion kCdCompletion{
@@ -97,6 +101,7 @@ void Runtime::registerOverrides(Game &game) {
   libgte_.bind(game);
   spyro::registerEngineRenderOverrides<kRenderFacts>(game.core);
   hud_anchor::registerOverrides(game.core);
+  spyro::installSpareLife<kDeath>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
   spyro::installHudSlide<kHudSlide>(game.core);
   spyro::installSkyWave(game.core, kSkyWave);

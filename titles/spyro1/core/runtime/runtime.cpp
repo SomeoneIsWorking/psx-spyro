@@ -1,6 +1,7 @@
 #include "spyro1/core/runtime/runtime.h"
 
 #include "core.h"
+#include "core/spare_life.h"
 #include "crt0_boot.h"
 #include "game.h"
 #include "platform_hle.h"
@@ -67,6 +68,10 @@ namespace {
 
 constexpr psx::game::Crt0Image kCrt0{.entry = 0x8005B8E0u};
 
+// The death's fade-out: at its end it takes a life, or starts the game over.
+constexpr spyro::DeathProgram kDeath{
+    .takeLife = 0x8002C85Cu, .lives = 0x8007582Cu, .paidReturn = 0x80042F18u};
+
 // VSync's negative-argument path reads D_800749E0 (asm/psyq.s:2646-2649), the vblank counter this
 // title's field clock advances.
 constexpr std::uint32_t kVSync = 0x8005DBC4u;
@@ -129,6 +134,7 @@ void Runtime::registerOverrides(Game &game) {
   game.platform_hle.bindStock(kCdInitHandshake, PlatformHle::completeImmediately);
   spyro1::registerCdQueue(game.core);
   continue_menu::registerOverrides(game.core);
+  spyro::installSpareLife<kDeath>(game.core);
   spyro1::registerLevelTransitionUpdate(game.core);
   spyro1::registerNativeRand(game.core);
   spyro1::registerDrawCutOverrides(game.core);

@@ -17,7 +17,7 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Continue.** The title menu starts with Continue, which loads your newest save.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
-- **Options:** more grass on the ground, and real shadows.
+- **Options:** infinite lives, more grass on the ground, and real shadows.
 
 ## What you need
 

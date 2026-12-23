@@ -1,6 +1,7 @@
 #include "spyro3/core/runtime.h"
 
 #include "core.h"
+#include "core/spare_life.h"
 #include "game.h"
 #include "spyro3/core/boot_facts.h"
 #include "spyro3/core/continue_menu.h"
@@ -22,6 +23,9 @@ namespace {
 constexpr psx::hle::StockLibgte::Entries kLibgte{.setGeomOffset = 0x8005D35Cu};
 
 constexpr psx::game::Crt0Image kCrt0{.entry = 0x80059444u};
+
+// The death's fade-out: at its end it takes a life, or starts the game over.
+constexpr spyro::DeathProgram kDeath{.takeLife = 0x800498C0u, .lives = 0x8006C784u};
 
 // libetc VSync: a non-negative argument waits, a negative one returns the count.
 constexpr std::uint32_t kVSync = 0x8005956Cu;
@@ -76,6 +80,7 @@ void Runtime::registerOverrides(Game &game) {
   // HUD edge widgets keep their distance from the frame edges.
   spyro3::hud_anchor::registerOverrides(game.core);
   spyro3::hud_slide::registerOverrides(game.core);
+  spyro::installSpareLife<kDeath>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
   spyro::installSkyWave(game.core, kSkyWave);
   spyro::installEffectSpawns(game.core, kDrawMotion.effects);
