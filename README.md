@@ -95,8 +95,9 @@ issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
 
 ## Thanks
 
-For their bug reports: [ToonKillerLeandro](https://github.com/ToonKillerLeandro) (the missing music in Spyro 2) and
-[J-McFc](https://github.com/J-McFc) (the setup screen's font error on Windows).
+For their bug reports: [ToonKillerLeandro](https://github.com/ToonKillerLeandro) (the missing music in Spyro 2),
+[J-McFc](https://github.com/J-McFc) (the setup screen's font error on Windows) and Atomic_Coffee on
+Quiver (the program closing at once).
 
 ## For developers
 
