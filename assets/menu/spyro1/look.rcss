@@ -1,0 +1,54 @@
+/* Spyro 1's pause menu: dark green glass in a gold line, gold carved letters, a gem for the cursor. */
+
+@spritesheet frame {
+	src: frame.png;
+	frame: 0px 0px 384px 384px;
+	frame-inner: 96px 96px 192px 192px;
+}
+
+@spritesheet cursor {
+	src: cursor.png;
+	cursor: 0px 0px 128px 128px;
+}
+
+@spritesheet arrow-left {
+	src: arrow_left.png;
+	arrow-left: 0px 0px 64px 64px;
+}
+
+@spritesheet arrow-right {
+	src: arrow_right.png;
+	arrow-right: 0px 0px 64px 64px;
+}
+
+body {
+	font-family: "Caesar Dressing";
+	color: #E0A528;
+	background-color: rgba(0, 24, 6, 50%);
+	font-effect: shadow(2px 3px #0A1604);
+}
+
+#page_title,
+.section-heading {
+	color: #FFC93A;
+	font-effect: outline(3px #2E1A02);
+}
+
+select-button:hover,
+select-button:focus {
+	color: #FFF08A;
+}
+
+.readout,
+.keys,
+#update_notice {
+	color: #A9BE8A;
+}
+
+glyph {
+	color: #FFF6D8;
+}
+
+scrollbarvertical sliderbar {
+	background-color: #E0A528;
+}

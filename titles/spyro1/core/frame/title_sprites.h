@@ -12,9 +12,11 @@ namespace spyro1::title_sprites {
 inline constexpr std::uint32_t kBorder = 1; // the left half; -1 draws it mirrored
 inline constexpr std::uint32_t kMirroredBorder = 0u - kBorder;
 inline constexpr std::uint32_t kPressStart = 11;
+inline constexpr std::uint32_t kStartNewGame = 52;
 inline constexpr std::uint32_t kContinue = 57;
 inline constexpr std::uint32_t kLoadGame = 58;
 inline constexpr std::uint32_t kNewGame = 59;
+inline constexpr std::uint32_t kOverwritePicture = 62;
 
 inline constexpr std::uint32_t kNormal = 0;
 inline constexpr std::uint32_t kHighlight = 1;

@@ -1,0 +1,113 @@
+<rml>
+<head>
+	<title>@MENU_TITLE@</title>
+	<link type="text/rcss" href="../framework/rml.rcss"/>
+	<link type="text/rcss" href="menu.rcss"/>
+	<link type="text/rcss" href="look.rcss"/>
+</head>
+<!-- The overlay menu of each Spyro game (psxport runtime/ui/menu_document.h says what a document may author), opened by
+     the game's own Options too. CMakeLists.txt sets the names in at-signs and the rows only some of the games have; the
+     look is each game's look.rcss. Write numeric references, never entity names. -->
+<body>
+	<panel>
+		<h1 id="page_title"></h1>
+		<div id="update_notice"></div>
+		<content>
+			<pane id="root" title="Options" class="list">
+				<select-button action="close" help="Back to the game."><key>Resume</key></select-button>
+				<select-button open="picture" help="The window, its shape and how sharp the game is drawn."><key>Picture</key></select-button>
+				<select-button open="sound" help="@MENU_SOUND_HELP@"><key>Sound</key></select-button>
+				<select-button open="world" help="Grass, shadows and picture packs."><key>World</key></select-button>
+				<select-button open="controls" help="The camera, the mouse and touch controls."><key>Controls</key></select-button>
+				<select-button open="gameplay" help="How the game itself plays."><key>Gameplay</key></select-button>
+				<select-button open="saves" help="Go back to one of the last saves."><key>Saves</key></select-button>
+				<select-button open="more" help="Another game, debug tools, and about this build."><key>More</key></select-button>
+				<select-button action="quit" help="Closes the game. Anything since the last save is lost."><key>Quit</key></select-button>
+			</pane>
+
+			<pane id="picture" title="Picture">
+				<select-button toggle="fullscreen" help="Fill the whole screen."><key>Fullscreen</key><value></value></select-button>
+				<select-button toggle="aspect" help="The shape of the picture. Wider shows more of the world."><key>Aspect ratio</key><value></value></select-button>
+				<select-button toggle="widescreen" help="How the extra width is filled."><key>Widescreen</key><value></value></select-button>
+				<select-button toggle="ires" help="Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
+				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
+				<select-button open="shapes" help="How edges, depth and textures are drawn."><key>Shapes and textures</key></select-button>
+				<div id="video_readout" class="readout"></div>
+			</pane>
+
+			<pane id="shapes" title="Shapes and textures">
+				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
+				<select-button toggle="steady_vertices" help="Stops edges from wobbling as the camera moves."><key>Steady edges</key><value></value></select-button>
+				<select-button toggle="perspective" help="Stops floor and wall textures from bending."><key>Straight textures</key><value></value></select-button>
+				<select-button toggle="depth" help="Near things always cover far things."><key>True depth</key><value></value></select-button>
+			</pane>
+
+			<pane id="sound" title="Sound">
+				<select-button adjust="title:music_volume" help="How loud the music is."><key>Music</key><value></value></select-button>
+				<select-button adjust="title:effects_volume" help="How loud everything else is."><key>Sound effects</key><value></value></select-button>
+				@MENU_VOICES_ROW@
+				<select-button adjust="title:speakers" help="Mono plays the same sound on both sides."><key>Speakers</key><value></value></select-button>
+			</pane>
+
+			<pane id="world" title="World">
+				<select-button adjust="title:more_vegetation" help="Grass that stands up from the ground."><key>More vegetation</key><value></value></select-button>
+				<select-button adjust="title:real_shadows" help="Shadows with the shape of what casts them."><key>Real shadows</key><value></value></select-button>
+				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
+			</pane>
+
+			<pane id="controls" title="Controls">
+				<select-button adjust="title:follow_camera" help="Active turns behind Spyro sooner than Passive."><key>Camera</key><value></value></select-button>
+				<select-button adjust="title:right_stick_camera" help="Turn and tilt the camera with the right stick."><key>Right-stick camera</key><value></value></select-button>
+				<select-button adjust="title:camera_invert_x" help="The stick turns the camera the other way."><key>Flip left and right</key><value></value></select-button>
+				<select-button adjust="title:camera_invert_y" help="The stick tilts the camera the other way."><key>Flip up and down</key><value></value></select-button>
+				<select-button open="mouse" help="Turn and tilt the camera with the mouse."><key>Mouse</key></select-button>
+				<select-button toggle="touch_controls" help="Shows buttons on a touch screen."><key>Touch controls</key><value></value></select-button>
+				<div id="key_bindings"></div>
+			</pane>
+
+			<pane id="mouse" title="Mouse">
+				<select-button adjust="title:mouse_look" help="Turn and tilt the camera with the mouse."><key>Mouse camera</key><value></value></select-button>
+				<select-button adjust="title:mouse_sensitivity" help="How far the camera turns for the same movement."><key>Speed</key><value></value></select-button>
+				<select-button adjust="title:mouse_invert_x" help="The mouse turns the camera the other way."><key>Flip left and right</key><value></value></select-button>
+				<select-button adjust="title:mouse_invert_y" help="The mouse tilts the camera the other way."><key>Flip up and down</key><value></value></select-button>
+			</pane>
+
+			<pane id="gameplay" title="Gameplay">
+				<select-button adjust="title:infinite_lives" help="Losing a life no longer takes one away."><key>Infinite lives</key><value></value></select-button>
+				@MENU_MAP_ROW@
+				<div id="title_settings"></div>
+			</pane>
+
+			<pane id="saves" title="Saves" class="list">
+				<select-button action="restore_autosave_1" help="Loads the save before the newest one."><key>Last backup</key></select-button>
+				<select-button action="restore_autosave_2" help="Loads the save two before the newest one."><key>Older backup</key></select-button>
+				<select-button action="restore_autosave_3" help="Loads the oldest save that is kept."><key>Oldest backup</key></select-button>
+			</pane>
+
+			<pane id="more" title="More" class="list">
+				<select-button action="return_to_selector" help="Leave this game and choose another."><key>Choose another game</key></select-button>
+				<select-button open="debug" help="Warps and tools for looking around."><key>Debug</key></select-button>
+				<select-button open="about_page" help="Which game and build this is."><key>About</key></select-button>
+			</pane>
+
+			<pane id="debug" title="Debug">
+				<div id="debug_status" class="readout"></div>
+				<div id="title_debug"></div>
+			</pane>
+
+			<pane id="about_page" title="About">
+				<div id="about"></div>
+				<div id="updates">
+					<select-button action="update" help="Gets the newer version and starts it."><key>Newer version</key><value></value></select-button>
+					<select-button toggle="update_check" help="Asks once a day whether there is a newer version."><key>Look for updates</key><value></value></select-button>
+					<div id="update_details" class="readout"></div>
+				</div>
+			</pane>
+		</content>
+	</panel>
+	<footer>
+		<p id="row_help"></p>
+		<p class="keys"><glyph button="cross"/> choose <glyph button="circle"/> back</p>
+	</footer>
+</body>
+</rml>

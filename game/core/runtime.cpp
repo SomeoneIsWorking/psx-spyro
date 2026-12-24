@@ -14,17 +14,25 @@
 namespace spyro {
 namespace {
 
-const std::array<psx::game::TitleIntSetting, 4> kTitleSettings{
+constexpr std::size_t kPortSettings = 4;
+const std::array<psx::game::TitleIntSetting, kPortSettings + kGameOptions> kTitleSettings{
     rightStickCameraSetting(),
     guest_terrain::moreVegetationSetting(),
     real_shadows::setting(),
-    psx::game::infiniteLivesSetting()};
+    psx::game::infiniteLivesSetting(),
+    gameOptionSetting(GameOption::MusicVolume),
+    gameOptionSetting(GameOption::EffectsVolume),
+    gameOptionSetting(GameOption::Speakers),
+    gameOptionSetting(GameOption::FollowCamera),
+    gameOptionSetting(GameOption::Voices),
+    gameOptionSetting(GameOption::LevelMap)};
 
 } // namespace
 
 std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &) {
   auto created = std::make_unique<Session>();
   created->warp = createWarp();
+  created->guestOptions = guestOptions();
   created->titleState = createTitleState();
   return created;
 }
@@ -50,7 +58,7 @@ bool Runtime::interpolates() const {
 }
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
-  return kTitleSettings;
+  return std::span(kTitleSettings).first(kPortSettings + guestOptions().size());
 }
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {

@@ -7,6 +7,7 @@
 #include "spyro1/core/frame/title_menu_facts.h"
 #include "spyro1/core/frame/title_sprites.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -33,18 +34,40 @@ enum class Frame : std::uint8_t { Open, Strip, Cells };
 
 // The list: each option's letters start at the same column.
 constexpr std::int32_t kListX = 146;
-constexpr std::int32_t kListY = 31;
-constexpr std::int32_t kListStep = 24;
-constexpr std::int32_t kAloneX = 220; // New Game alone, in the middle of the frame
+constexpr std::int32_t kListY = 29;
+constexpr std::int32_t kListStep = 17;
+constexpr std::int32_t kAloneX = 220; // New Game and Options alone, in the middle of the frame
+constexpr std::int32_t kAloneY = 42;
+constexpr std::int32_t kAloneStep = 23;
+
+// The title has no OPTIONS picture: its letters from the others, the P an R without its leg and the
+// small S the tall one without its waist.
+struct Cut {
+  std::int32_t x;
+  std::int32_t y;
+  std::uint32_t sprite;
+  Part part;
+};
+constexpr std::array kOptionsWord{
+    Cut{0, 0, kOverwritePicture, {.u = 26, .v = 1, .width = 10, .height = 13}},
+    Cut{10, 6, kStartNewGame, {.u = 30, .v = 6, .width = 9, .height = 4}},
+    Cut{10, 10, kStartNewGame, {.u = 30, .v = 10, .width = 3, .height = 3}},
+    Cut{18, 0, kContinue, {.u = 59, .v = 0, .width = 14, .height = kTextRows}},
+    Cut{32, 0, kContinue, {.u = 37, .v = 0, .width = 11, .height = kTextRows}},
+    Cut{43, 0, kContinue, {.u = 48, .v = 0, .width = 11, .height = kTextRows}},
+    Cut{54, 5, kStartNewGame, {.u = 3, .v = 2, .width = 7, .height = 4}},
+    Cut{54, 9, kStartNewGame, {.u = 3, .v = 9, .width = 7, .height = 4}}};
+
 struct Option {
   spyro::MenuChoice choice;
-  std::uint32_t sprite;
-  std::int32_t ink; // the empty columns before its letters
+  std::uint32_t sprite; // none for Options
+  std::int32_t ink;     // the empty columns before its letters
 };
 constexpr std::array kOptions{
     Option{.choice = spyro::MenuChoice::Continue, .sprite = kContinue, .ink = 28},
     Option{.choice = spyro::MenuChoice::NewGame, .sprite = kNewGame, .ink = 29},
-    Option{.choice = spyro::MenuChoice::LoadGame, .sprite = kLoadGame, .ink = 24}};
+    Option{.choice = spyro::MenuChoice::LoadGame, .sprite = kLoadGame, .ink = 24},
+    Option{.choice = spyro::MenuChoice::Options, .sprite = 0, .ink = 0}};
 
 // Where retail draws save i's picture, dragons and count, and where the list has the one it shows.
 constexpr std::int32_t kSaveX = 140;
@@ -92,25 +115,37 @@ void coverLines(Core &core, std::int32_t x, std::int32_t y) {
                   {.x = x + kMirroredX, .y = y + kStripLineY, .colour = kNormal}));
 }
 
+bool drawOption(Core &core, const Option &option, const Place &place) {
+  if (option.choice != spyro::MenuChoice::Options) {
+    return draw(
+        core, option.sprite, {.x = place.x - option.ink, .y = place.y, .colour = place.colour});
+  }
+  return std::ranges::all_of(kOptionsWord, [&](const Cut &cut) {
+    return drawPart(core,
+                    cut.sprite,
+                    cut.part,
+                    {.x = place.x + cut.x, .y = place.y + cut.y, .colour = place.colour});
+  });
+}
+
 void drawList(Core &core, const spyro::ContinueRow &row) {
   const spyro::MenuChoice chosen = spyro::menuChoice(row, core.mem_r32(kSelection) == 0u);
   const bool lit = (core.mem_r32(kAnimTimer) & kBlinkMask) < kBlinkLit;
-  std::int32_t y = kListY;
+  Place place{.x = kAloneX, .y = kAloneY, .colour = kNormal};
+  std::int32_t step = kAloneStep;
+  if (row.slot) {
+    place = {.x = kListX, .y = kListY, .colour = kNormal};
+    step = kListStep;
+  }
   for (const Option &option : kOptions) {
-    const std::uint32_t colour = lit && option.choice == chosen ? kHighlight : kNormal;
-    if (!row.slot) {
-      if (option.choice == spyro::MenuChoice::NewGame) {
-        (void)draw(core,
-                   option.sprite,
-                   {.x = kAloneX - option.ink, .y = kListY + kListStep, .colour = colour});
-        return;
-      }
+    if (!spyro::offers(row, option.choice)) {
       continue;
     }
-    if (!draw(core, option.sprite, {.x = kListX - option.ink, .y = y, .colour = colour})) {
+    place.colour = lit && option.choice == chosen ? kHighlight : kNormal;
+    if (!drawOption(core, option, place)) {
       return;
     }
-    y += kListStep;
+    place.y += step;
   }
 }
 

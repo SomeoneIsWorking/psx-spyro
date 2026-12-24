@@ -23,6 +23,7 @@
 #include "spyro1/core/frame/level_transition_update.h"
 #include "spyro1/core/frame/native_draw_setup.h"
 #include "spyro1/core/frame/wordmark.h"
+#include "spyro1/core/game_options.h"
 #include "spyro1/core/hud/native_hud_collectables.h"
 #include "spyro1/core/hud/native_pause_menu.h"
 #include "spyro1/core/hud/native_pixel_fade.h"
@@ -60,6 +61,7 @@
 #include "spyro1/render/sky.h"
 #include "spyro1/render/sprite_queue.h"
 #include "spyro1/render/terrain_image.h"
+#include "spyro1_menu_skin.h"
 
 #include <lucent/log.h>
 
@@ -216,6 +218,14 @@ bool Runtime::sealedFrameIsCut(Core &core) const {
 psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
   return core.game->frameDriver == nullptr ? nullptr
                                            : &core.game->frameDriverAs<FrameDriver>().replay();
+}
+
+std::span<const spyro::GuestOption> Runtime::guestOptions() const {
+  return gameOptions();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &spyro1_menu::skin;
 }
 
 const spyro::WadWordmark &Runtime::wordmark() const {

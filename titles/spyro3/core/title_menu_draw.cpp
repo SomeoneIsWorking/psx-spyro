@@ -44,6 +44,7 @@ constexpr std::uint32_t kSlotIcon = 4;
 
 // Strings of the overlay and the pause menu.
 constexpr std::uint32_t kContinueText = 0x80069DE8u;
+constexpr std::uint32_t kOptionsText = 0x80069DF4u;
 constexpr std::uint32_t kNewGameText = 0x8007EEA4u;
 constexpr std::uint32_t kLoadGameText = 0x8007EEC4u;
 
@@ -54,8 +55,10 @@ constexpr std::int32_t kStripTextY = 0x62;
 constexpr std::int32_t kPickerY = 0x30;
 
 constexpr std::int32_t kListX = 196;
-constexpr std::int32_t kListY = 32;
-constexpr std::int32_t kListStep = 26;
+constexpr std::int32_t kListY = 28;
+constexpr std::int32_t kListStep = 19;
+constexpr std::int32_t kAloneY = 42; // New Game and Options alone, in the middle of the frame
+constexpr std::int32_t kAloneStep = 26;
 constexpr std::int32_t kSaveX = 316;
 constexpr std::int32_t kSaveY = 0x38;
 constexpr std::int32_t kPercentDown = 0x14;
@@ -72,7 +75,8 @@ struct Option {
 };
 constexpr std::array kOptions{Option{.choice = spyro::MenuChoice::Continue, .text = kContinueText},
                               Option{.choice = spyro::MenuChoice::NewGame, .text = kNewGameText},
-                              Option{.choice = spyro::MenuChoice::LoadGame, .text = kLoadGameText}};
+                              Option{.choice = spyro::MenuChoice::LoadGame, .text = kLoadGameText},
+                              Option{.choice = spyro::MenuChoice::Options, .text = kOptionsText}};
 
 // Rows of the frame's picture (256 x 96): a line at 16 parts the title bar off, one at 78 the two
 // cells; from 18 to 77 there are only the sides.
@@ -187,10 +191,13 @@ void drawNewestSave(Core &core, std::uint32_t slot, bool selected) {
 
 void drawList(Core &core, const spyro::ContinueRow &row) {
   const spyro::MenuChoice chosen = spyro::menuChoice(row, core.mem_r8(kChoice) == kChoiceNewGame);
-  std::int32_t y = kListY;
+  const std::int32_t x = row.slot ? kListX : kMiddleX;
+  std::int32_t y = row.slot ? kListY : kAloneY;
   for (const Option &option : kOptions) {
-    drawText(core, core.mem_r32(option.text), kListX, y, option.choice == chosen && lit(core));
-    y += kListStep;
+    if (spyro::offers(row, option.choice)) {
+      drawText(core, core.mem_r32(option.text), x, y, option.choice == chosen && lit(core));
+      y += row.slot ? kListStep : kAloneStep;
+    }
   }
   if (row.slot) {
     drawNewestSave(core, *row.slot, row.selected);

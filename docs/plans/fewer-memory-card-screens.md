@@ -49,7 +49,8 @@ title asked which card to use on every start; it formats a blank card itself, so
 Spyro 3's icon choice stays: it is the picture a save has in the list, not a question about the card.
 
 Left as they are: the format screens, which psxport's card never raises. Spyro 3's options overlay (WAD 0x9654000) has its
-own copy of the front end's strings, reworded if it loads; nothing seen so far loads it.
+own copy of the front end's strings, reworded as it takes the level overlay's place (0x80056CF0); the pause menu's Save Game
+(plan 0282) loads it.
 
 ## Seen, 2026-12-23
 

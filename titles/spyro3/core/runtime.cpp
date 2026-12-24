@@ -7,6 +7,7 @@
 #include "spyro3/core/boot_facts.h"
 #include "spyro3/core/continue_menu.h"
 #include "spyro3/core/draw_section.h"
+#include "spyro3/core/game_options.h"
 #include "spyro3/core/loader_checksum.h"
 #include "spyro3/core/title_state.h"
 #include "spyro3/core/warp.h"
@@ -14,6 +15,7 @@
 #include "spyro3/render/hud_anchor.h"
 #include "spyro3/render/hud_slide.h"
 #include "spyro3/render/render_facts.h"
+#include "spyro3_menu_skin.h"
 
 #include <lucent/log.h>
 #include <memory>
@@ -89,6 +91,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::installSpareLife<kDeath>(game.core);
   spyro::still_picture_margins::install<kGameOverPicture, kDrawSectionFacts>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
+  registerPauseOptions(game.core);
   spyro::installSkyWave(game.core, kSkyWave);
   spyro::installEffectSpawns(game.core, kDrawMotion.effects);
   installLoaderChecksum(game.core);
@@ -126,6 +129,14 @@ std::unique_ptr<spyro::Warp> Runtime::createWarp() const {
 
 std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &core) const {
   return titleState(core).fonts.follow(core);
+}
+
+std::span<const spyro::GuestOption> Runtime::guestOptions() const {
+  return gameOptions();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &spyro3_menu::skin;
 }
 
 const spyro::WadWordmark &Runtime::wordmark() const {

@@ -45,6 +45,7 @@ constexpr std::uint32_t kApplySlot = 0x800769BCu;
 constexpr std::uint32_t kLeaveTitle = 0x800771FCu;
 constexpr std::uint32_t kPlaySound = 0x800506ACu;
 constexpr std::uint32_t kSoundMove = 0;
+constexpr std::uint32_t kSoundSelect = 1;
 
 // Pause menu (0x800176A4): enter (func_800175A4), its phase, frame count, item and submenu; the
 // save submenu 1 loads this overlay and runs the save menu from item 0, once the phase-1 count
@@ -141,25 +142,32 @@ void titleUpdate(Core *core) {
     row.slot = continueSlot(*core);
     // Selected on entry from the card check (menu 0), not on a return from a slot picker.
     row.selected = row.slot.has_value() && previous == 0u;
+    row.options = false;
+    if (!row.slot) {
+      core->mem_w32(kSelection, 0u);
+    }
   }
   const std::uint32_t pressed = core->mem_r32(kPressed);
   bool load = false;
   if (newOrLoad) {
-    if (!row.slot) {
-      core->mem_w32(kSelection, 0u);
-    } else if (core->mem_r32(kMenuFrames) >= kMenuInputFrames) {
-      const spyro::MenuMove move =
-          spyro::moveMenu(spyro::menuChoice(row, core->mem_r32(kSelection) == 0u), pressed);
+    std::uint32_t taken = spyro::kPadDirections;
+    if (core->mem_r32(kMenuFrames) >= kMenuInputFrames) {
+      const spyro::MenuMove move = spyro::moveMenu(row, core->mem_r32(kSelection) == 0u, pressed);
       if (move.moved) {
         psx::cpu::callGuestNow(*core, "continue", kPlaySound, 0u, kSoundMove, 1u);
         core->mem_w32(kMenuFrames, kMovedMenuFrames);
-        row.selected = move.choice == spyro::MenuChoice::Continue;
         core->mem_w32(kSelection, move.choice == spyro::MenuChoice::LoadGame ? 1u : 0u);
       }
       load = move.picked && row.selected;
+      if (move.picked && row.options) {
+        psx::cpu::callGuestNow(*core, "options", kPlaySound, 0u, kSoundSelect, 1u);
+        spyro::openOptions(*core);
+      }
+      if (move.picked && (row.selected || row.options)) {
+        taken |= kPadCross | kPadStart;
+      }
     }
-    core->mem_w32(kPressed,
-                  pressed & ~(spyro::kPadDirections | (load ? kPadCross | kPadStart : 0u)));
+    core->mem_w32(kPressed, pressed & ~taken);
   }
   core->mem_w32(kPressed, save_screens::answerTitle(*core, previous));
   const bool returned = [core] {

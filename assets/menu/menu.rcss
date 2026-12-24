@@ -1,0 +1,176 @@
+/* The layout the three Spyro games' menus share; the colours, fonts and pictures are each game's look.rcss. Lengths
+   follow the window's height, as the games' own menus do. */
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	width: 100%;
+	height: 100%;
+	font-size: 3.7vh;
+}
+
+panel {
+	display: flex;
+	flex-flow: column;
+	position: absolute;
+	top: 6vh;
+	bottom: 19vh;
+	left: 50%;
+	width: 112vh;
+	max-width: 96%;
+	margin-left: -56vh;
+	padding: 5vh 8vh 6vh 8vh;
+	decorator: ninepatch(frame, frame-inner, 12vh);
+}
+
+footer {
+	display: block;
+	position: absolute;
+	bottom: 2vh;
+	left: 50%;
+	width: 112vh;
+	max-width: 96%;
+	height: 16vh;
+	margin-left: -56vh;
+	padding: 4.2vh 8vh 0 8vh;
+	text-align: center;
+	decorator: ninepatch(frame, frame-inner, 7vh);
+}
+
+#page_title {
+	flex: 0 0 auto;
+	font-size: 6.4vh;
+	text-align: center;
+	margin-bottom: 1.2vh;
+}
+
+content {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+}
+
+pane {
+	display: none;
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+pane:shown {
+	display: block;
+}
+
+select-button {
+	display: flex;
+	align-items: center;
+	height: 5.6vh;
+	padding: 0 1vh 0 7vh;
+	cursor: pointer;
+	tab-index: auto;
+	focus: auto;
+}
+
+select-button:focus {
+	decorator: image(cursor contain left center);
+}
+
+key {
+	flex: 1 1 0;
+	white-space: nowrap;
+}
+
+value {
+	flex: 0 0 38vh;
+	text-align: center;
+	white-space: nowrap;
+}
+
+select-button:focus value {
+	decorator: image(arrow-left contain left center), image(arrow-right contain right center);
+}
+
+/* A page of plain choices, centred as the pause panel's are. */
+pane.list select-button {
+	width: 62vh;
+	height: 6vh;
+	margin: 0 auto;
+	padding: 0 7vh;
+	font-size: 4.4vh;
+}
+
+pane.list key {
+	text-align: center;
+}
+
+.section-heading {
+	display: block;
+	margin: 0.6vh 0 0.4vh 1vh;
+	font-size: 4vh;
+}
+
+.section-heading.spaced {
+	margin-top: 2vh;
+}
+
+.readout,
+#update_notice {
+	display: block;
+	padding: 0.6vh 0 0 7vh;
+	font-size: 2.6vh;
+}
+
+#about p {
+	text-align: center;
+	margin: 1vh 0;
+	word-break: break-word;
+}
+
+#row_help {
+	height: 4.2vh;
+	font-size: 3.3vh;
+	white-space: nowrap;
+}
+
+.keys {
+	font-size: 2.8vh;
+}
+
+glyph {
+	margin: 0 0.15em 0 0.7em;
+	font-family: PromptFont;
+	font-size: 1.25em;
+	font-effect: none;
+}
+
+#update_notice {
+	padding: 0 0 1vh 0;
+	text-align: center;
+}
+
+#update_details {
+	white-space: pre-line;
+}
+
+scrollbarvertical {
+	width: 1vh;
+}
+
+scrollbarvertical slidertrack {
+	background-color: rgba(255, 255, 255, 12%);
+	border-radius: 0.5vh;
+}
+
+scrollbarvertical sliderbar {
+	width: 1vh;
+	min-height: 4vh;
+	border-radius: 0.5vh;
+}
+
+scrollbarvertical sliderarrowdec,
+scrollbarvertical sliderarrowinc {
+	height: 0;
+}

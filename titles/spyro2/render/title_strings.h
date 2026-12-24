@@ -67,7 +67,7 @@ struct StringGlyph {
   char32_t codepoint = 0;
 };
 inline constexpr std::uint16_t kLineHeight = 12;
-inline constexpr std::array<StringGlyph, 159> kGlyphs = {
+inline constexpr std::array<StringGlyph, 154> kGlyphs = {
     {{0x3C, 6, 11, U'M'},  {0x3C, 21, 7, U'e'},  {0x3C, 30, 10, U'm'},  {0x3C, 43, 6, U'o'},
      {0x3C, 52, 6, U'r'},  {0x3C, 60, 8, U'y'},  {0x3C, 75, 8, U'C'},   {0x3C, 85, 7, U'a'},
      {0x3C, 94, 6, U'r'},  {0x3C, 103, 7, U'd'}, {0x3C, 119, 6, U'1'},  {0x3C, 156, 15, 0},
@@ -91,26 +91,38 @@ inline constexpr std::array<StringGlyph, 159> kGlyphs = {
      {0x40, 21, 9, U'S'},  {0x40, 32, 6, U't'},  {0x40, 39, 7, U'a'},   {0x40, 47, 6, U'r'},
      {0x40, 55, 6, U't'},  {0x40, 69, 9, U'G'},  {0x40, 79, 7, U'a'},   {0x40, 88, 10, U'm'},
      {0x40, 100, 7, U'e'}, {0x41, 41, 8, U'C'},  {0x41, 51, 7, U'a'},   {0x41, 59, 6, U'n'},
-     {0x41, 67, 6, U'c'},  {0x41, 75, 7, U'e'},  {0x41, 85, 2, U'l'},   {0x42, 40, 9, U'S'},
-     {0x42, 53, 2, U'l'},  {0x42, 56, 6, U'o'},  {0x42, 65, 6, U't'},   {0x42, 81, 6, U'1'},
-     {0x43, 40, 9, U'S'},  {0x43, 53, 2, U'l'},  {0x43, 56, 6, U'o'},   {0x43, 65, 6, U't'},
-     {0x43, 81, 7, U'2'},  {0x44, 37, 7, U'F'},  {0x44, 46, 6, U'o'},   {0x44, 55, 6, U'r'},
-     {0x44, 63, 10, U'm'}, {0x44, 76, 7, U'a'},  {0x44, 85, 6, U't'},   {0x45, 43, 8, U'R'},
-     {0x45, 53, 7, U'e'},  {0x45, 62, 6, U't'},  {0x45, 70, 6, U'r'},   {0x45, 78, 8, U'y'},
-     {0x46, 13, 8, U'C'},  {0x46, 23, 6, U'r'},  {0x46, 31, 7, U'e'},   {0x46, 41, 7, U'a'},
-     {0x46, 50, 6, U't'},  {0x46, 58, 7, U'e'},  {0x46, 76, 8, U'B'},   {0x46, 86, 2, U'l'},
-     {0x46, 90, 6, U'o'},  {0x46, 99, 6, U'c'},  {0x46, 107, 7, U'k'},  {0x47, 31, 8, U'C'},
-     {0x47, 41, 6, U'o'},  {0x47, 50, 6, U'n'},  {0x47, 59, 6, U't'},   {0x47, 68, 2, U'i'},
-     {0x47, 72, 6, U'n'},  {0x47, 80, 6, U'u'},  {0x47, 89, 7, U'e'},   {0x48, 24, 9, U'N'},
-     {0x48, 37, 7, U'e'},  {0x48, 46, 10, U'w'}, {0x48, 65, 9, U'G'},   {0x48, 76, 7, U'a'},
-     {0x48, 86, 10, U'm'}, {0x48, 99, 7, U'e'},  {0x49, 22, 7, U'L'},   {0x49, 30, 6, U'o'},
-     {0x49, 39, 7, U'a'},  {0x49, 48, 7, U'd'},  {0x49, 66, 9, U'G'},   {0x49, 77, 7, U'a'},
-     {0x49, 86, 10, U'm'}, {0x49, 99, 7, U'e'},  {0x4A, 27, 11, U'O'},  {0x4A, 39, 7, U'v'},
-     {0x4A, 47, 7, U'e'},  {0x4A, 55, 6, U'r'},  {0x4A, 63, 10, U'w'},  {0x4A, 75, 6, U'r'},
-     {0x4A, 84, 2, U'i'},  {0x4A, 87, 6, U't'},  {0x4A, 94, 7, U'e'}}};
+     {0x41, 67, 6, U'c'},  {0x41, 75, 7, U'e'},  {0x41, 85, 2, U'l'},   {0x43, 40, 9, U'S'},
+     {0x43, 53, 2, U'l'},  {0x43, 56, 6, U'o'},  {0x43, 65, 6, U't'},   {0x43, 81, 7, U'2'},
+     {0x44, 37, 7, U'F'},  {0x44, 46, 6, U'o'},  {0x44, 55, 6, U'r'},   {0x44, 63, 10, U'm'},
+     {0x44, 76, 7, U'a'},  {0x44, 85, 6, U't'},  {0x45, 43, 8, U'R'},   {0x45, 53, 7, U'e'},
+     {0x45, 62, 6, U't'},  {0x45, 70, 6, U'r'},  {0x45, 78, 8, U'y'},   {0x46, 13, 8, U'C'},
+     {0x46, 23, 6, U'r'},  {0x46, 31, 7, U'e'},  {0x46, 41, 7, U'a'},   {0x46, 50, 6, U't'},
+     {0x46, 58, 7, U'e'},  {0x46, 76, 8, U'B'},  {0x46, 86, 2, U'l'},   {0x46, 90, 6, U'o'},
+     {0x46, 99, 6, U'c'},  {0x46, 107, 7, U'k'}, {0x47, 31, 8, U'C'},   {0x47, 41, 6, U'o'},
+     {0x47, 50, 6, U'n'},  {0x47, 59, 6, U't'},  {0x47, 68, 2, U'i'},   {0x47, 72, 6, U'n'},
+     {0x47, 80, 6, U'u'},  {0x47, 89, 7, U'e'},  {0x48, 24, 9, U'N'},   {0x48, 37, 7, U'e'},
+     {0x48, 46, 10, U'w'}, {0x48, 65, 9, U'G'},  {0x48, 76, 7, U'a'},   {0x48, 86, 10, U'm'},
+     {0x48, 99, 7, U'e'},  {0x49, 22, 7, U'L'},  {0x49, 30, 6, U'o'},   {0x49, 39, 7, U'a'},
+     {0x49, 48, 7, U'd'},  {0x49, 66, 9, U'G'},  {0x49, 77, 7, U'a'},   {0x49, 86, 10, U'm'},
+     {0x49, 99, 7, U'e'},  {0x4A, 27, 11, U'O'}, {0x4A, 39, 7, U'v'},   {0x4A, 47, 7, U'e'},
+     {0x4A, 55, 6, U'r'},  {0x4A, 63, 10, U'w'}, {0x4A, 75, 6, U'r'},   {0x4A, 84, 2, U'i'},
+     {0x4A, 87, 6, U't'},  {0x4A, 94, 7, U'e'}}};
 
-constexpr std::array<psx::present::OutlineGlyph, kGlyphs.size()> outlineGlyphs() {
-  std::array<psx::present::OutlineGlyph, kGlyphs.size()> glyphs{};
+// The picture's lines have no p and no s, which "Options" needs: they fill these parts of the
+// "Slot 1" line, which a port with one card never shows and which has free rows under it for the p.
+inline constexpr std::uint8_t kDrawnImage = 0x42;
+struct DrawnLetter {
+  std::uint8_t start = 0;
+  std::uint8_t width = 0;
+  std::uint8_t height = 0;
+  std::u32string_view text;
+};
+inline constexpr DrawnLetter kLetterP{.start = 40, .width = 7, .height = 11, .text = U"p"};
+inline constexpr DrawnLetter kLetterS{.start = 50, .width = 6, .height = 7, .text = U"s"};
+inline constexpr psx::present::OutlineLettering kWordLettering{.fillFirst = 1, .fillCount = 1};
+
+constexpr std::array<psx::present::OutlineGlyph, kGlyphs.size() + 2> outlineGlyphs() {
+  std::array<psx::present::OutlineGlyph, kGlyphs.size() + 2> glyphs{};
   for (std::size_t i = 0; i < kGlyphs.size(); i++) {
     const StringGlyph &glyph = kGlyphs[i];
     const StringLine &line = kLines[glyph.image - kFirstImage];
@@ -124,16 +136,25 @@ constexpr std::array<psx::present::OutlineGlyph, kGlyphs.size()> outlineGlyphs()
       glyphs[i].button = psx::input::kButtonTriangle;
     }
   }
+  const StringLine &line = kLines[kDrawnImage - kFirstImage];
+  for (std::size_t i = 0; const DrawnLetter &letter : {kLetterP, kLetterS}) {
+    glyphs[kGlyphs.size() + i++] = {.u = static_cast<std::uint16_t>(line.u + letter.start),
+                                    .v = line.v,
+                                    .width = letter.width,
+                                    .height = letter.height,
+                                    .text = letter.text};
+  }
   return glyphs;
 }
-inline constexpr std::array<psx::present::OutlineGlyph, kGlyphs.size()> kOutlineGlyphs =
+inline constexpr std::array<psx::present::OutlineGlyph, kGlyphs.size() + 2> kOutlineGlyphs =
     outlineGlyphs();
 
 inline constexpr psx::present::OutlineFont kFont{
     .page = {.x = 768, .y = 256, .depth = psx::gpu::TexDepth::Indexed4},
     .glyphs = kOutlineGlyphs,
     .textFace = "Fredoka.ttf",
-    .weight = 500};
+    .weight = 500,
+    .lettering = kWordLettering};
 
 struct Place {
   std::int32_t x;

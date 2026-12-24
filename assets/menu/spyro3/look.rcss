@@ -1,0 +1,59 @@
+/* Spyro 3's pause menu: a dark rounded box, yellow round letters that turn white, a dragonfly for the cursor. */
+
+@spritesheet frame {
+	src: frame.png;
+	frame: 0px 0px 384px 384px;
+	frame-inner: 96px 96px 192px 192px;
+}
+
+@spritesheet cursor {
+	src: cursor.png;
+	cursor: 0px 0px 128px 128px;
+}
+
+@spritesheet arrow-left {
+	src: arrow_left.png;
+	arrow-left: 0px 0px 64px 64px;
+}
+
+@spritesheet arrow-right {
+	src: arrow_right.png;
+	arrow-right: 0px 0px 64px 64px;
+}
+
+body {
+	font-family: "Sniglet";
+	color: #FFE94A;
+	background-color: rgba(0, 0, 0, 35%);
+	font-effect: shadow(2px 3px #140C04);
+}
+
+#page_title,
+.section-heading {
+	color: #FFE94A;
+	font-effect: outline(3px #2A1C08);
+}
+
+select-button:hover,
+select-button:focus {
+	color: #FFFFFF;
+}
+
+.readout,
+.keys,
+#update_notice {
+	color: #D8CBB0;
+}
+
+#row_help {
+	padding-top: 0.5vh;
+	font-size: 2.7vh;
+}
+
+glyph {
+	color: #FFFFFF;
+}
+
+scrollbarvertical sliderbar {
+	background-color: #FFE94A;
+}

@@ -6,6 +6,7 @@
 #include "game_runtime.h"
 #include "guest_code_module.h"
 #include "guest_widescreen_projection.h"
+#include "ui/game_options.h"
 
 #include <cstdint>
 #include <memory>
@@ -34,8 +35,7 @@ public:
   // draws them.
   const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const final;
   bool interpolates() const final;
-  // The right-stick camera (core/stick_camera.h) and more vegetation
-  // (render/terrain/terrain_vegetation.h) rows.
+  // The port's own rows, then the game's options the title has (guestOptions).
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const final;
   psx::input::CameraStickAxes cameraStickAxes() const final {
     return psx::input::CameraStickAxes::TurnAndTilt;
@@ -50,6 +50,10 @@ public:
     (void)core;
     (void)content;
   }
+
+  // The game's own options, which its frame driver keeps at the player's settings before each
+  // update (ui/game_options.h).
+  virtual std::span<const GuestOption> guestOptions() const = 0;
 
 protected:
   Runtime() = default;

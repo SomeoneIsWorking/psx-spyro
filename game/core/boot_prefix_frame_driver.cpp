@@ -202,6 +202,7 @@ void BootPrefixFrameDriver::stepMainLoop(Core &core) {
       if (loopCall_ == LoopCall::Update) {
         fields_.beginLogicFrame();
         countedScreens_.observe(core, fields_.takePresentationSkip());
+        syncGameOptions(core, session(core).guestOptions);
         Warp &warp = *session(core).warp;
         if (core.game->reachingScene) {
           warp.hurryTitleScene(core);

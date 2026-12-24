@@ -20,7 +20,8 @@ PlayStation discs. One program holds all three and asks which one to play.
   card screens.
 - **Infinite lives,** if you want them: a death takes no life. Off until you turn it on in the port's menu.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
-- **Options:** more grass on the ground, and real shadows.
+- **Options:** the game's own Options opens one menu with the picture settings and the game's settings. More grass on the
+  ground and real shadows are there too.
 
 ## What you need
 

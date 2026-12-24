@@ -7,6 +7,7 @@
 #include "spyro2/core/title_menu_facts.h"
 #include "spyro2/render/title_strings.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <span>
@@ -25,6 +26,7 @@ constexpr std::uint32_t kPickLoadSave = 0x3F;
 constexpr std::uint32_t kContinue = 0x47;
 constexpr std::uint32_t kNewGame = 0x48;
 constexpr std::uint32_t kLoadGame = 0x49;
+constexpr std::uint32_t kOverwriteWord = 0x4A;
 constexpr std::uint32_t kFirstWords = 0x20;
 
 constexpr std::uint32_t kPlain = 0;
@@ -77,18 +79,49 @@ constexpr std::array kStrip{strip(false), strip(true)};
 
 // The list: each option's letters start at the same column.
 constexpr std::int32_t kListX = 146;
-constexpr std::int32_t kListY = 31;
-constexpr std::int32_t kListStep = 23;
-constexpr std::int32_t kAloneX = 215; // New Game alone, in the middle of the frame
+constexpr std::int32_t kListY = 28;
+constexpr std::int32_t kListStep = 18;
+constexpr std::int32_t kAloneX = 215; // New Game and Options alone, in the middle of the frame
+constexpr std::int32_t kAloneY = 42;
+constexpr std::int32_t kAloneStep = 24;
+struct Cut {
+  std::int32_t x;
+  std::int32_t y;
+  std::uint32_t image;
+  Part part;
+};
+constexpr Cut letters(std::int32_t x, std::uint32_t image, std::uint8_t start, std::uint8_t width) {
+  return {.x = x,
+          .y = 0,
+          .image = image,
+          .part = {.u = start, .v = 0, .width = width, .height = title_strings::kLineHeight}};
+}
+constexpr Cut drawn(std::int32_t x, const title_strings::DrawnLetter &letter) {
+  constexpr std::int32_t kSmallLetterY = 4;
+  return {.x = x,
+          .y = kSmallLetterY,
+          .image = title_strings::kDrawnImage,
+          .part = {.u = letter.start, .v = 0, .width = letter.width, .height = letter.height}};
+}
+// Each line from its first letter; Options is set from Overwrite's O and Continue's letters.
+constexpr std::array kContinueLine{letters(0, kContinue, 31, 97)};
+constexpr std::array kNewGameLine{letters(0, kNewGame, 24, 104)};
+constexpr std::array kLoadGameLine{letters(0, kLoadGame, 22, 106)};
+constexpr std::array kOptionsLine{letters(0, kOverwriteWord, 27, 11),
+                                  drawn(13, title_strings::kLetterP),
+                                  letters(22, kContinue, 59, 6),
+                                  letters(31, kContinue, 68, 2),
+                                  letters(35, kContinue, 41, 6),
+                                  letters(44, kContinue, 72, 6),
+                                  drawn(52, title_strings::kLetterS)};
 struct Option {
   spyro::MenuChoice choice;
-  std::uint32_t image;
-  std::int32_t ink; // the empty columns before its letters
+  std::span<const Cut> line;
 };
-constexpr std::array kOptions{
-    Option{.choice = spyro::MenuChoice::Continue, .image = kContinue, .ink = 31},
-    Option{.choice = spyro::MenuChoice::NewGame, .image = kNewGame, .ink = 24},
-    Option{.choice = spyro::MenuChoice::LoadGame, .image = kLoadGame, .ink = 22}};
+constexpr std::array kOptions{Option{.choice = spyro::MenuChoice::Continue, .line = kContinueLine},
+                              Option{.choice = spyro::MenuChoice::NewGame, .line = kNewGameLine},
+                              Option{.choice = spyro::MenuChoice::LoadGame, .line = kLoadGameLine},
+                              Option{.choice = spyro::MenuChoice::Options, .line = kOptionsLine}};
 
 // Where retail draws save i's picture and percentage, and where the list has the one it shows.
 constexpr std::int32_t kSaveX = 0x85;
@@ -133,18 +166,23 @@ bool drawPanel(Core &core, std::uint32_t image, std::int32_t x, std::int32_t y) 
 void drawList(Core &core, const spyro::ContinueRow &row) {
   const spyro::MenuChoice chosen = spyro::menuChoice(row, core.mem_r32(kSelection) == 0u);
   const bool lit = (core.mem_r32(kMenuFrames) & kBlinkMask) < kBlinkLit;
-  std::int32_t y = kListY;
+  Place place{.x = row.slot ? kListX : kAloneX, .y = row.slot ? kListY : kAloneY, .colour = kPlain};
   for (const Option &option : kOptions) {
-    const std::uint32_t colour = lit && option.choice == chosen ? kLit : kPlain;
-    const bool alone = !row.slot && option.choice == spyro::MenuChoice::NewGame;
-    if ((row.slot || alone) &&
-        !title_strings::draw(
-            core,
-            option.image,
-            {.x = (alone ? kAloneX : kListX) - option.ink, .y = y, .colour = colour})) {
+    if (!spyro::offers(row, option.choice)) {
+      continue;
+    }
+    place.colour = lit && option.choice == chosen ? kLit : kPlain;
+    const bool returned = std::ranges::all_of(option.line, [&](const Cut &cut) {
+      return title_strings::drawPart(
+          core,
+          cut.image,
+          cut.part,
+          {.x = place.x + cut.x, .y = place.y + cut.y, .colour = place.colour});
+    });
+    if (!returned) {
       return;
     }
-    y += kListStep;
+    place.y += row.slot ? kListStep : kAloneStep;
   }
 }
 

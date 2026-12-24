@@ -49,6 +49,7 @@ constexpr std::uint32_t kMemCardWrite = 0x800670E4u; // (port, name, buffer, off
 constexpr std::uint32_t kSaveMenuUpdate = 0x800314B4u;
 constexpr std::uint32_t kBeginSaveMenu = 0x8002CCC8u; // BeginSaveMenuFromWorld(host)
 constexpr std::uint32_t kSfxMove = 0;
+constexpr std::uint32_t kSfxSelect = 1;
 // MemCardSync, and the port word MemCardLoad and RunMemCardInfoOp set.
 constexpr spyro::CardLibrary kCardLibrary{.sync = 0x80067628u, .probedPort = 0x80075B5Cu};
 
@@ -104,21 +105,21 @@ void titleUpdate(Core *core) {
   const std::uint32_t pressed = core->mem_r32(guest::kPad);
   std::uint32_t seen = save_screens::answerTitle(*core, previous);
   if (!entered && newOrLoad && core->mem_r32(kAnimTimer) >= kInputFrames) {
-    if (row.slot) {
-      const spyro::MenuMove move =
-          spyro::moveMenu(spyro::menuChoice(row, core->mem_r32(kSelection) == 0u), seen);
-      if (move.moved) {
-        psx::cpu::callGuestNow(*core, "continue", kPlayUiSound, kSfxMove);
-        core->mem_w32(kAnimTimer, kMovedFrames);
-        row.selected = move.choice == spyro::MenuChoice::Continue;
-        core->mem_w32(kSelection, move.choice == spyro::MenuChoice::LoadGame ? 1u : 0u);
-      } else if (move.picked && row.selected) {
-        // LOAD_SLOT's confirm on the slot: Sparx reset, ApplySaveGameBuffer, START_GAME.
-        core->mem_w32(kMenu, kLoadSlot);
-        core->mem_w32(kSelection, *row.slot);
-        seen = kPadCross;
-        lucent::info("continue", "slot {} loading", *row.slot);
-      }
+    const spyro::MenuMove move = spyro::moveMenu(row, core->mem_r32(kSelection) == 0u, seen);
+    if (move.moved) {
+      psx::cpu::callGuestNow(*core, "continue", kPlayUiSound, kSfxMove);
+      core->mem_w32(kAnimTimer, kMovedFrames);
+      core->mem_w32(kSelection, move.choice == spyro::MenuChoice::LoadGame ? 1u : 0u);
+    } else if (move.picked && row.selected) {
+      // LOAD_SLOT's confirm on the slot: Sparx reset, ApplySaveGameBuffer, START_GAME.
+      core->mem_w32(kMenu, kLoadSlot);
+      core->mem_w32(kSelection, *row.slot);
+      seen = kPadCross;
+      lucent::info("continue", "slot {} loading", *row.slot);
+    } else if (move.picked && row.options) {
+      psx::cpu::callGuestNow(*core, "options", kPlayUiSound, kSfxSelect);
+      spyro::openOptions(*core);
+      seen = 0u;
     }
     seen &= ~spyro::kPadDirections;
   }
@@ -138,6 +139,7 @@ void titleUpdate(Core *core) {
     row.slot = continueSlot(*core);
     // Selected on entry from the card check, not on a return from a slot picker.
     row.selected = row.slot.has_value() && previous == kNoMenu;
+    row.options = false;
     if (!row.slot) {
       // Retail opens on LOAD GAME, which the list leaves out without a save.
       core->mem_w32(kSelection, 0u);

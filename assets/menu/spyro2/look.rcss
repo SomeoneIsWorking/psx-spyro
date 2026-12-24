@@ -1,0 +1,59 @@
+/* Spyro 2's guidebook: a linen page in a wooden frame with brass corners, golden round letters, an orb for the cursor. */
+
+@spritesheet frame {
+	src: frame.png;
+	frame: 0px 0px 384px 384px;
+	frame-inner: 96px 96px 192px 192px;
+}
+
+@spritesheet cursor {
+	src: cursor.png;
+	cursor: 0px 0px 128px 128px;
+}
+
+@spritesheet arrow-left {
+	src: arrow_left.png;
+	arrow-left: 0px 0px 64px 64px;
+}
+
+@spritesheet arrow-right {
+	src: arrow_right.png;
+	arrow-right: 0px 0px 64px 64px;
+}
+
+body {
+	font-family: "Sniglet";
+	color: #F2C744;
+	background-color: rgba(12, 14, 26, 50%);
+	font-effect: shadow(2px 3px #241414);
+}
+
+#page_title,
+.section-heading {
+	color: #FFD95A;
+	font-effect: outline(4px #4A2A14);
+}
+
+select-button:hover,
+select-button:focus {
+	color: #FFFFFF;
+}
+
+.readout,
+.keys,
+#update_notice {
+	color: #D5DCE4;
+}
+
+#row_help {
+	padding-top: 0.5vh;
+	font-size: 2.7vh;
+}
+
+glyph {
+	color: #FFFFFF;
+}
+
+scrollbarvertical sliderbar {
+	background-color: #F2C744;
+}

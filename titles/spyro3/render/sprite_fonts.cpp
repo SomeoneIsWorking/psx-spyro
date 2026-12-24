@@ -34,7 +34,8 @@ Sprite spriteAt(Core &core, std::uint32_t entry) {
           .page = psx::gpu::decodeTexPage(core.mem_r16(entry + 6))};
 }
 
-// The digit table's first entry, or none while no level's table is loaded.
+// The digit table's first entry, or none while no level's table is loaded or another table holds
+// the place: the options overlay's pictures stand where the digits were, its frame at the 7.
 std::optional<std::uint32_t> firstDigitEntry(Core &core) {
   const std::uint32_t table = core.mem_r32(kDigitSprites);
   const auto first = static_cast<std::int16_t>(core.mem_r16(kFirstDigit));
@@ -42,6 +43,17 @@ std::optional<std::uint32_t> firstDigitEntry(Core &core) {
       table + static_cast<std::uint32_t>(first * static_cast<int>(kSpriteBytes));
   if (table < kRamFirst || entry < kRamFirst || entry + (kDigitGlyphs * kSpriteBytes) > kRamEnd) {
     return std::nullopt;
+  }
+  constexpr int kDigitLargest = 64;
+  for (std::uint32_t i = 0; i < kDigitGlyphs; i++) {
+    // The font is one 4bpp page box; a table not yet filled has no font.
+    const Sprite sprite = spriteAt(core, entry + (i * kSpriteBytes));
+    const int width = sprite.u1 - sprite.u0;
+    const int height = sprite.v1 - sprite.v0;
+    if (sprite.page.depth != psx::gpu::TexDepth::Indexed4 || width < 0 || height < 0 ||
+        width >= kDigitLargest || height >= kDigitLargest) {
+      return std::nullopt;
+    }
   }
   return entry;
 }
@@ -62,11 +74,6 @@ std::span<const psx::present::OutlineFont> Fonts::follow(Core &core) {
     count = kDigitGlyphs;
     for (std::size_t i = 0; i < kDigitGlyphs; i++) {
       sprites.at(i) = spriteAt(core, *first + static_cast<std::uint32_t>(i * kSpriteBytes));
-      // The font is one 4bpp page box; a table not yet filled has no font.
-      if (sprites.at(i).page.depth != psx::gpu::TexDepth::Indexed4 ||
-          sprites.at(i).u1 < sprites.at(i).u0 || sprites.at(i).v1 < sprites.at(i).v0) {
-        count = 0;
-      }
     }
   }
   // The pages' top-left is the font's page; each glyph's u and v run on from it across VRAM.

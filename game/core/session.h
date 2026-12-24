@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <vector>
 
 #include "core/archive_transfer.h"
@@ -14,6 +15,7 @@
 #include "image_identity.h"
 #include "render/packet_layers.h"
 #include "render/terrain/terrain_vegetation.h"
+#include "ui/game_options.h"
 
 class Core;
 
@@ -35,6 +37,8 @@ public:
   // The title's `warp` request, applied by its frame driver.
   std::unique_ptr<Warp> warp;
   std::unique_ptr<TitleState> titleState;
+  // The title's own options (Runtime::guestOptions).
+  std::span<const GuestOption> guestOptions;
   // The right-stick camera's hold after the stick lets go.
   StickHold stickHold;
   // The frame's crop widescreen UI and 2D font glyphs, named by the title's linkers.

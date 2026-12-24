@@ -41,6 +41,7 @@ constexpr std::uint32_t kFileBytes = 0x1D80u;
 constexpr std::uint32_t kSessionSlot = 0x800725E4u;
 constexpr std::uint32_t kSkipAutosave = 0x800725E8u;
 
+constexpr std::uint8_t kCreating = 0xA;  // a new card file
 constexpr std::uint8_t kCardRead = 0xB;  // the file read, then 0xC with a used slot
 constexpr std::uint8_t kLoadSlot = 0x12; // reads the session slot back, applies it, starts
 constexpr std::uint8_t kInputStep = 1;
@@ -53,6 +54,7 @@ constexpr std::uint32_t kTitleFrame = 0x8007AA54u; // (y)
 constexpr std::uint32_t kPlaySound = 0x8003BB50u;
 constexpr std::uint32_t kSoundTable = 0x8006C654u;
 constexpr std::uint32_t kSoundMove = 0x18u;
+constexpr std::uint32_t kSoundSelect = 0x8002A6E4u;
 
 // The save routines: header, slot, read back and verify, step 5 once verified; the step's byte and
 // the card file name pointer in each overlay.
@@ -93,6 +95,20 @@ std::optional<std::uint32_t> continueSlot(Core &core) {
   return std::nullopt;
 }
 
+// Without a save the update goes from the card straight to a new game; the list, which has New Game
+// and Options then, comes first.
+void listFirst(Core &core, std::uint8_t before) {
+  if (core.mem_r8(kScreen) != kNewSlot || (before != kCardRead && before != kCreating) ||
+      continueSlot(core)) {
+    return;
+  }
+  core.mem_w8(kScreen, kNewOrLoad);
+  core.mem_w8(kScreenSeen, kNewOrLoad);
+  core.mem_w8(kStep, 0u);
+  core.mem_w32(kStepFrames, 0u);
+  core.mem_w8(kChoice, kChoiceNewGame);
+}
+
 bool menuTakesInput(Core &core) {
   return core.mem_r8(kScreen) == kNewOrLoad && core.mem_r8(kStep) == kInputStep;
 }
@@ -105,12 +121,13 @@ void titleUpdate(Core *core) {
     continueRow.slot = continueSlot(*core);
     // Selected on entry from the card read, not on a return to the menu.
     continueRow.selected = continueRow.slot.has_value() && previous == kCardRead;
+    continueRow.options = false;
   }
   const std::uint32_t pressed = core->mem_r32(kPressed);
   bool load = false;
-  if (menuTakesInput(*core) && continueRow.slot) {
-    const spyro::MenuMove move = spyro::moveMenu(
-        spyro::menuChoice(continueRow, core->mem_r8(kChoice) == kChoiceNewGame), pressed);
+  if (menuTakesInput(*core)) {
+    const spyro::MenuMove move =
+        spyro::moveMenu(continueRow, core->mem_r8(kChoice) == kChoiceNewGame, pressed);
     std::uint32_t seen = pressed & ~spyro::kPadDirections;
     if (move.moved) {
       psx::cpu::callGuestNow(*core,
@@ -121,7 +138,6 @@ void titleUpdate(Core *core) {
                              0x80u);
       core->mem_w32(kStepFrames, 0u);
       core->mem_w32(kIdleFrames, 0u);
-      continueRow.selected = move.choice == spyro::MenuChoice::Continue;
       core->mem_w8(kChoice,
                    move.choice == spyro::MenuChoice::NewGame ? kChoiceNewGame : kChoiceLoadGame);
     }
@@ -130,6 +146,11 @@ void titleUpdate(Core *core) {
       load = true;
       core->mem_w8(kChoice, kChoiceLoadGame);
       seen |= kPadCross;
+    }
+    if (move.picked && continueRow.options) {
+      psx::cpu::callGuestNow(*core, "options", kSoundSelect);
+      spyro::openOptions(*core);
+      seen = 0u;
     }
     core->mem_w32(kPressed, seen);
   }
@@ -141,6 +162,7 @@ void titleUpdate(Core *core) {
   core->mem_w32(kPressed, pressed);
   if (returned) {
     save_screens::answerCreate(*core);
+    listFirst(*core, screen);
   }
   if (!returned || !load || core->mem_r8(kScreen) != kLoadPicker) {
     return;
@@ -206,8 +228,6 @@ void landed(Core &core, const psx::code_module::Digest &content) {
     (void)psx::cpu::tryInstallNativeOverride(
         core, kLoadingSave.entry, "spyro3-autosave", save<kLoadingSave>);
     save_screens::rewordLoading(core);
-  } else {
-    save_screens::rewordOptions(core);
   }
 }
 

@@ -4,6 +4,7 @@
 
 #include "core/native_execution.h"
 #include "guest_call.h"
+#include "ui/game_options.h"
 
 #include <cstdint>
 #include <string_view>
@@ -28,21 +29,6 @@ constexpr std::uint32_t kHudSteadyTicks[] = {
     0x80077FB4u, 0x80077FB8u, 0x80077FBCu, 0x80077FC0u, 0x80077FC4u};
 constexpr std::uint32_t kMenuScreen = 0x800757C8u;
 constexpr std::uint32_t kSpu = 0x800761D4u;
-constexpr std::uint32_t kActAvailable = 0x800756D8u;
-constexpr std::uint32_t kActEnabled = 0x800757A4u;
-constexpr std::uint32_t kShockTicks = 0x80075764u;
-constexpr std::uint32_t kSoundVolumeSetting = 0x80075754u;
-constexpr std::uint32_t kSoundVolumeScale = 0x80076228u;
-constexpr std::uint32_t kSoundVolumeOut = 0x8007622Cu;
-constexpr std::uint32_t kMusicVolumeSetting = 0x80075748u;
-constexpr std::uint32_t kMusicVolume = 0x80076224u;
-// The body derives the attribute block with `addiu $a0,$v0,-0x31C` from the volume word.
-constexpr std::uint32_t kSpuCommonAttr = kMusicVolume - 0x31Cu;
-constexpr std::uint32_t kMusicVolumeLeft = 0x80075F18u;
-constexpr std::uint32_t kMusicVolumeRight = 0x80075F1Au;
-constexpr std::uint32_t kAudioMono = 0x80076240u;
-constexpr std::uint32_t kCdMixVolume = 0x800776D0u;
-constexpr std::uint32_t kCameraMode = 0x80075914u;
 constexpr std::uint32_t kOverlaySpacePointer = 0x80076B90u;
 constexpr std::uint32_t kCdLoadMode = 0x800113A0u;
 constexpr std::uint32_t kCdLoadLength = 0x8007A6E4u;
@@ -63,7 +49,6 @@ constexpr std::uint32_t kKillSoundsAndMusic = 0x80056B28u; // `jal` at 0x8002E27
 constexpr std::uint32_t kSpuUpdate = 0x80056ED4u;          // `jal` at 0x8002E2A0
 constexpr std::uint32_t kClearImage = 0x8005F8F8u;         // `jal` at 0x8002E2CC
 constexpr std::uint32_t kDrawSync = 0x8005F764u;           // `jal` at 0x8002E2D4
-constexpr std::uint32_t kSpuSetCommonAttr = 0x8005CC58u;   // `jal` at 0x8002E6C4
 constexpr std::uint32_t kCdLoadSync = 0x80016500u;         // `jal` at 0x8002E328
 constexpr std::uint32_t kLoadCutscene = 0x80014564u;       // `jal` at 0x8002E338
 constexpr std::uint32_t kCdMusicUpdate = 0x8002BBE0u;      // `jal` at 0x8002E340
@@ -72,44 +57,27 @@ constexpr std::uint32_t kKickTitleScreen = 0x8002D170u;       // `jal` at 0x8002
 constexpr std::uint32_t kOpenInventory = 0x8002C714u;         // `jal` at 0x8002EA34
 constexpr std::uint32_t kResumeFromPause = 0x8002C534u;       // `jal` at 0x8002E9F0
 constexpr std::uint32_t kExitLevel = 0x8002C618u;             // `jal` at 0x8002EB0C
-constexpr std::uint32_t kCdMix = 0x80063FF0u;                 // `jal` at 0x8002E778
 
 // The title's own pad layout, not the console's: Select is 0x100 and Up is 0x1000.
 constexpr std::uint32_t kPadTriangle = 0x10u;
 constexpr std::uint32_t kPadCross = 0x40u;
 constexpr std::uint32_t kPadSelect = 0x100u;
 constexpr std::uint32_t kPadUp = 0x1000u;
-constexpr std::uint32_t kPadRight = 0x2000u;
 constexpr std::uint32_t kPadDown = 0x4000u;
-constexpr std::uint32_t kPadLeft = 0x8000u;
 constexpr std::uint32_t kPadLeftRight = 0xA000u;
-constexpr std::uint32_t kPadLeftRightCross = 0xA040u;
 constexpr std::uint32_t kPadStartCross = guest::kPadStart | guest::kPadCross;
 constexpr std::uint32_t kPadCrossTriangle = 0x50u;
 
-constexpr std::uint32_t kScreenOptions = 1u;
 constexpr std::uint32_t kScreenQuit = 2u;
 constexpr std::uint32_t kInputArmFrames = 5;
-constexpr std::uint32_t kOptionsRowCount = 6;
 constexpr std::uint32_t kMainRowCount = 4;
-constexpr std::uint32_t kSettingLimit = 10;
 constexpr std::uint32_t kLoadStageTarget = 0xA;
 constexpr std::uint32_t kCdLoadTimeout = 600u;
 constexpr std::uint32_t kFullScreenWidth = 512;
 constexpr std::uint32_t kFullScreenHeight = 480;
 constexpr std::uint32_t kMenuCursorSoundOffset = 0x2du;
 constexpr std::uint32_t kMenuConfirmSoundOffset = 0x2eu;
-constexpr std::uint32_t kSpuCommonCdVolumeMask = 0xC0u;
-constexpr std::uint32_t kMusicVolumeShift = 11;
-constexpr std::uint32_t kSoundVolumeSettingShift = 14;
-constexpr std::uint32_t kSoundVolumeOutShift = 12;
 constexpr std::uint32_t kMagicDivideByTen = 0x66666667u;
-constexpr std::uint32_t kMagicDivideByVolume = 0x80020009u;
-constexpr std::uint32_t kStereoLevel = 0x7Fu;
-constexpr std::uint32_t kMonoLevel = 0x3Fu;
-constexpr std::uint32_t kSilentLevel = 0u;
-constexpr std::uint32_t kPassiveCamera = 2u;
-constexpr std::uint32_t kActiveCamera = 0x52u;
 constexpr std::uint32_t kExitToTitleState = 7u;
 
 // The body's own 0x30 frame holds the ClearImage RECT and the CDLoadSync stack argument.
@@ -141,15 +109,6 @@ std::int32_t divideByTen(std::int32_t dividend) {
   const std::uint32_t shifted =
       static_cast<std::uint32_t>(static_cast<std::int32_t>(product >> 32) >> 2);
   return static_cast<std::int32_t>(shifted - sign);
-}
-
-// The sound-volume row's same-shape divide by 0x3FFF.
-std::uint32_t divideByVolumeScale(std::uint32_t scaled) {
-  const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(scaled)) *
-                               static_cast<std::int32_t>(kMagicDivideByVolume);
-  const std::uint32_t sum = static_cast<std::uint32_t>(product >> 32) + scaled;
-  const std::int32_t quotient = static_cast<std::int32_t>(sum) >> kSoundVolumeOutShift;
-  return static_cast<std::uint32_t>(quotient) - (scaled >> 31);
 }
 
 // 0x8002E12C: void, but every exit leaves the guest's $v0/$v1 pair.
@@ -244,180 +203,6 @@ void updatePauseMenuInput(Core *c) {
     return;
   }
 
-  if (screen == kScreenOptions) {
-    c->r[2] = pad & kPadDown;
-    if (c->r[2] != 0u) {
-      playMenuSound(c, menuSoundId(c, kMenuCursorSoundOffset));
-      const std::uint32_t selected = c->mem_r32(kPauseMenuCursor);
-      c->mem_w32(kMenuTicks, 0u);
-      const std::uint32_t next = selected + 1u;
-      c->r[3] = next;
-      c->mem_w32(kPauseMenuCursor, next);
-      if (static_cast<std::int32_t>(next) >= static_cast<std::int32_t>(kOptionsRowCount)) {
-        c->mem_w32(kPauseMenuCursor, 0u);
-      } else if (next == 3u && c->mem_r32(kActAvailable) == 0u) {
-        c->mem_w32(kPauseMenuCursor, selected + 2u);
-      }
-    } else {
-      c->r[2] = pad & kPadUp;
-      if (c->r[2] != 0u) {
-        playMenuSound(c, menuSoundId(c, kMenuCursorSoundOffset));
-        const std::uint32_t selected = c->mem_r32(kPauseMenuCursor);
-        c->mem_w32(kMenuTicks, 0u);
-        const std::uint32_t previous = selected - 1u;
-        c->r[3] = previous;
-        c->mem_w32(kPauseMenuCursor, previous);
-        if (static_cast<std::int32_t>(previous) < 0) {
-          c->mem_w32(kPauseMenuCursor, kOptionsRowCount - 1u);
-        } else if (previous == 3u && c->mem_r32(kActAvailable) == 0u) {
-          c->mem_w32(kPauseMenuCursor, selected - 2u);
-        }
-      }
-    }
-
-    // Triangle leaves the options screen, and it shares its body with the last row below.
-    c->r[2] = pad & kPadTriangle;
-    if (c->r[2] != 0u) {
-      playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-      c->mem_w32(kMenuScreen, 0u);
-      c->mem_w32(kPauseMenuCursor, 0u);
-      return;
-    }
-    c->r[3] = c->mem_r32(kPauseMenuCursor);
-    c->r[2] = c->r[3] < kOptionsRowCount ? 1u : 0u;
-    if (c->r[2] == 0u) {
-      return;
-    }
-    switch (c->r[3]) {
-    case 0: {
-      std::uint32_t volume = c->mem_r32(kSoundVolumeSetting);
-      if ((pad & kPadLeft) != 0u) {
-        if (static_cast<std::int32_t>(volume) > 0) {
-          playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-          volume = c->mem_r32(kSoundVolumeSetting) - 1u;
-        }
-      } else if ((pad & kPadRight) != 0u) {
-        if (static_cast<std::int32_t>(volume) < static_cast<std::int32_t>(kSettingLimit)) {
-          playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-          volume = c->mem_r32(kSoundVolumeSetting) + 1u;
-        }
-      }
-      c->mem_w32(kSoundVolumeSetting, volume);
-      const std::uint32_t setting = (volume << kSoundVolumeSettingShift) - volume;
-      c->r[3] = static_cast<std::uint32_t>(divideByTen(static_cast<std::int32_t>(setting)));
-      c->mem_w32(kSoundVolumeScale, c->r[3]);
-      c->r[2] = divideByVolumeScale(c->r[3] << kSoundVolumeOutShift);
-      c->mem_w32(kSoundVolumeOut, c->r[2]);
-      return;
-    }
-    case 1: {
-      std::uint32_t volume = c->mem_r32(kMusicVolumeSetting);
-      if ((pad & kPadLeft) != 0u) {
-        if (static_cast<std::int32_t>(volume) > 0) {
-          playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-          volume = c->mem_r32(kMusicVolumeSetting) - 1u;
-        }
-      } else if ((pad & kPadRight) != 0u) {
-        if (static_cast<std::int32_t>(volume) < static_cast<std::int32_t>(kSettingLimit)) {
-          playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-          volume = c->mem_r32(kMusicVolumeSetting) + 1u;
-        }
-      }
-      c->mem_w32(kMusicVolumeSetting, volume);
-      c->mem_w32(kSpuCommonAttr, kSpuCommonCdVolumeMask);
-      const std::uint32_t shifted = volume << kMusicVolumeShift;
-      c->mem_w32(kMusicVolume, shifted);
-      c->mem_w16(kMusicVolumeLeft, static_cast<std::uint16_t>(shifted));
-      c->mem_w16(kMusicVolumeRight, static_cast<std::uint16_t>(shifted));
-      psx::cpu::callGuestNow(*c,
-                             kOverrideName,
-                             kSpuSetCommonAttr,
-                             kSpuCommonAttr,
-                             kSpuCommonCdVolumeMask,
-                             c->r[6],
-                             c->r[7]);
-      return;
-    }
-    case 2: {
-      c->r[2] = pad & kPadLeftRightCross;
-      if (c->r[2] == 0u) {
-        return;
-      }
-      playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-      const std::uint32_t mono = 1u - c->mem_r32(kAudioMono);
-      c->mem_w32(kAudioMono, mono);
-      if (mono == 0u) {
-        c->mem_w8(kCdMixVolume + 2u, kStereoLevel);
-        c->mem_w8(kCdMixVolume, kStereoLevel);
-        c->mem_w8(kCdMixVolume + 3u, kSilentLevel);
-        c->mem_w8(kCdMixVolume + 1u, kSilentLevel);
-      } else {
-        c->mem_w8(kCdMixVolume + 3u, kMonoLevel);
-        c->mem_w8(kCdMixVolume + 2u, kMonoLevel);
-        c->mem_w8(kCdMixVolume + 1u, kMonoLevel);
-        c->mem_w8(kCdMixVolume, kMonoLevel);
-      }
-      psx::cpu::callGuestNow(*c, kOverrideName, kCdMix, kCdMixVolume, 0u, 0x10u, 0u);
-      return;
-    }
-    case 3: {
-      if (c->mem_r32(kActAvailable) == 0u) {
-        // The row this machine cannot honour, so the cursor is pushed off it instead.
-        c->r[2] = 4u;
-        c->mem_w32(kPauseMenuCursor, 4u);
-        return;
-      }
-      c->r[2] = pad & kPadLeftRightCross;
-      if (c->r[2] == 0u) {
-        return;
-      }
-      playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-      const std::uint32_t enabled = c->mem_r32(kActEnabled);
-      c->r[3] = enabled;
-      const std::uint32_t toggled = 1u - enabled;
-      c->mem_w32(kActEnabled, toggled);
-      c->r[2] = toggled;
-      if (toggled == 0u) {
-        return;
-      }
-      c->r[2] = static_cast<std::int32_t>(c->mem_r32(kShockTicks)) <
-                        static_cast<std::int32_t>(kSettingLimit)
-                    ? 1u
-                    : 0u;
-      if (c->r[2] == 0u) {
-        return;
-      }
-      c->mem_w32(kShockTicks, kSettingLimit);
-      c->r[2] = kSettingLimit;
-      return;
-    }
-    case 4: {
-      c->r[2] = pad & kPadLeftRightCross;
-      if (c->r[2] == 0u) {
-        return;
-      }
-      playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-      c->r[3] = kPassiveCamera;
-      c->r[2] = kActiveCamera;
-      c->mem_w32(kCameraMode,
-                 c->mem_r32(kCameraMode) == kPassiveCamera ? kActiveCamera : kPassiveCamera);
-      return;
-    }
-    case 5: {
-      c->r[2] = pad & kPadCross;
-      if (c->r[2] == 0u) {
-        return;
-      }
-      playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-      c->mem_w32(kMenuScreen, 0u);
-      c->mem_w32(kPauseMenuCursor, 0u);
-      return;
-    }
-    default:
-      return;
-    }
-  }
-
   c->r[2] = pad & kPadDown;
   if (c->r[2] != 0u) {
     playMenuSound(c, menuSoundId(c, kMenuCursorSoundOffset));
@@ -452,8 +237,8 @@ void updatePauseMenuInput(Core *c) {
   c->r[3] = selected;
   if (selected == 1u) {
     playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
-    c->mem_w32(kMenuScreen, kScreenOptions);
-    c->mem_w32(kPauseMenuCursor, 0u);
+    // Retail's options screen (1); the port's menu has its rows, and the cursor waits on Options.
+    spyro::openOptions(*c);
     return;
   }
   c->r[2] = static_cast<std::int32_t>(selected) < 2 ? 1u : 0u;

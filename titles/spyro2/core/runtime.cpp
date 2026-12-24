@@ -7,12 +7,14 @@
 #include "spyro2/core/boot_facts.h"
 #include "spyro2/core/continue_menu.h"
 #include "spyro2/core/draw_section.h"
+#include "spyro2/core/game_options.h"
 #include "spyro2/core/title_state.h"
 #include "spyro2/core/warp.h"
 #include "spyro2/core/wordmark.h"
 #include "spyro2/render/hud_anchor.h"
 #include "spyro2/render/render_facts.h"
 #include "spyro2/render/title_strings.h"
+#include "spyro2_menu_skin.h"
 
 #include <lucent/log.h>
 #include <memory>
@@ -112,6 +114,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::still_picture_margins::install<kGameOverPicture, kDrawSectionFacts>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
   spyro::installHudSlide<kHudSlide>(game.core);
+  registerPauseOptions(game.core);
   spyro::installSkyWave(game.core, kSkyWave);
   spyro::installEffectSpawns(game.core, kDrawMotion.effects);
   lucent::info(
@@ -152,6 +155,14 @@ std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core & /*core*/
 void Runtime::codeLanded(Core &core, const psx::code_module::Digest &content) {
   title_strings::landed(core, content);
   continue_menu::landed(core, content);
+}
+
+std::span<const spyro::GuestOption> Runtime::guestOptions() const {
+  return gameOptions();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &spyro2_menu::skin;
 }
 
 const spyro::WadWordmark &Runtime::wordmark() const {

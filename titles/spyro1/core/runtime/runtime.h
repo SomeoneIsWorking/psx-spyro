@@ -42,6 +42,8 @@ public:
   bool autosaves() const override {
     return true;
   }
+  std::span<const spyro::GuestOption> guestOptions() const override;
+  const psx::ui::MenuSkin *menuSkin() const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

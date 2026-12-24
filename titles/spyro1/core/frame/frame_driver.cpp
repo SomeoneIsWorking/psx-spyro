@@ -94,6 +94,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t) {
   if (const std::optional<spyro::Warp::Entry> entry = warp.takeEntry()) {
     psx::cpu::callGuestNow(core, "debug-entry", entry->function, entry->argument);
   }
+  spyro::syncGameOptions(core, spyro::session(core).guestOptions);
   bool switched = false;
   while (runGuestUpdate(core)) {
     // g_StateSwitch: a load, respawn, exit or cutscene start re-placed the scene.

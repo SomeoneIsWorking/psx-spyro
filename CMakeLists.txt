@@ -76,6 +76,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/core/runtime.cpp
   game/core/title_runtime_registry.cpp
   game/core/wad_wordmark.cpp
+  game/ui/game_options.cpp
   game/render/terrain/guest_camera_builder.cpp
   game/render/terrain/guest_depth_bins.cpp
   game/render/hud/ui_anchor.cpp
@@ -89,6 +90,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/screen_fade.cpp
   titles/spyro1/core/frame/dragon_shrink.cpp
   titles/spyro1/core/frame/title_slide.cpp
+  titles/spyro1/core/game_options.cpp
   titles/spyro1/core/frame/continue_menu.cpp
   titles/spyro1/core/frame/save_screens.cpp
   titles/spyro1/core/frame/title_menu_draw.cpp
@@ -224,6 +226,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/debug_menu.cpp
   titles/spyro2/core/draw_section.cpp
   titles/spyro2/core/continue_menu.cpp
+  titles/spyro2/core/game_options.cpp
   titles/spyro2/core/save_screens.cpp
   titles/spyro2/core/title_menu_draw.cpp
   titles/spyro2/core/runtime.cpp
@@ -233,6 +236,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/render/hud_element.cpp
   titles/spyro2/render/title_strings.cpp
   titles/spyro3/core/continue_menu.cpp
+  titles/spyro3/core/game_options.cpp
   titles/spyro3/core/save_screens.cpp
   titles/spyro3/core/title_menu_draw.cpp
   titles/spyro3/core/draw_section.cpp
@@ -252,6 +256,35 @@ target_include_directories(spyro_runtime PUBLIC
   titles
   ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(spyro_runtime PUBLIC psxport)
+
+# Each game's overlay menu: the document and layout they share, the game's look, and the fonts of psxport it uses.
+function(spyro_menu_skin game title)
+  cmake_parse_arguments(PARSE_ARGV 2 MENU "MAP;VOICES" "" "FONTS")
+  set(menu ${CMAKE_SOURCE_DIR}/assets/menu)
+  set(stage ${CMAKE_BINARY_DIR}/menu/${game})
+  set(MENU_TITLE ${title})
+  set(MENU_SOUND_HELP "Music and effects.")
+  if(MENU_VOICES)
+    set(MENU_SOUND_HELP "Music, effects and voices.")
+    set(MENU_VOICES_ROW "<select-button adjust=\"title:voices\" help=\"Spoken lines.\"><key>Voices</key><value></value></select-button>")
+  endif()
+  if(MENU_MAP)
+    set(MENU_MAP_ROW "<select-button adjust=\"title:level_map\" help=\"A small map of the level while you play.\"><key>Map</key><value></value></select-button>")
+  endif()
+  configure_file(${menu}/menu.rml.in ${stage}/menu.rml @ONLY)
+  configure_file(${menu}/menu.rcss ${stage}/menu.rcss COPYONLY)
+  file(GLOB look RELATIVE ${menu}/${game} CONFIGURE_DEPENDS ${menu}/${game}/*)
+  foreach(file IN LISTS look)
+    configure_file(${menu}/${game}/${file} ${stage}/${file} COPYONLY)
+  endforeach()
+  foreach(font IN LISTS MENU_FONTS)
+    configure_file(${PSXPORT_DIR}/assets/rml/${font} ${stage}/${font} COPYONLY)
+  endforeach()
+  psxport_add_menu_skin(spyro_runtime NAME ${game} DIR ${stage})
+endfunction()
+spyro_menu_skin(spyro1 "Spyro the Dragon")
+spyro_menu_skin(spyro2 "Spyro 2" VOICES MAP FONTS Sniglet-ExtraBold.ttf Sniglet-OFL.txt)
+spyro_menu_skin(spyro3 "Spyro 3" VOICES FONTS Sniglet-ExtraBold.ttf Sniglet-OFL.txt)
 
 psxport_add_product(spyro_port
   CATALOG spyro::createCatalog
