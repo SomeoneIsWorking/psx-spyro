@@ -1,0 +1,80 @@
+# The controls of Spyro 1, 2 and 3
+
+What the player does, and why each action sits where it does on keyboard and mouse, controller and touch screen. The keys are
+`game/ui/controls.cpp`; every one can be changed in the port's menu (Esc or the game's Options, Controls). Sources: the published button lists
+(psxdatacenter: [Spyro 1](https://psxdatacenter.com/games/U/S/SCUS-94228.html), [Spyro 2](https://psxdatacenter.com/games/U/S/SCUS-94425.html),
+[Spyro 3](https://psxdatacenter.com/games/U/S/SCUS-94467.html)), what the characters of Spyro 2 and 3 tell the player (WAD.WAD), and the decomps
+(open-spyro `UpdateSpyroStateBehavior`, `SelectCameraMode`; spyro-2 `0x8001F020`, `0x800159C8`; spyro-3 `0x80013918`, `0x80050F18`).
+
+## From moment to moment
+
+Spyro runs through open levels, seen from behind. He jumps and glides between ledges, flames what is soft and charges what is armoured, and collects
+gems. There is no aiming: he flames and charges where he faces.
+
+- **All the time:** run, jump, turn the camera.
+- **In every fight, and to go fast:** charge, held for as long as he runs, and steered meanwhile. He jumps out of a charge too, so Charge and Jump
+  are down together.
+- **Often:** flame, tapped; glide, a second press of Jump in the air; in Spyro 2 and 3 the headbash (Jump, then Triangle) and the hover at the end of a glide
+  (Jump, Jump, then Triangle).
+- **Now and then:** look around from where he stands, roll (Spyro 1), pause, the inventory or Atlas.
+
+| button | Spyro 1 | Spyro 2 | Spyro 3 | held or tapped |
+|---|---|---|---|---|
+| Cross | jump, glide | the same, and paddle under water | the same; faster in the vehicles; uses a power-up | tapped, held for height |
+| Square | charge | charge, dive | charge, dive; kick, club spin, bombs, turbo | held to charge |
+| Circle | flame | flame, spit | flame, spit; kick, club, rockets, laser | tapped |
+| Triangle | look around, drop out of a glide | headbash, hover, look, aim, talk | headbash, hover, look, stomp, sniper view, tricks | tapped in the air, held to look |
+| L1, R1 | roll left, right | camera | camera behind Spyro; dodge and slide as Agent 9, Sgt. Byrd and Sparx | tapped, held to slide |
+| L2, R2 | camera | camera | camera | held |
+| all four shoulders | - | - | Sparx points at the nearest gem, once he has learnt it | held |
+| Select | inventory | gem and orb totals, for a moment | Atlas | tapped |
+| Start | pause | pause | pause | tapped |
+
+Menus use the directions, Cross (or Start) to pick and Triangle to go back.
+
+## Keyboard and mouse
+
+| action | keys | why there |
+|---|---|---|
+| Move | W A S D, arrows | |
+| Camera | mouse | |
+| Jump, Glide | Space, K | the thumb, free while the fingers steer |
+| Flame | left button, L | a tap of the hand that turns the camera |
+| Charge | Left Shift, right button, J | held with the little finger while W A S D steer and the thumb jumps |
+| Headbash, Hover, Look, Talk; in Spyro 1 Look Around, Drop | F, middle button, I | the first finger, straight after Space in the air |
+| Roll (Spyro 1), Dodge (Spyro 3), Swing Camera (Spyro 2) left, right | Q, E | beside W |
+| Swing Camera left, right (Spyro 1 and 3) | Z, C; 1, 3 | seldom needed beside the mouse |
+| Sparx: Find Gems (Spyro 3) | X | one key for four shoulders |
+| Confirm | Enter | Space confirms too: it is the same button |
+| Back | Backspace | F goes back too |
+| Inventory, Show Totals, Atlas | Tab, Right Shift | |
+| Pause | P | menus take Cross as well as Start, so Enter is Confirm |
+
+J, K, L, I and 1, 3 are where versions before had them. "Swing Camera Left" moves the camera to Spyro's left, as L2 does, so the view turns
+right.
+
+The three games share one settings file: a key set for Flame in one is Flame's in the others.
+
+## Controller
+
+The faces stay as they were: A jumps, X charges, B flames, Y looks, headbashes and hovers. **The right trigger charges and the left trigger flames as well**, so a
+player jumps out of a charge without one thumb on two buttons. The right stick is the camera, so L2 and R2's turning has no button of its own; a player who
+turns the stick camera off can put it back in the menu. The bumpers roll, dodge or swing the camera, as each game has it. In Spyro 3 pressing the
+right stick asks Sparx for the nearest gem, since the triggers no longer are L2 and R2.
+
+## Touch screen
+
+A stick stands where the left thumb lands. Dragging anywhere else turns the camera. Around the right thumb: Jump, large, Flame above it, Charge beside it, and
+the headbash (Spyro 1: look around, drop) between them. Spyro 1's rolls and Spyro 3's dodges are the two arrows at the bottom. Pause, the inventory or Atlas and the port's
+menu are small, in the top right corner.
+
+- **Charge** stays on after a tap and goes off with the next, because the thumb that would hold it has to jump. A longer press lets go with the
+  finger.
+- Spyro 2 needs no shoulder buttons: they only turn the camera. Spyro 1 and 3 do without L2 and R2 for the same reason, and Sparx's pointer is not on the
+  screen.
+- Every button can be moved, taken off and resized (Esc or the gear, Controls).
+
+## Characters and vehicles of Spyro 3
+
+Sheila, Sgt. Byrd, Bentley, Agent 9, Sparx, the skateboard, the boats and planes use the same buttons for moves of their own, so the rows name the
+commonest ("Flame, Shoot, Kick"). The layout does not change with who is being played.

@@ -51,15 +51,25 @@ different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+Play with a controller, keyboard and mouse, or a touch screen. Esc opens the port's own menu, with the picture settings and the options
 above; F11 switches full screen.
 
-| PlayStation button | Key |
-|---|---|
-| D-pad | Arrow keys or W A S D |
-| Cross, Circle, Square, Triangle | K, L, J, I |
-| L1, R1, L2, R2 | Q, E, 1, 3 |
-| Start, Select | Enter, Right Shift or Tab |
+| Action | Keyboard and mouse | Controller |
+|---|---|---|
+| Move | W A S D or arrow keys | Left stick or D-pad |
+| Camera | Mouse | Right stick |
+| Jump, glide | Space | A |
+| Charge | Left Shift or right button, held | X or right trigger |
+| Flame | Left button | B or left trigger |
+| Look around, drop out of a glide; Spyro 2 and 3: headbash and hover too | F | Y |
+| Roll (Spyro 1), swing the camera (Spyro 2), dodge (Spyro 3) | Q, E | Bumpers |
+| Swing the camera (Spyro 1 and 3) | Z, C | |
+| Ask Sparx for the nearest gem (Spyro 3) | X | Press the right stick |
+| Confirm, back | Enter, Backspace | A, Y |
+| Inventory, totals, Atlas | Tab | View |
+| Pause | P | Menu |
+
+Every key and button can be changed in the menu, under Controls. A touch screen gets buttons of its own at the first touch, and they can be moved.
 
 ## Screenshots
 

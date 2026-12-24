@@ -6,6 +6,7 @@
 #include "game_runtime.h"
 #include "guest_code_module.h"
 #include "guest_widescreen_projection.h"
+#include "ui/controls.h"
 #include "ui/game_options.h"
 
 #include <cstdint>
@@ -49,6 +50,15 @@ public:
   virtual void codeLanded(Core &core, const psx::code_module::Digest &content) {
     (void)core;
     (void)content;
+  }
+
+  // The title's keys, controller and touch buttons (docs/controls.md).
+  virtual controls::Controls controls() const = 0;
+  psx::input::KeyLayout keyLayout() const final {
+    return controls().keys;
+  }
+  psx::input::TouchLayout touchLayout() const final {
+    return controls().touch;
   }
 
   // The game's own options, which its frame driver keeps at the player's settings before each

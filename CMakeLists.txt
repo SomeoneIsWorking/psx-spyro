@@ -76,6 +76,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/core/runtime.cpp
   game/core/title_runtime_registry.cpp
   game/core/wad_wordmark.cpp
+  game/ui/controls.cpp
   game/ui/game_options.cpp
   game/render/terrain/guest_camera_builder.cpp
   game/render/terrain/guest_depth_bins.cpp

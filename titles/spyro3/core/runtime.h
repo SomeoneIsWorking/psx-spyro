@@ -36,6 +36,9 @@ public:
     return true;
   }
   std::span<const spyro::GuestOption> guestOptions() const override;
+  spyro::controls::Controls controls() const override {
+    return spyro::controls::spyro3();
+  }
   const psx::ui::MenuSkin *menuSkin() const override;
 
 protected:

@@ -93,6 +93,11 @@ select-button:focus value {
 	decorator: image(arrow-left contain left center), image(arrow-right contain right center);
 }
 
+/* The long names and key lists of the Controls page beside each other. */
+#key_bindings select-button {
+	font-size: 0.8em;
+}
+
 /* A page of plain choices, centred as the pause panel's are. */
 pane.list select-button {
 	width: 62vh;
