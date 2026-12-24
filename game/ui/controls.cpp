@@ -133,7 +133,7 @@ constexpr TouchButton kTouchJump{
 constexpr TouchButton kTouchFlame{
     "flame", "flame", kButtonCircle, TouchCorner::BottomRight, 0.8F, 3.05F, 1.15F};
 constexpr TouchButton kTouchCharge{
-    "charge", "turbo", kButtonSquare, TouchCorner::BottomRight, 2.7F, 1.2F, 1.15F, true, true};
+    "charge", "charge", kButtonSquare, TouchCorner::BottomRight, 2.7F, 1.2F, 1.15F, true, true};
 constexpr TouchButton kTouchPause{
     "pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F};
 
