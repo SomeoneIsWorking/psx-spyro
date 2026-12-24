@@ -93,6 +93,11 @@ In v0.3.4, the current release:
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
 
+## Thanks
+
+For their bug reports: [ToonKillerLeandro](https://github.com/ToonKillerLeandro) (the missing music in Spyro 2) and
+[J-McFc](https://github.com/J-McFc) (the setup screen's font error on Windows).
+
 ## For developers
 
 The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
