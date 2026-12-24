@@ -54,6 +54,9 @@ public:
 
   // The title's keys, controller and touch buttons (docs/controls.md).
   virtual controls::Controls controls() const = 0;
+  bool quickSaves() const final {
+    return true;
+  }
   psx::input::KeyLayout keyLayout() const final {
     return controls().keys;
   }

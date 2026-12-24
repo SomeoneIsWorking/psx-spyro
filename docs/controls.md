@@ -49,6 +49,7 @@ Menus use the directions, Cross (or Start) to pick and Triangle to go back.
 | Back | Backspace | F goes back too |
 | Inventory, Show Totals, Atlas | Tab, Right Shift | |
 | Pause | P | menus take Cross as well as Start, so Enter is Confirm |
+| Quick Save, Quick Load | F5, F9 | the usual two keys, away from the hand that plays |
 | Speed Up | the key left of 1 | held, or on and off if the options say so; Tab is taken |
 
 J, K, L, I and 1, 3 are where versions before had them. "Swing Camera Left" moves the camera to Spyro's left, as L2 does, so the view turns

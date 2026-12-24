@@ -54,6 +54,11 @@ public:
   // 0116).
   std::uint64_t inputPhase(Core &core) const override;
   psx::state::NativeStatePort *nativeState(Core &core) const override;
+  // Not on the pause and inventory screens: the sides of their grey picture are in no state.
+  bool quickSaveReady(Core &core) const override;
+  bool quickLoadReady(Core &) const override {
+    return true;
+  }
 
 protected:
   std::unique_ptr<spyro::Warp> createWarp() const override;

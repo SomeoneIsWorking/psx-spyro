@@ -18,6 +18,7 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Continue.** The title menu starts with Continue, which loads your newest save. Your saves are a list, with no memory
   card screens.
+- **Quick save and quick load** with F5 and F9, apart from the game's own saves.
 - **Infinite lives,** if you want them: a death takes no life. Off until you turn it on in the port's menu.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
 - **Options:** the game's own Options opens one menu with the picture settings and the game's settings. More grass on the
@@ -68,6 +69,8 @@ above; F11 switches full screen.
 | Confirm, back | Enter, Backspace | A, Y |
 | Inventory, totals, Atlas | Tab | View |
 | Pause | P | Menu |
+| Quick save, quick load | F5, F9 | None until you set one |
+| Speed the game up, held | Key left of 1 | None until you set one |
 
 Every key and button can be changed in the menu, under Controls. A touch screen gets buttons of its own at the first touch, and they can be moved.
 
@@ -92,13 +95,14 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.3.4, the current release:
+In v0.4.0, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
 - In Spyro the Dragon, the frame rate can drop, Stone Hill most of all. The flicker at Stone Hill's portal is fixed;
   other portals may still flicker.
 - On a Steam Deck, one player reported a black screen when choosing a game. It is not confirmed.
+- The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an

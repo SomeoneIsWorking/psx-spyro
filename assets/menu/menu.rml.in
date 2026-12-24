@@ -20,7 +20,7 @@
 				<select-button open="world" help="Grass, shadows and picture packs."><key>World</key></select-button>
 				<select-button open="controls" help="The camera, the mouse and touch controls."><key>Controls</key></select-button>
 				<select-button open="gameplay" help="How the game itself plays."><key>Gameplay</key></select-button>
-				<select-button open="saves" help="Go back to one of the last saves."><key>Saves</key></select-button>
+				<select-button open="saves" help="Quick saves, and backups of the last saves."><key>Saves</key></select-button>
 				<select-button open="more" help="Another game, debug tools, and about this build."><key>More</key></select-button>
 				<select-button action="quit" help="Closes the game. Anything since the last save is lost."><key>Quit</key></select-button>
 			</pane>
@@ -61,6 +61,8 @@
 				<select-button adjust="title:camera_invert_x" help="The stick turns the camera the other way."><key>Flip left and right</key><value></value></select-button>
 				<select-button adjust="title:camera_invert_y" help="The stick tilts the camera the other way."><key>Flip up and down</key><value></value></select-button>
 				<select-button open="mouse" help="Turn and tilt the camera with the mouse."><key>Mouse</key></select-button>
+				<select-button adjust="title:speed_up" help="How much faster the game runs with the Speed Up key."><key>Speed up</key><value></value></select-button>
+				<select-button adjust="title:speed_up_switch" help="Hold the Speed Up key, or press it to turn it on and off."><key>Speed up key</key><value></value></select-button>
 				<select-button toggle="touch_controls" help="Shows buttons on a touch screen."><key>Touch controls</key><value></value></select-button>
 				<div id="key_bindings"></div>
 			</pane>
@@ -79,6 +81,10 @@
 			</pane>
 
 			<pane id="saves" title="Saves" class="list">
+				<select-button action="quick_save" help="Keeps this very moment. Your saves in the game stay as they are."><key>Quick save</key></select-button>
+				<select-button action="quick_load" help="Goes back to the last quick save."><key>Quick load</key></select-button>
+				<select-button action="quick_load_older" help="Goes back to the quick save before the last."><key>Load older quick save</key></select-button>
+				<select-button action="quick_load_undo" help="Goes back to the moment before the last quick load."><key>Undo quick load</key></select-button>
 				<select-button action="restore_autosave_1" help="Loads the save before the newest one."><key>Last backup</key></select-button>
 				<select-button action="restore_autosave_2" help="Loads the save two before the newest one."><key>Older backup</key></select-button>
 				<select-button action="restore_autosave_3" help="Loads the oldest save that is kept."><key>Oldest backup</key></select-button>

@@ -16,4 +16,6 @@ psxport plan 0282, for Spyro 1, 2 and 3. `docs/controls.md` is the page: what th
   pictures.
 - Touch, after the user saw it (2026-12-24): fewer buttons, no arrows, and nothing over the game's own display. The rolls and dodges are off until the player adds
   them; the gem counter stays at the top left edge, and every other gauge keeps its 4:3 place while the touch controls show (`game/render/hud/ui_anchor.*`,
-  `psx::present::hudMargins`). Seen at 20:9 in Spyro 1 with all three counters and a flight's clock.
+  `psx::present::hudMargins`). Seen at 20:9 with the counters of Spyro 1 and 2, a flight's clock in each, Spyro 2's level map
+  and Spyro 3's Sparx health bar.
+- Quick saves and the speed-up key (psxport plan 0288) are project-state S045.

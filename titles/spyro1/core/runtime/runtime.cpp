@@ -24,6 +24,7 @@
 #include "spyro1/core/frame/native_draw_setup.h"
 #include "spyro1/core/frame/wordmark.h"
 #include "spyro1/core/game_options.h"
+#include "spyro1/core/guest_globals.h"
 #include "spyro1/core/hud/native_hud_collectables.h"
 #include "spyro1/core/hud/native_pause_menu.h"
 #include "spyro1/core/hud/native_pixel_fade.h"
@@ -238,6 +239,10 @@ std::uint64_t Runtime::inputPhase(Core &core) const {
 
 psx::state::NativeStatePort *Runtime::nativeState(Core &core) const {
   return &core.game->frameDriverAs<FrameDriver>();
+}
+
+bool Runtime::quickSaveReady(Core &core) const {
+  return !guest::menuDraw(core.mem_r32(guest::kGamestate));
 }
 
 std::unique_ptr<spyro::Warp> Runtime::createWarp() const {
