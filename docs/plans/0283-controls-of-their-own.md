@@ -14,3 +14,6 @@ psxport plan 0282, for Spyro 1, 2 and 3. `docs/controls.md` is the page: what th
 - The mouse camera was there already (plan 0252), with inversion settings of its own.
 - Prompts: the 2D font of Spyro 2 and 3 already draws the button pictures as the key or button that is set (`game/render/text_font.h`). Spyro 1 has no button
   pictures.
+- Touch, after the user saw it (2026-12-24): fewer buttons, no arrows, and nothing over the game's own display. The rolls and dodges are off until the player adds
+  them; the gem counter stays at the top left edge, and every other gauge keeps its 4:3 place while the touch controls show (`game/render/hud/ui_anchor.*`,
+  `psx::present::hudMargins`). Seen at 20:9 in Spyro 1 with all three counters and a flight's clock.

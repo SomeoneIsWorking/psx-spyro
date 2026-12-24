@@ -131,7 +131,7 @@ constexpr std::array kSpyro3Keys{
 constexpr TouchButton kTouchJump{
     "jump", "jump", kButtonCross, TouchCorner::BottomRight, 1.1F, 1.5F, 1.5F};
 constexpr TouchButton kTouchFlame{
-    "flame", "fire", kButtonCircle, TouchCorner::BottomRight, 0.8F, 3.05F, 1.15F};
+    "flame", "flame", kButtonCircle, TouchCorner::BottomRight, 0.8F, 3.05F, 1.15F};
 constexpr TouchButton kTouchCharge{
     "charge", "turbo", kButtonSquare, TouchCorner::BottomRight, 2.7F, 1.2F, 1.15F, true, true};
 constexpr TouchButton kTouchPause{
@@ -143,33 +143,37 @@ constexpr TouchButton touchLook(const char *icon) {
 constexpr TouchButton touchInfo(const char *icon) {
   return {"info", icon, kButtonSelect, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F};
 }
-// The two shoulders of a move to the side, a pair in the order of their directions.
-constexpr TouchButton touchSide(const char *id, const char *icon, std::uint16_t button, float x) {
-  return {id, icon, button, TouchCorner::BottomRight, x, 0.55F, 0.9F};
+
+// A move to the side, by a shoulder. Nobody needs it to play, so it waits under Move Touch Buttons.
+constexpr TouchButton touchSide(const char *id, std::uint16_t button, float x) {
+  return {.id = id,
+          .icon = "roll",
+          .button = button,
+          .corner = TouchCorner::BottomRight,
+          .x = x,
+          .y = 0.55F,
+          .size = 0.9F,
+          .spare = true};
 }
 
-constexpr std::array kSpyro1Touch{
-    kTouchJump,
-    kTouchFlame,
-    kTouchCharge,
-    touchLook("view"),
-    touchSide("roll_left", "direction_left", kButtonL1, 4.95F),
-    touchSide("roll_right", "direction_right", kButtonR1, 3.95F),
-    kTouchPause,
-    touchInfo("bag"),
-};
+constexpr std::array kSpyro1Touch{kTouchJump,
+                                  kTouchFlame,
+                                  kTouchCharge,
+                                  touchLook("view"),
+                                  kTouchPause,
+                                  touchInfo("bag"),
+                                  touchSide("roll_left", kButtonL1, 4.95F),
+                                  touchSide("roll_right", kButtonR1, 3.95F)};
 constexpr std::array kSpyro2Touch{
     kTouchJump, kTouchFlame, kTouchCharge, touchLook("smash"), kTouchPause, touchInfo("bag")};
-constexpr std::array kSpyro3Touch{
-    kTouchJump,
-    kTouchFlame,
-    kTouchCharge,
-    touchLook("smash"),
-    touchSide("dodge_left", "direction_left", kButtonL1, 4.95F),
-    touchSide("dodge_right", "direction_right", kButtonR1, 3.95F),
-    kTouchPause,
-    touchInfo("map"),
-};
+constexpr std::array kSpyro3Touch{kTouchJump,
+                                  kTouchFlame,
+                                  kTouchCharge,
+                                  touchLook("smash"),
+                                  kTouchPause,
+                                  touchInfo("map"),
+                                  touchSide("dodge_left", kButtonL1, 4.95F),
+                                  touchSide("dodge_right", kButtonR1, 3.95F)};
 
 } // namespace
 

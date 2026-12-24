@@ -23,7 +23,7 @@ std::uint32_t widgetAt(std::size_t slot) {
   return kFirstWidget + static_cast<std::uint32_t>(slot) * kWidgetBytes;
 }
 
-// The slot's x is its first halfword.
+// The slot's x is its first halfword and its y the next.
 void moveWidget(Core &core, std::uint32_t widget, std::int32_t columns) {
   if (columns != 0) {
     core.mem_w16(widget, static_cast<std::uint16_t>(core.mem_r16(widget) + columns));
@@ -50,9 +50,11 @@ void drawPass(Core &core) {
   for (std::size_t slot = 0; slot < kWidgetCount; ++slot) {
     const std::uint32_t widget = widgetAt(slot);
     if (core.mem_r32(widget + kDrawer) != 0) {
-      moved[slot] = spyro::ui_anchor::correction(core,
-                                                 {.name = "hud-widget", .index = slot},
-                                                 widgetAnchor(core.mem_r8(widget + kPlacement)));
+      moved[slot] = spyro::ui_anchor::correction(
+          core,
+          {.name = "hud-widget", .index = slot},
+          widgetAnchor(core.mem_r8(widget + kPlacement),
+                       static_cast<std::int16_t>(core.mem_r16(widget + 2u))));
       moveWidget(core, widget, moved[slot]);
     }
   }

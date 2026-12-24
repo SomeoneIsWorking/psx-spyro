@@ -26,9 +26,9 @@ inline constexpr std::uint32_t kHudPass = 0x80029E48u;
 inline constexpr std::uint32_t kIconEmitter = 0x800289C8u;
 inline constexpr std::uint32_t kValueEmitter = 0x800291B8u;
 
-constexpr spyro::ui_anchor::Anchor widgetAnchor(std::uint8_t placement) {
+constexpr spyro::ui_anchor::Anchor widgetAnchor(std::uint8_t placement, std::int16_t y) {
   if ((placement & 4u) != 0) {
-    return spyro::ui_anchor::Anchor::LeftEdge;
+    return spyro::ui_anchor::leftAt(y);
   }
   if ((placement & 8u) != 0) {
     return spyro::ui_anchor::Anchor::RightEdge;

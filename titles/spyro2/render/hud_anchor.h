@@ -45,8 +45,8 @@ inline constexpr std::array<std::uint32_t, 5> kMeterEmitterReturns = {
 // The first x of the elements at the right.
 inline constexpr std::int32_t kRightSide = 0x148;
 
-constexpr spyro::ui_anchor::Anchor sideOf(std::int32_t x) {
-  return x < kRightSide ? spyro::ui_anchor::Anchor::LeftEdge : spyro::ui_anchor::Anchor::RightEdge;
+constexpr spyro::ui_anchor::Anchor sideOf(std::int32_t x, std::int32_t y) {
+  return x < kRightSide ? spyro::ui_anchor::leftAt(y) : spyro::ui_anchor::Anchor::RightEdge;
 }
 
 // Whether the HUD pass is running: overlay code draws menus and result screens through the same

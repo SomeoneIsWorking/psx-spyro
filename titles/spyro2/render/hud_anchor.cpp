@@ -29,25 +29,29 @@ bool fromLevelMap(std::uint32_t returnAddress) {
   return returnAddress >= kLevelMap && returnAddress < kLevelMapEnd;
 }
 
-// The side of what the level's HUD draws at `x` from a call returning to `returnAddress`; nullopt
-// for a call from a resident drawer, whose x is already moved, and for one outside the HUD pass.
-std::optional<Anchor> levelAnchor(Core &core, std::uint32_t returnAddress, std::int32_t x) {
+// The side of what the level's HUD draws at (x, y) from a call returning to `returnAddress`;
+// nullopt for a call from a resident drawer, whose x is already moved, and for one outside the HUD
+// pass.
+std::optional<Anchor>
+levelAnchor(Core &core, std::uint32_t returnAddress, std::int32_t x, std::int32_t y) {
   if (!passState(core).running()) {
     return std::nullopt;
   }
   if (fromLevelMap(returnAddress)) {
     return Anchor::LeftEdge;
   }
-  return returnAddress >= kOverlayCode ? std::optional(sideOf(x)) : std::nullopt;
+  return returnAddress >= kOverlayCode ? std::optional(sideOf(x, y)) : std::nullopt;
 }
 
-// A drawer that lays a whole element out from the x in argument register `XArgument`.
+// A drawer that lays a whole element out from the x in argument register `XArgument` and the y in
+// the next.
 template <std::uint32_t Drawer, std::uint32_t XArgument> void elementDrawer(Core *core) {
   if (passState(*core).running()) {
-    spyro::ui_anchor::shiftArgument(*core,
-                                    XArgument,
-                                    {.name = "hud-element", .index = Drawer},
-                                    sideOf(signedOf(core->r[XArgument])));
+    spyro::ui_anchor::shiftArgument(
+        *core,
+        XArgument,
+        {.name = "hud-element", .index = Drawer},
+        sideOf(signedOf(core->r[XArgument]), signedOf(core->r[XArgument + 1])));
   }
   (void)psx::cpu::callOriginalOrPropagate(*core, Drawer);
 }
@@ -60,7 +64,7 @@ void spriteEmitter(Core *core) {
       std::ranges::find(kMeterEmitterReturns, returnAddress) != kMeterEmitterReturns.end();
   const std::optional<Anchor> anchor =
       meter ? std::optional(Anchor::RightEdge)
-            : levelAnchor(*core, returnAddress, signedOf(core->r[5]));
+            : levelAnchor(*core, returnAddress, signedOf(core->r[5]), signedOf(core->r[6]));
   if (anchor) {
     spyro::ui_anchor::shiftArgument(
         *core, 5, {.name = "hud-sprite", .index = returnAddress}, *anchor);
@@ -73,7 +77,8 @@ void spriteEmitter(Core *core) {
 // FUN_8004D2D8(x0, x1, y0, y1).
 void box(Core *core) {
   const std::uint32_t returnAddress = core->r[31];
-  if (const auto anchor = levelAnchor(*core, returnAddress, signedOf(core->r[4]))) {
+  if (const auto anchor =
+          levelAnchor(*core, returnAddress, signedOf(core->r[4]), signedOf(core->r[6]))) {
     const spyro::ui_anchor::Element element{.name = "hud-box", .index = returnAddress};
     spyro::ui_anchor::shiftArgument(*core, 4, element, *anchor);
     spyro::ui_anchor::shiftArgument(*core, 5, element, *anchor);
@@ -111,10 +116,11 @@ void placePacket(Core &core, std::uint32_t packet) {
     return;
   }
   const std::uint32_t returnAddress = core.r[31];
-  const auto xAt = [&](std::uint32_t at) {
+  const auto halfAt = [&](std::uint32_t at) {
     return static_cast<std::int16_t>(core.mem_r16(packet + at));
   };
-  const std::optional<Anchor> anchor = levelAnchor(core, returnAddress, xAt(corners.front()));
+  const std::optional<Anchor> anchor =
+      levelAnchor(core, returnAddress, halfAt(corners.front()), halfAt(corners.front() + 2u));
   if (!anchor) {
     return;
   }
@@ -124,7 +130,7 @@ void placePacket(Core &core, std::uint32_t packet) {
     return;
   }
   for (const std::uint32_t at : corners) {
-    core.mem_w16(packet + at, static_cast<std::uint16_t>(xAt(at) + shift));
+    core.mem_w16(packet + at, static_cast<std::uint16_t>(halfAt(at) + shift));
   }
 }
 

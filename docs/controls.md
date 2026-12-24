@@ -49,6 +49,7 @@ Menus use the directions, Cross (or Start) to pick and Triangle to go back.
 | Back | Backspace | F goes back too |
 | Inventory, Show Totals, Atlas | Tab, Right Shift | |
 | Pause | P | menus take Cross as well as Start, so Enter is Confirm |
+| Speed Up | the key left of 1 | held, or on and off if the options say so; Tab is taken |
 
 J, K, L, I and 1, 3 are where versions before had them. "Swing Camera Left" moves the camera to Spyro's left, as L2 does, so the view turns
 right.
@@ -65,14 +66,15 @@ right stick asks Sparx for the nearest gem, since the triggers no longer are L2 
 ## Touch screen
 
 A stick stands where the left thumb lands. Dragging anywhere else turns the camera. Around the right thumb: Jump, large, Flame above it, Charge beside it, and
-the headbash (Spyro 1: look around, drop) between them. Spyro 1's rolls and Spyro 3's dodges are the two arrows at the bottom. Pause, the inventory or Atlas and the port's
-menu are small, in the top right corner.
+the headbash (Spyro 1: look around, drop) between them. Pause and the inventory or Atlas are small, in the top right corner. The pause menu's Options is
+the port's menu.
 
+- Spyro 1's two rolls and Spyro 3's two dodges are off, since neither is needed; the player adds them under Move Touch Buttons.
+- While the touch controls show, the counters at the top left stay at the edge and the others keep their 4:3 place, clear of the stick and the buttons.
 - **Charge** stays on after a tap and goes off with the next, because the thumb that would hold it has to jump. A longer press lets go with the
   finger.
-- Spyro 2 needs no shoulder buttons: they only turn the camera. Spyro 1 and 3 do without L2 and R2 for the same reason, and Sparx's pointer is not on the
-  screen.
-- Every button can be moved, taken off and resized (Esc or the gear, Controls).
+- L2, R2 and Sparx's pointer (Spyro 3) are not on the screen: the drag is the camera.
+- Every button can be moved, taken off and resized (Options, Controls).
 
 ## Characters and vehicles of Spyro 3
 
