@@ -3,8 +3,8 @@
 Play *Spyro the Dragon*, *Spyro 2: Ripto's Rage!* and *Spyro: Year of the Dragon* on your PC, from your own
 PlayStation discs. One program holds all three and asks which one to play.
 
-[![Watch the trailer](docs/media/trailer.jpg)](https://youtu.be/yGBKGBcznjI)
-*[Watch the trailer](https://youtu.be/yGBKGBcznjI) (43 seconds), or its [upright version](https://youtube.com/shorts/HpQoVFXLNpM) for phones.*
+[![Watch the trailer](docs/media/trailer.jpg)](https://youtu.be/ghgdL45asRQ)
+*[Watch the trailer](https://youtu.be/ghgdL45asRQ) (42 seconds), or its [upright version](https://youtube.com/shorts/JevXuu9wmIE) for phones.*
 
 ![Spyro the Dragon: original 4:3 beside 16:9 widescreen](docs/media/spyro1-widescreen.jpg)
 *Spyro the Dragon: the original 4:3 on the left, 16:9 on the right.*

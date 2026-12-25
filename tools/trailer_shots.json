@@ -1,7 +1,7 @@
 {
  "music": "scratch/film/music.wav",
- "music_from": 0,
- "bpm": 116,
+ "music_from": 11.69,
+ "bpm": 120,
  "music_db": -3,
  "sfx_db": -13,
  "shots": [
@@ -11,8 +11,8 @@
    "frame": 0,
    "beats": 6,
    "caption": "Widescreen",
-   "zoom": 1.14,
-   "pzoom": 1.14,
+   "zoom": 1.0,
+   "pzoom": 1.0,
    "wipe": {
     "src": "scratch/film/takes/wide2.mov",
     "from": 30,
@@ -26,8 +26,8 @@
    "frame": 0,
    "beats": 6,
    "caption": "Widescreen",
-   "zoom": 1.14,
-   "pzoom": 1.14,
+   "zoom": 1.0,
+   "pzoom": 1.0,
    "wipe": {
     "src": "scratch/film/takes/wide1.mov",
     "from": 55,
@@ -41,8 +41,8 @@
    "frame": 0,
    "beats": 7,
    "caption": "60 fps",
-   "zoom": 1.14,
-   "pzoom": 1.14,
+   "zoom": 1.0,
+   "pzoom": 1.0,
    "panels": [
     {
      "src": "scratch/film/takes/fps-30.mov",
@@ -62,8 +62,8 @@
    "frame": 40,
    "beats": 7,
    "caption": "Free camera",
-   "zoom": 1.14,
-   "pzoom": 1.14
+   "zoom": 1.0,
+   "pzoom": 1.0
   },
   {
    "name": "grass",
@@ -71,8 +71,8 @@
    "frame": 0,
    "beats": 8,
    "caption": "More grass, real shadows",
-   "zoom": 1.14,
-   "pzoom": 1.14,
+   "zoom": 1.0,
+   "pzoom": 1.0,
    "wipe": {
     "src": "scratch/film/takes/grass-on.mov",
     "from": 40,
@@ -85,8 +85,8 @@
    "frame": 0,
    "beats": 6,
    "caption": "Sharper 3D",
-   "zoom": 1.9,
-   "pzoom": 1.14,
+   "zoom": 1.67,
+   "pzoom": 1.0,
    "panels": [
     {
      "src": "scratch/film/takes/sharp-original.mov",
@@ -162,8 +162,8 @@
    "frame": 10,
    "beats": 5,
    "caption": "Triple speed when you want it",
-   "zoom": 1.14,
-   "pzoom": 1.14
+   "zoom": 1.0,
+   "pzoom": 1.0
   }
  ],
  "caption": {
