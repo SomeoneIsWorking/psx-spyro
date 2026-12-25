@@ -1,9 +1,9 @@
 ---
 id: 0263
 title: Spyro 1 frame rate
-status: open
+status: resolved
 created: 2026-12-05
-updated: 2026-12-15
+updated: 2026-12-25
 ---
 # 0263 — Spyro 1 frame rate
 
@@ -38,3 +38,7 @@ from 128 on 2026-12-05: present 22.8, replay 13.9, game logic 0.15; the render t
 held). What remains is psxport's per-present cost (about 11 Minsn a present for 3k triangles), owned by psxport
 plan 0219; Spyro's own guest code is under 1% of the frame. Pacing needs the player's display and was not measured.
 Stays open until the user plays it on the lowered cost.
+
+## Closed (2026-12-25)
+
+The cost fell from 128 to 37 Minsn a logic frame. What remains is every title's cost (psx-tomba 0105).

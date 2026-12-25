@@ -1,9 +1,9 @@
 ---
 id: 0248
 title: Spyro 2 and 3 loading pictures, the new-game card among them, end only on their own count
-status: open
+status: wontfix
 created: 2026-11-12
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 # 0248 — Spyro 2 and 3 loading pictures, the new-game card among them, end only on their own count
 
@@ -167,3 +167,7 @@ Measured 2026-11-12 (each buffer's mean colour and the shown picture per step, `
 ## Transcripts (2026-12-05)
 
 The transcripts show only agent passes on this issue; the user has not said whether the level pictures or story cards still hold. Stays open.
+
+## Closed (2026-12-25)
+
+What is left is the game's own short fade or picture. Those play as retail plays them (user, 2026-12-16).

@@ -1,9 +1,9 @@
 ---
 id: 0254
 title: "Spyro 3: an isolated 33.5 ms present stall, and the outline fields built when the Atlas opens"
-status: open
+status: resolved
 created: 2026-11-14
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 # 0254 — Spyro 3: an isolated 33.5 ms present stall, and the outline fields built when the Atlas opens
 
@@ -57,3 +57,7 @@ draws p50 1119 max 2296.
 ## Transcripts (2026-12-05)
 
 The transcripts show the Atlas field build fixed (psxport `6e9eeb74`, on psxport main) and nothing further on the isolated stall. Stays open.
+
+## Closed (2026-12-25)
+
+The late present at the Atlas is fixed (psxport 6e9eeb74); the single stall never came back in four runs.

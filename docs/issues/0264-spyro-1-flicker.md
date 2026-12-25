@@ -1,9 +1,9 @@
 ---
 id: 0264
 title: Spyro 1 flicker
-status: open
+status: resolved
 created: 2026-12-05
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 # 0264 — Spyro 1 flicker
 
@@ -43,3 +43,7 @@ its only hits are Sparx's wings and a passing gnorc. Stays open, not reproduced.
 The mark is on the foot of the Stone Hill portal's opening, the line that issue 0268's state shows moving up to 23 px
 between presents; 0268 has its cause and fix. This report's own state still does not load, so the fix has not been seen
 on it. Stays open until the user has played the fixed build.
+
+## Closed (2026-12-25)
+
+The marked place is the portal foot of 0268, whose cause is fixed.

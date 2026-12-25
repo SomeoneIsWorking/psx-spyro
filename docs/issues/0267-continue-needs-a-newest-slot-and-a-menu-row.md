@@ -1,9 +1,9 @@
 ---
 id: 0267
 title: "Continue (G008): a newest-slot stamp, a Continue row in each title's save-select menu, saves into CardAutosave"
-status: open
+status: resolved
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 # 0267 — Continue (G008)
 
@@ -90,3 +90,7 @@ Boot overlay (WAD 0x23000 at 0x800742D0), `titles/spyro3/core/continue_menu.*`, 
 Proof: New Game on a fresh card (slot 0), reboot, New Game again (slot 1), warp to Sunny Villa (the loading
 autosave wrote slot 1 and was kept). The header named slot 1. On reboot Continue showed under the options with
 slot 1's panel lit; Cross landed in level 11 with the session slot 1 (the first used slot is 0).
+
+## Closed (2026-12-25)
+
+Built in all three games; the menu's layout is plan 0277's.

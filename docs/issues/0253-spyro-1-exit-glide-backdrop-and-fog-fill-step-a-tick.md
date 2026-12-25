@@ -1,9 +1,9 @@
 ---
 id: 0253
 title: "Spyro 1's exit glide: backdrop darkening steps a tick"
-status: open
+status: wontfix
 created: 2026-11-14
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 # 0253 — Spyro 1's exit glide: backdrop darkening steps a tick
 
@@ -30,3 +30,7 @@ to 1491 of that run.
 ## Transcripts (2026-12-05)
 
 The transcripts show only the agent passes that wrote this file; no user word on the exit glide. Stays open.
+
+## Closed (2026-12-25)
+
+Only pass 0 is left: a palette shift by whole entries has no in-between value.

@@ -1,9 +1,9 @@
 ---
 id: 0249
 title: Spyro 1's loading picture lasts its own fade and stage cadence
-status: open
+status: wontfix
 created: 2026-11-12
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 # 0249 — Spyro 1's loading picture lasts its own fade and stage cadence
 
@@ -87,3 +87,7 @@ frames instead of 19). Paced (`paced_press.log`, `paced_nopress.log`): `warp` ch
 ## Transcripts (2026-12-05)
 
 The transcripts show only agent passes on this issue; no user word on it since. Stays open.
+
+## Closed (2026-12-25)
+
+What is left is the game's own short fade or picture. Those play as retail plays them (user, 2026-12-16).
