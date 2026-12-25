@@ -13,6 +13,7 @@
 #include "render/field/guest_moby_visibility.h"
 #include "render/field/guest_render_globals.h"
 #include "render/field/guest_sky_drawer.h"
+#include "render/field/roomiest_pool.h"
 #include "render/field/spyro_drawer_depth.h"
 #include "render/overlay_pair.h"
 #include "render/packet_layers.h"
@@ -106,6 +107,7 @@ template <const EngineRenderFacts &facts>
 inline constexpr guest_terrain::EngineTerrainImage kTerrainImage{facts.terrain, facts.globals};
 
 template <const EngineRenderFacts &facts> void drawTerrain(Core *core) {
+  const RoomiestPool pool(*core, facts.globals);
   guest_terrain::draw(*core, kTerrainImage<facts>);
 }
 
@@ -114,6 +116,7 @@ template <const EngineRenderFacts &facts> void drawSky(Core *core) {
   if (core->shadowScenes.lighting()) {
     return;
   }
+  const RoomiestPool pool(*core, facts.globals);
   guest_sky::draw(*core, facts.sky, facts.terrain, facts.globals);
 }
 

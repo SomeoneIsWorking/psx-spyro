@@ -81,20 +81,22 @@ inline constexpr std::uint32_t kGamestateTitleScreen = 13u;                     
 inline constexpr std::uint32_t kGamestatePauseMenu = 2u;                         // GS_PauseMenu
 inline constexpr std::uint32_t kGamestateInventoryMenu = 3u;                     // GS_InventoryMenu
 inline constexpr std::uint32_t kGamestateOldDragon = 6u;                         // GS_OldDragon
-inline constexpr std::uint32_t kGamestatePlaying = 0u;                           // GS_Playing
-inline constexpr std::uint32_t kGamestateFlightResults = 7u;                     // GS_FlightResults
-inline constexpr std::uint32_t kGamestateDragon = 8u;                            // GS_Dragon
-inline constexpr std::uint32_t kGamestateFairy = 11u;                            // GS_Fairy
-inline constexpr std::uint32_t kGamestateBalloonist = 12u;                       // GS_Balloonist
-inline constexpr std::uint32_t kGamestateCutscene = 14u;                         // GS_Cutscene
-inline constexpr std::uint32_t kGamestateCredits = 15u;                          // GS_Credits
-inline constexpr std::uint32_t kTitleModeInit = 0u;                              // TSM_Init
-inline constexpr std::uint32_t kTitleModeLoading = 2u;                           // TSM_Loading
-inline constexpr std::uint32_t kTitleModeDemo = 3u;                              // TSM_Demo
-inline constexpr std::uint32_t kTitleStageSetup = 0u;                            // TSS_Setup
-inline constexpr std::uint32_t kTitleStageActive = 2u;                           // TSS_Active
-inline constexpr std::uint32_t kDemoTypeCutscene = 0u;                           // TSD_Cutscene
-inline constexpr std::uint32_t kDemoTypeLevel = 1u;                              // TSD_Level
+// The end of the drawn buffer's packet pool.
+inline constexpr std::uint32_t kPacketPoolEnd = 0x80075780u;
+inline constexpr std::uint32_t kGamestatePlaying = 0u;       // GS_Playing
+inline constexpr std::uint32_t kGamestateFlightResults = 7u; // GS_FlightResults
+inline constexpr std::uint32_t kGamestateDragon = 8u;        // GS_Dragon
+inline constexpr std::uint32_t kGamestateFairy = 11u;        // GS_Fairy
+inline constexpr std::uint32_t kGamestateBalloonist = 12u;   // GS_Balloonist
+inline constexpr std::uint32_t kGamestateCutscene = 14u;     // GS_Cutscene
+inline constexpr std::uint32_t kGamestateCredits = 15u;      // GS_Credits
+inline constexpr std::uint32_t kTitleModeInit = 0u;          // TSM_Init
+inline constexpr std::uint32_t kTitleModeLoading = 2u;       // TSM_Loading
+inline constexpr std::uint32_t kTitleModeDemo = 3u;          // TSM_Demo
+inline constexpr std::uint32_t kTitleStageSetup = 0u;        // TSS_Setup
+inline constexpr std::uint32_t kTitleStageActive = 2u;       // TSS_Active
+inline constexpr std::uint32_t kDemoTypeCutscene = 0u;       // TSD_Cutscene
+inline constexpr std::uint32_t kDemoTypeLevel = 1u;          // TSD_Level
 // TSM_Init sub-state 2 slides the logo in from cutscene tick 1170; 3 draws it at rest and waits
 // for input; 4 slides it out, then the borders in. Each slide is a 16-byte table indexed by
 // m_SubTick.

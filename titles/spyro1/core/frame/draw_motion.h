@@ -63,6 +63,10 @@ public:
         angles_(angles) {}
 
 private:
+  // The mesh's frame header; none while a level's data is being replaced, when the pointers name
+  // anything.
+  [[nodiscard]] std::optional<std::uint32_t> frameHeader(std::uint32_t mesh,
+                                                         std::uint32_t frame) const;
   // The class's mesh (the emitter reads both frames with frame A's counts and shifts).
   [[nodiscard]] bool sharesLayout(std::uint32_t mesh,
                                   const spyro::keyframe_blend::Pose &pose) const override;

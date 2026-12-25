@@ -178,11 +178,23 @@ void MobyMotion::finish(const Samples &samples,
   }
 }
 
+std::optional<std::uint32_t> MobyMotion::frameHeader(std::uint32_t mesh,
+                                                     std::uint32_t frame) const {
+  const std::uint32_t slot =
+      core_.mem_r32(guest::kModels + mesh * 4) + actors::mesh::kFrames + frame * 4;
+  if (!core_.isGuestStorage(slot, 4u)) {
+    return std::nullopt;
+  }
+  const std::uint32_t header = core_.mem_r32(slot);
+  return core_.isGuestStorage(header, actors::emitter::frame::kBytes) ? std::optional(header)
+                                                                      : std::nullopt;
+}
+
 std::optional<spyro::keyframe_blend::Loop> MobyMotion::loopOf(std::uint32_t mesh,
                                                               std::uint32_t animation) const {
-  const std::uint32_t header = core_.mem_r32(core_.mem_r32(guest::kModels + mesh * 4) +
-                                             actors::mesh::kFrames + animation * 4);
-  const auto frames = static_cast<std::int16_t>(core_.mem_r16(header + actors::mesh::kFrameCount));
+  const std::optional<std::uint32_t> header = frameHeader(mesh, animation);
+  const auto frames =
+      header ? static_cast<std::int16_t>(core_.mem_r16(*header + actors::mesh::kFrameCount)) : 0;
   if (frames <= 0) {
     return std::nullopt;
   }
@@ -190,16 +202,13 @@ std::optional<spyro::keyframe_blend::Loop> MobyMotion::loopOf(std::uint32_t mesh
 }
 
 bool MobyMotion::sharesLayout(std::uint32_t mesh, const spyro::keyframe_blend::Pose &pose) const {
-  const std::uint32_t model = core_.mem_r32(guest::kModels + mesh * 4);
-  const auto frame = [&](unsigned shift) {
-    return core_.mem_r32(model + actors::mesh::kFrames + ((pose.keyframes >> shift) & 0xFFu) * 4);
-  };
-  const std::uint32_t a = frame(0);
-  const std::uint32_t b = frame(8);
+  const std::optional<std::uint32_t> a = frameHeader(mesh, pose.keyframes & 0xFFu);
+  const std::optional<std::uint32_t> b = frameHeader(mesh, (pose.keyframes >> 8) & 0xFFu);
   namespace layout = actors::emitter::frame;
-  return core_.mem_r16(a + layout::kVertexCounts) == core_.mem_r16(b + layout::kVertexCounts) &&
-         core_.mem_r8(a + layout::kPositionShift) == core_.mem_r8(b + layout::kPositionShift) &&
-         core_.mem_r8(a + layout::kHalfShift) == core_.mem_r8(b + layout::kHalfShift);
+  return a && b &&
+         core_.mem_r16(*a + layout::kVertexCounts) == core_.mem_r16(*b + layout::kVertexCounts) &&
+         core_.mem_r8(*a + layout::kPositionShift) == core_.mem_r8(*b + layout::kPositionShift) &&
+         core_.mem_r8(*a + layout::kHalfShift) == core_.mem_r8(*b + layout::kHalfShift);
 }
 
 void ParticleMotion::blend(const Samples &samples, float t, std::span<std::uint32_t> out) const {

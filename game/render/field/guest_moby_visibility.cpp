@@ -33,7 +33,7 @@ constexpr std::uint32_t kRenderListEndBelow = 0x10;                             
 // Mesh header fields.
 constexpr std::uint32_t kMeshDetail = 0x02; // u16: centre shift (low), detail level (high)
 constexpr std::uint32_t kMeshOverlayDetail = 0x03;
-constexpr std::uint32_t kMeshRadius = 0x07;    // u8, x16
+constexpr std::uint32_t kMeshRadius = 0x07; // u8, x16
 constexpr std::uint32_t kMeshRadiusShift = 4;
 constexpr std::uint32_t kMeshSubSphere = 0x08; // packed i8 x, y, z and u8 radius, x8
 constexpr std::uint32_t kMeshTextures = 0x24;
@@ -71,6 +71,16 @@ MeshSlots meshSlots(Core &core, const Facts &facts, std::uint32_t meshIndex, std
 
 std::uint32_t slotMesh(Core &core, std::uint32_t slot) {
   return core.mem_r32(slot + kSlotMesh);
+}
+
+// The slot's mesh for a reader that runs outside the walk; none while a level's data is being
+// replaced, when the pointers name anything.
+std::optional<std::uint32_t> loadedSlotMesh(Core &core, std::uint32_t slot) {
+  if (!core.isGuestStorage(slot + kSlotMesh, 4u)) {
+    return std::nullopt;
+  }
+  const std::uint32_t mesh = slotMesh(core, slot);
+  return core.isGuestStorage(mesh, kMeshSlotsAnimation) ? std::optional(mesh) : std::nullopt;
 }
 
 class MobyWalk {
@@ -539,10 +549,9 @@ bool slotsShareLayout(Core &core,
   if (!slots.resident()) {
     return false;
   }
-  const auto counts = [&](std::uint32_t slot) {
-    return core.mem_r16(slotMesh(core, slot) + kMeshVertexCounts);
-  };
-  return counts(slots.slot()) == counts(slots.slotB());
+  const std::optional<std::uint32_t> a = loadedSlotMesh(core, slots.slot());
+  const std::optional<std::uint32_t> b = loadedSlotMesh(core, slots.slotB());
+  return a && b && core.mem_r16(*a + kMeshVertexCounts) == core.mem_r16(*b + kMeshVertexCounts);
 }
 
 std::optional<keyframe_blend::Loop>
@@ -551,7 +560,8 @@ animationLoop(Core &core, const Facts &facts, std::uint32_t meshIndex, std::uint
   if (!slots.resident()) {
     return std::nullopt;
   }
-  const std::uint32_t frames = core.mem_r8(slotMesh(core, slots.slot()) + kMeshFrameCount);
+  const std::optional<std::uint32_t> mesh = loadedSlotMesh(core, slots.slot());
+  const std::uint32_t frames = mesh ? core.mem_r8(*mesh + kMeshFrameCount) : 0u;
   if (frames == 0) {
     return std::nullopt;
   }
@@ -564,8 +574,9 @@ std::uint32_t boundingRadius(Core &core, const Facts &facts, std::uint32_t rec) 
   if (!slots.resident()) {
     return 0;
   }
-  return static_cast<std::uint32_t>(core.mem_r8(slotMesh(core, slots.slot()) + kMeshRadius))
-         << kMeshRadiusShift;
+  const std::optional<std::uint32_t> mesh = loadedSlotMesh(core, slots.slot());
+  return mesh ? static_cast<std::uint32_t>(core.mem_r8(*mesh + kMeshRadius)) << kMeshRadiusShift
+              : 0u;
 }
 
 void walk(Core &core,

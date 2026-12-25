@@ -218,6 +218,7 @@ void BootPrefixFrameDriver::stepMainLoop(Core &core) {
       }
       if (loopCall_ == LoopCall::Draw) {
         beforeDraw(core);
+        idlePackets_.clear();
       }
       if (!call_.pending() && !enterCall(entryOf(loopCall_))) {
         std::abort();
@@ -324,7 +325,7 @@ void BootPrefixFrameDriver::restored(Core &) {
   staged_.reset();
   replay_.forget();
   marginSectors_.clear();
-  marginPackets_.clear();
+  idlePackets_.clear();
   sampledState_.reset();
 }
 

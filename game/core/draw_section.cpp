@@ -1,6 +1,8 @@
 #include "core/draw_section.h"
 
 #include "core.h"
+#include "core/boot_prefix_frame_driver.h"
+#include "game.h"
 #include "guest_redraw.h"
 #include "ordering_table.h"
 #include "render/terrain/guest_depth_bins.h"
@@ -51,6 +53,7 @@ DrawSection::flattenFrame(Core &core, psx::present::GuestRedraw &redraw, std::ui
 
 std::optional<std::uint32_t> DrawSection::draw(Core &core,
                                                psx::present::GuestRedraw &redraw) const {
+  core.game->frameDriverAs<BootPrefixFrameDriver>().idlePackets().clear();
   const std::uint32_t buffer = otherBuffer(core);
   const std::uint32_t cursor = core.mem_r32(buffer + kBufferPool);
   redraw.writeWord(facts_.primitiveCursor, cursor);

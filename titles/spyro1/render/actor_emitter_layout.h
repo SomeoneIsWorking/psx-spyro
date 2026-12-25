@@ -36,6 +36,7 @@ inline constexpr std::uint32_t kNearPolygons = 0x14;
 inline constexpr std::uint32_t kNearColours = 0x18;
 inline constexpr std::uint32_t kFarPolygons = 0x1C;
 inline constexpr std::uint32_t kFarColours = 0x20;
+inline constexpr std::uint32_t kBytes = 0x24;
 } // namespace frame
 
 // A steps record's first word: the vertex word stream, as a main-RAM offset.

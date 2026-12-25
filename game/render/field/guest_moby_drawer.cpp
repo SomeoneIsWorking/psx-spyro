@@ -13,8 +13,6 @@
 
 #include <lucent/log.h>
 
-#include <cstdlib>
-
 namespace spyro::guest_moby_drawer {
 namespace {
 
@@ -49,7 +47,7 @@ public:
     // The packets go to the idle pool below its own scratch block, so the guest's cursor and the
     // room it tests (the Sparx pass's 0xA00 bytes, SCUS_944.67 8001E638) stay retail's. The field
     // pass starts the draw's margin packets; the chained pass places its own after them.
-    MarginPackets &packets = driver_.marginPackets();
+    IdlePackets &packets = driver_.idlePackets();
     const std::uint32_t start = pass_ == Pass::Field ? pool_.start : packets.next(pool_.start);
     packets.drew(pool_.start, drawFrom(start));
   }
@@ -97,11 +95,13 @@ private:
     }
     const std::uint32_t end = core_.mem_r32(globals.primitiveCursor);
     if (end > limit) {
-      lucent::error("mobymargin",
-                    "the margin mobys' packets end at 0x{:08X}, past the idle pool's 0x{:08X}",
-                    end,
-                    limit);
-      std::abort();
+      // The packets past the pool's end are not kept; the margins go without mobys for one draw.
+      lucent::warn("mobymargin",
+                   "the margin mobys' packets end at 0x{:08X}, past the idle pool's 0x{:08X}",
+                   end,
+                   limit);
+      redraw.keepNothing();
+      return start;
     }
     lucent::debug("mobymargin",
                   "{} margin pass: {} moby(s) listed, packets 0x{:08X}..0x{:08X} of the idle pool, "
