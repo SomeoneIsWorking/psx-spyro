@@ -1,0 +1,20 @@
+{
+ "scenes": [
+  "scratch/film/takes/end1.mov",
+  "scratch/film/takes/end2.mov",
+  "scratch/film/takes/end3.mov"
+ ],
+ "seconds": 6.4,
+ "font": "external/psxport/assets/rml/Sniglet-ExtraBold.ttf",
+ "title": [
+  "Spyro",
+  "Revamped Collection"
+ ],
+ "colour": "#ffc83c",
+ "edge": "#3b1a5e",
+ "lines": [
+  "Free for Windows, Linux and macOS",
+  "github.com/SomeoneIsWorking/psx-spyro",
+  "Needs your own PlayStation discs"
+ ]
+}

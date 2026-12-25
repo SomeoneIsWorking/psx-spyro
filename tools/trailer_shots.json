@@ -1,0 +1,181 @@
+{
+ "music": "scratch/film/music.wav",
+ "music_from": 0,
+ "bpm": 116,
+ "music_db": -3,
+ "sfx_db": -13,
+ "shots": [
+  {
+   "name": "wide2",
+   "src": "scratch/film/takes/wide2-4x3.mov",
+   "frame": 0,
+   "beats": 6,
+   "caption": "Widescreen",
+   "zoom": 1.14,
+   "pzoom": 1.14,
+   "wipe": {
+    "src": "scratch/film/takes/wide2.mov",
+    "from": 30,
+    "to": 85
+   },
+   "paspect": 1.7778
+  },
+  {
+   "name": "wide1",
+   "src": "scratch/film/takes/wide1-4x3.mov",
+   "frame": 0,
+   "beats": 6,
+   "caption": "Widescreen",
+   "zoom": 1.14,
+   "pzoom": 1.14,
+   "wipe": {
+    "src": "scratch/film/takes/wide1.mov",
+    "from": 55,
+    "to": 115
+   },
+   "paspect": 1.7778
+  },
+  {
+   "name": "fps",
+   "src": "scratch/film/takes/fps-60.mov",
+   "frame": 0,
+   "beats": 7,
+   "caption": "60 fps",
+   "zoom": 1.14,
+   "pzoom": 1.14,
+   "panels": [
+    {
+     "src": "scratch/film/takes/fps-30.mov",
+     "label": "Original: 30 fps"
+    },
+    {
+     "src": "scratch/film/takes/fps-60.mov",
+     "label": "60 fps"
+    }
+   ],
+   "aspect": 1.05,
+   "cy": 0.55
+  },
+  {
+   "name": "camera",
+   "src": "scratch/film/takes/camera.mov",
+   "frame": 40,
+   "beats": 7,
+   "caption": "Free camera",
+   "zoom": 1.14,
+   "pzoom": 1.14
+  },
+  {
+   "name": "grass",
+   "src": "scratch/film/takes/grass-off.mov",
+   "frame": 0,
+   "beats": 8,
+   "caption": "More grass, real shadows",
+   "zoom": 1.14,
+   "pzoom": 1.14,
+   "wipe": {
+    "src": "scratch/film/takes/grass-on.mov",
+    "from": 40,
+    "to": 120
+   }
+  },
+  {
+   "name": "sharp",
+   "src": "scratch/film/takes/sharp.mov",
+   "frame": 0,
+   "beats": 6,
+   "caption": "Sharper 3D",
+   "zoom": 1.9,
+   "pzoom": 1.14,
+   "panels": [
+    {
+     "src": "scratch/film/takes/sharp-original.mov",
+     "label": "Original resolution"
+    },
+    {
+     "src": "scratch/film/takes/sharp.mov",
+     "label": "Up to 8 times"
+    }
+   ],
+   "aspect": 1.05,
+   "scaling": "neighbor",
+   "cy": 0.55
+  },
+  {
+   "name": "menu1",
+   "src": "scratch/film/takes/menu1.mov",
+   "frame": 100,
+   "beats": 4,
+   "caption": "Menus made for each game",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "menu2",
+   "src": "scratch/film/takes/menu2.mov",
+   "frame": 150,
+   "beats": 4,
+   "caption": "Menus made for each game",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "menu3",
+   "src": "scratch/film/takes/menu3.mov",
+   "frame": 325,
+   "beats": 4,
+   "caption": "Change every key",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "touch",
+   "src": "scratch/film/takes/touch.mov",
+   "frame": 20,
+   "beats": 7,
+   "caption": "Touch controls",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "quick",
+   "src": "scratch/film/takes/quick.mov",
+   "frame": 60,
+   "beats": 8,
+   "caption": "Quick save, quick load",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "speed",
+   "src": "scratch/film/takes/speed-3x.mov",
+   "frame": 10,
+   "beats": 5,
+   "caption": "Triple speed when you want it",
+   "zoom": 1.14,
+   "pzoom": 1.14
+  }
+ ],
+ "caption": {
+  "font": "external/psxport/assets/rml/Sniglet-ExtraBold.ttf",
+  "text": "#ffc83c",
+  "band": "#2a1245",
+  "accent": "#ffc83c"
+ },
+ "card": {
+  "landscape": "scratch/film/card/card-landscape.mov",
+  "portrait": "scratch/film/card/card-portrait.mov",
+  "frame": 0,
+  "beats": 12
+ }
+}
