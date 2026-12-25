@@ -14,6 +14,10 @@ namespace spyro1 {
 // Runtime owner for SCUS_942.28.
 class Runtime final : public spyro::Runtime {
 public:
+  // The game leaves the first and the last 8 of the television's 240 lines black.
+  psx::present::VisibleLines visibleLines() const override {
+    return {.top = 8, .count = 224};
+  }
   Runtime();
 
   void startProgram(Core &core) override;

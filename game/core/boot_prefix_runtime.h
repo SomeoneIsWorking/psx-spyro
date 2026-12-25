@@ -13,6 +13,10 @@ namespace spyro {
 // A title whose retail executable is its boot: crt0, then the shared boot-prefix driver.
 class BootPrefixRuntime : public Runtime {
 public:
+  // Both games scan 216 lines, 12 below the television's first.
+  psx::present::VisibleLines visibleLines() const override {
+    return {.top = 12, .count = 216};
+  }
   void startProgram(Core &core) final;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) final;
   // The loader streams its code modules through the stock read and then calls into them.
