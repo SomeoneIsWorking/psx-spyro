@@ -1,7 +1,7 @@
 ---
 id: 0282
 title: Added grass grows on the stone plate of a freed dragon's pedestal
-status: open
+status: resolved
 symptom: "With more vegetation on, grass blades stand on the round stone plate a freed dragon leaves, when Spyro is close to it"
 state_items: S039
 tags: spyro1,vegetation
@@ -11,9 +11,11 @@ updated: 2026-12-25
 
 # 0282 — Added grass grows on a freed dragon's pedestal
 
-Seen in Spyro 1, Artisans, at the pedestal in front of the fountain, while filming the trailer (plan 0294). The blades of the lawn
-below come through the plate. Blades that could reach an object's cull sphere are already dropped (S039), but not these. Not traced yet;
-to look at first: whether the plate a freed dragon leaves is among the objects that check reads, or appears after the level's
-ground cover was built.
+Seen in Spyro 1, Artisans, at the pedestal in front of the fountain: the blades of the lawn below came through the plate.
 
-To see it: `warp 0/0/0`, `spyro-at 76500 43766 6900 2048`, `more_vegetation` on, then walk to the pedestal.
+**Cause.** Spyro 1's grass keeps clear of no object at all: the test against every object's cull sphere was turned off when the lawn was
+made denser (plan more-vegetation), because those spheres left the start area bare. The plate is an object of its own, the checkpoint
+(classes 331 to 333), there from the level's start.
+
+**Fix.** The test is on again for the checkpoints alone, over the reach that sets one (0x380 world units), `plateRadius` in
+`titles/spyro1/render/terrain_facts.h`.

@@ -189,7 +189,7 @@ What carries over, and how Spyro's version differs from the table-driven one abo
 Lawn is read from each face's own tile and vertex colour (`tileMean`, `lawnColour`); a level without a table grows
 lawn; the grown census of Artisans Home is 50,828 tufts at density 240. The objects test is off for Spyro 1: the
 cull spheres of its mobys (3,000 view units for high decorations, 900-1,100 for props at ground level) swallowed the
-whole start area, and a prop in the grass is no defect. Sway and bend are `cover.vert`'s (`CoverView::wind`, `bend`,
+whole start area, and a prop in the grass is no defect; since issue 0282 it is on for the checkpoint plates alone. Sway and bend are `cover.vert`'s (`CoverView::wind`, `bend`,
 `feet`; `Vegetation::move` samples Spyro's position per display field).
 Evidence (`scratch/shadows/`, Artisans Home through `warp Artisans/Stone Hill/portal`, ires 0, fps60, 3840x2160,
 unpaced): `veg_off_s.png` and `veg_final_s.png` (off and on), `walk_crop.png` (Spyro walking toward the camera, two

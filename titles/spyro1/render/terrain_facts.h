@@ -2,10 +2,11 @@
 // tables its passes read, each named by the instruction that reaches it.
 #pragma once
 
+#include "core.h"
 #include "render/field/guest_render_globals.h"
+#include "render/field/moby_record.h"
 #include "render/terrain/guest_terrain_facts.h"
 #include "spyro1/core/guest_globals.h"
-#include "spyro1/render/actor_bounds.h"
 #include "spyro1/render/vegetation_table.h"
 
 #include <cstdint>
@@ -96,6 +97,17 @@ inline constexpr std::uint32_t kPacketPoolBytes = 0x1C000u;
 // its end.
 inline constexpr std::uint32_t kPoolExhausted = 0x800758B0u;
 
+// What the added grass keeps clear of: the stone plate of a checkpoint, where a dragon stood, as
+// wide as the reach that sets it (CHECKPT_TOUCH_RANGE), in view units. No other object: their cull
+// spheres would leave whole lawns bare.
+inline std::uint32_t plateRadius(Core &core, std::uint32_t record) {
+  constexpr std::uint32_t kTouchRange = 0x380;
+  const std::uint32_t kind = core.mem_r16(record + spyro::moby_record::kMesh);
+  return kind >= guest::kMobyClassCheckpoint && kind < guest::kMobyClassCheckpoint + 3
+             ? kTouchRange >> spyro::guest_render_globals::kNearViewShift
+             : 0;
+}
+
 // The shared passes' view of the drawer.
 inline constexpr spyro::guest_terrain::Facts kSharedFacts{
     .entry = 0x800258F0u,
@@ -138,6 +150,8 @@ inline constexpr spyro::guest_terrain::Facts kSharedFacts{
                     .levelIndex = guest::kLevelIndex,
                 },
             .player = guest::kSpyro,
+            .objects = guest::kLevelMobys,
+            .objectRadius = plateRadius,
             .levels = kVegetationLevels,
         },
 };

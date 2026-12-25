@@ -5,6 +5,7 @@
 
 #include "core.h"
 #include "core/session.h"
+#include "gte.h"
 #include "native_dispatch.h"
 #include "render/field/guest_moby_deferred.h"
 #include "render/field/guest_moby_drawer.h"
@@ -24,6 +25,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
 #include <span>
 
 namespace spyro {
@@ -36,6 +38,39 @@ struct SpyroShadowFacts {
   const char *overrideName = "";
   std::uint32_t block = 0;
 };
+
+// The block: the shadow's world position, and the bins it is sorted nearer by.
+namespace spyro_shadow {
+inline constexpr std::uint32_t kPosition = 0x04;
+inline constexpr std::uint32_t kBias = 0x14;
+// World units of depth to a bin (800498E8's sum of four depths >> 9), and how many bins the shadow
+// spans past its centre at its widest.
+inline constexpr std::uint32_t kBinShift = 7;
+inline constexpr std::int32_t kReachBins = 3;
+
+// The drawer sorts each of the sixteen triangles by its own depth, so the ground, one face to a
+// bin, covers the far ones. Drawn nearer by the shadow's reach they all come after the ground
+// below, and their depth test (Tested) keeps them behind what stands in front.
+inline void draw(Core &core, const SpyroShadowFacts &facts, std::uint32_t cameraPosition) {
+  std::int32_t distance = 0;
+  for (std::uint32_t axis = 0; axis < 3; ++axis) {
+    distance = std::max(
+        distance,
+        std::abs(static_cast<std::int32_t>(core.mem_r32(facts.block + kPosition + 4 * axis) -
+                                           core.mem_r32(cameraPosition + 4 * axis))));
+  }
+  const auto bias = static_cast<std::int32_t>(core.mem_r32(facts.block + kBias));
+  // A triangle biased past bin 0 is not drawn at all: a near camera keeps the authored bins.
+  const std::int32_t spare = (distance >> (kBinShift + 1)) - bias - kReachBins;
+  core.mem_w32(facts.block + kBias,
+               static_cast<std::uint32_t>(bias + std::clamp(spare, 0, kReachBins)));
+  {
+    const psx::cpu::DepthUnit unit(core.gte(), guest_render_globals::kWorldDepthScale);
+    (void)psx::cpu::callOriginalOrPropagate(core, facts.entry);
+  }
+  core.mem_w32(facts.block + kBias, static_cast<std::uint32_t>(bias));
+}
+} // namespace spyro_shadow
 
 // What one image says about the routines it shares with the other.
 struct EngineRenderFacts {
@@ -128,7 +163,7 @@ template <const EngineRenderFacts &facts> void drawHud(Core *core) {
 // Real shadows replace the drop shadow: it takes its own hidden exit.
 template <const EngineRenderFacts &facts> void drawSpyroShadow(Core *core) {
   if (!real_shadows::replacesBlobs(*core)) {
-    psx::cpu::callOriginalOrPropagate(*core, facts.spyroShadow.entry);
+    spyro_shadow::draw(*core, facts.spyroShadow, facts.globals.cameraPosition);
     return;
   }
   core->r[1] = core->mem_r32(facts.spyroShadow.block + 4u);
@@ -150,8 +185,7 @@ template <const EngineRenderFacts &facts> void flatten(Core *core) {
   layers.flattened(facts.wholeFrameUi.covers(*core));
   if (psx::cpu::callOriginalOrPropagate(*core, facts.flatten) && binned) {
     session(*core).vegetation.link(*core, core->r[2]);
-    real_shadows::linkScene(
-        *core, core->r[2], real_shadows::sceneCamera(*core, facts.globals));
+    real_shadows::linkScene(*core, core->r[2], real_shadows::sceneCamera(*core, facts.globals));
   }
 }
 
@@ -198,6 +232,7 @@ template <const EngineRenderFacts &facts> void registerEngineRenderOverrides(Cor
                                .faceLoad = guest_moby::kDrawerFaceLoad,
                                .slots = guest_moby::drawerFaceSlots});
   spyro_drawer_depth::markDepth(core, facts.spyroDrawer);
+  core.depthTest.mark(facts.spyroShadow.entry, psx::present::DepthOrder::Tested);
 }
 
 } // namespace spyro
