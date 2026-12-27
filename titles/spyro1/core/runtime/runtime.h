@@ -51,6 +51,8 @@ public:
     return spyro::controls::spyro1();
   }
   const psx::ui::MenuSkin *menuSkin() const override;
+  psx::input::EscapeStep escapeStep(Core &core) const override;
+  bool skippable(Core &core) const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

@@ -22,6 +22,7 @@
 #include "spyro1/core/frame/frame_driver.h"
 #include "spyro1/core/frame/level_transition_update.h"
 #include "spyro1/core/frame/native_draw_setup.h"
+#include "spyro1/core/frame/transition_skip.h"
 #include "spyro1/core/frame/wordmark.h"
 #include "spyro1/core/game_options.h"
 #include "spyro1/core/guest_globals.h"
@@ -223,6 +224,27 @@ psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
 
 std::span<const spyro::GuestOption> Runtime::guestOptions() const {
   return gameOptions();
+}
+
+psx::input::EscapeStep Runtime::escapeStep(Core &core) const {
+  using psx::input::EscapeStep;
+  if (!core.game->frameDriverAs<FrameDriver>().pastBootPrefix()) {
+    return {};
+  }
+  switch (core.mem_r32(guest::kGamestate)) {
+  case guest::kGamestatePlaying:
+    return EscapeStep::pause(psx::input::kButtonStart);
+  case guest::kGamestatePauseMenu:
+  case guest::kGamestateInventoryMenu:
+    return EscapeStep::back(psx::input::kButtonTriangle);
+  default:
+    return {};
+  }
+}
+
+bool Runtime::skippable(Core &core) const {
+  return !core.game->frameDriverAs<FrameDriver>().pastBootPrefix() ||
+         TransitionSkip::skippable(core);
 }
 
 const psx::ui::MenuSkin *Runtime::menuSkin() const {

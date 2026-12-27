@@ -1,7 +1,7 @@
 # The controls of Spyro 1, 2 and 3
 
 What the player does, and why each action sits where it does on keyboard and mouse, controller and touch screen. The keys are
-`game/ui/controls.cpp`; every one can be changed in the port's menu (Esc or the game's Options, Controls). Sources: the published button lists
+`game/ui/controls.cpp`; every one can be changed in the port's menu (Options, Controls). Sources: the published button lists
 (psxdatacenter: [Spyro 1](https://psxdatacenter.com/games/U/S/SCUS-94228.html), [Spyro 2](https://psxdatacenter.com/games/U/S/SCUS-94425.html),
 [Spyro 3](https://psxdatacenter.com/games/U/S/SCUS-94467.html)), what the characters of Spyro 2 and 3 tell the player (WAD.WAD), and the decomps
 (open-spyro `UpdateSpyroStateBehavior`, `SelectCameraMode`; spyro-2 `0x8001F020`, `0x800159C8`; spyro-3 `0x80013918`, `0x80050F18`).
@@ -38,17 +38,18 @@ Menus use the directions, Cross (or Start) to pick and Triangle to go back.
 |---|---|---|
 | Move | W A S D, arrows | |
 | Camera | mouse | |
-| Jump, Glide | Space, K | the thumb, free while the fingers steer |
-| Flame | left button, L | a tap of the hand that turns the camera |
-| Charge | Left Shift, right button, J | held with the little finger while W A S D steer and the thumb jumps |
+| Jump, Glide | Space | the thumb, free while the fingers steer |
+| Flame | left button, J | a tap of the hand that turns the camera |
+| Charge | Left Shift, right button | held with the little finger while W A S D steer and the thumb jumps |
 | Headbash, Hover, Look, Talk; in Spyro 1 Look Around, Drop | F, middle button, I | the first finger, straight after Space in the air |
 | Roll (Spyro 1), Dodge (Spyro 3), Swing Camera (Spyro 2) left, right | Q, E | beside W |
 | Swing Camera left, right (Spyro 1 and 3) | Z, C; 1, 3 | seldom needed beside the mouse |
 | Sparx: Find Gems (Spyro 3) | X | one key for four shoulders |
 | Confirm | Enter | Space confirms too: it is the same button |
 | Back | Backspace | F goes back too |
-| Inventory, Show Totals, Atlas | Tab, Right Shift | |
-| Pause | P | menus take Cross as well as Start, so Enter is Confirm |
+| Inventory, Show Totals, Atlas | Tab | |
+| Pause | Esc, P | Esc also closes the pause menu, and goes back one step on its pages |
+| Skip a scene or a movie | Esc, Enter, Space | A, B or Start on a controller too; the corner names Enter while one begins |
 | Quick Save, Quick Load | F5, F9 | the usual two keys, away from the hand that plays |
 | Speed Up | the key left of 1 | held, or on and off if the options say so; Tab is taken |
 

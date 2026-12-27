@@ -61,8 +61,6 @@
 				<select-button adjust="title:camera_invert_x" help="The stick turns the camera the other way."><key>Flip left and right</key><value></value></select-button>
 				<select-button adjust="title:camera_invert_y" help="The stick tilts the camera the other way."><key>Flip up and down</key><value></value></select-button>
 				<select-button open="mouse" help="Turn and tilt the camera with the mouse."><key>Mouse</key></select-button>
-				<select-button adjust="title:speed_up" help="How much faster the game runs with the Speed Up key."><key>Speed up</key><value></value></select-button>
-				<select-button adjust="title:speed_up_switch" help="Hold the Speed Up key, or press it to turn it on and off."><key>Speed up key</key><value></value></select-button>
 				<select-button toggle="touch_controls" help="Shows buttons on a touch screen."><key>Touch controls</key><value></value></select-button>
 				<div id="key_bindings"></div>
 			</pane>
@@ -78,6 +76,12 @@
 				<select-button adjust="title:infinite_lives" help="Losing a life no longer takes one away."><key>Infinite lives</key><value></value></select-button>
 				@MENU_MAP_ROW@
 				<div id="title_settings"></div>
+				<select-button open="speed" help="Runs the game faster while you press a key."><key>Game speed</key></select-button>
+			</pane>
+
+			<pane id="speed" title="Game speed">
+				<select-button adjust="title:speed_up" help="How fast the game runs when it is sped up."><key>Speed-up</key><value></value></select-button>
+				<select-button adjust="title:speed_up_switch" help="Hold the key, or press it for on and again for off. The key is in Controls."><key>Speed-up key</key><value></value></select-button>
 			</pane>
 
 			<pane id="saves" title="Saves" class="list">

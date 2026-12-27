@@ -55,7 +55,7 @@ different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller, keyboard and mouse, or a touch screen. Esc opens the port's own menu, with the picture settings and the options
+Play with a controller, keyboard and mouse, or a touch screen. Esc pauses, and Options there opens the port's own menu, with the picture settings and the options
 above; F11 switches full screen.
 
 | Action | Keyboard and mouse | Controller |

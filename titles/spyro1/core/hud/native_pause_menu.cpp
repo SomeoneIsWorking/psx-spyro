@@ -229,6 +229,13 @@ void updatePauseMenuInput(Core *c) {
     }
   }
 
+  if ((pad & kPadTriangle) != 0u) {
+    // Retail's rows leave Triangle unread; here it goes back to the game, as on every other page.
+    playMenuSound(c, menuSoundId(c, kMenuConfirmSoundOffset));
+    psx::cpu::callGuestNow(*c, kOverrideName, kResumeFromPause, 1u, 0u, 0x10u, 0u);
+    return;
+  }
+
   c->r[2] = pad & kPadStartCross;
   if (c->r[2] == 0u) {
     return;

@@ -25,6 +25,9 @@ public:
   psx::state::NativeStatePort *nativeState(Core &core) const final;
   psx::present::ReplayFrame *replayFrame(Core &core) final;
   void reportRun(Core &core) const final;
+  psx::input::EscapeStep escapeStep(Core &core) const final;
+  // The boot logos and the story scenes end on Start.
+  bool skippable(Core &core) const final;
   // The image's follow camera, which its shoulder poll and error step natives read.
   [[nodiscard]] virtual const FollowCameraFacts &followCamera() const = 0;
 
@@ -35,6 +38,7 @@ protected:
   [[nodiscard]] virtual const DrawMotionFacts &drawMotion() const = 0;
   // What the image's aim at the sun reads (render/engine_light_aim.h).
   [[nodiscard]] virtual const EngineLightFacts &light() const = 0;
+
 private:
   psx::game::Crt0Image crt0_;
   const BootPrefixFacts &facts_;

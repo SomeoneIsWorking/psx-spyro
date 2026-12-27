@@ -93,6 +93,10 @@ public:
   // Called once per logic frame, before the guest frame update reads the transition globals.
   void observe(Core &core);
 
+  // A cutscene, a dragon's rescue or a transition screen is up, which a press ends now or once its
+  // load allows it.
+  static bool skippable(Core &core);
+
   std::uint32_t cancellations() const {
     return cancellations_;
   }
@@ -105,6 +109,7 @@ public:
   }
 
 private:
+  static TransitionState read(Core &core);
   void cancel(Core &core, Cancellation cancellation, const TransitionState &state);
 
   std::uint32_t cancellations_ = 0;

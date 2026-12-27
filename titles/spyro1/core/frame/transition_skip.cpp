@@ -53,9 +53,9 @@ using guest::kSceneVoice;
 using guest::kSpuCdVolumeLeft;
 using guest::kSpuMusicFadeCurrent;
 using guest::kSpuMusicFadeTarget;
-using guest::kTitleModeDemo;
 using guest::kTitleLogoIn;
 using guest::kTitleLogoInTick;
+using guest::kTitleModeDemo;
 using guest::kTitleModeInit;
 using guest::kTitlescreenDemoType;
 using guest::kTitlescreenMode;
@@ -282,7 +282,17 @@ Cancellation classify(const TransitionState &state) {
   return Cancellation::None;
 }
 
-void TransitionSkip::observe(Core &core) {
+bool TransitionSkip::skippable(Core &core) {
+  TransitionState state = read(core);
+  if (state.stage == kGamestateCutscene || flybyCardUp(state) || balloonistCruising(state) ||
+      titleIntroFlyby(state) || dragonRescue(state)) {
+    return true;
+  }
+  state.skipPressed = true;
+  return classify(state) != Cancellation::None;
+}
+
+TransitionState TransitionSkip::read(Core &core) {
   TransitionState state{
       .stage = core.mem_r32(kGamestate),
       .levelTransHudActive = core.mem_r32(kLevelTransHudActive),
@@ -319,6 +329,11 @@ void TransitionSkip::observe(Core &core) {
     state.deltaTime = static_cast<std::int32_t>(core.mem_r32(kDeltaTime));
     state.dragonCameraLength = static_cast<std::int32_t>(core.mem_r32(kDragonCutsceneCameraLength));
   }
+  return state;
+}
+
+void TransitionSkip::observe(Core &core) {
+  TransitionState state = read(core);
 
   // A card's load can outlast the one-field edge by hundreds of frames.
   if (!flybyCardUp(state)) {

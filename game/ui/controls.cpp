@@ -24,8 +24,7 @@ constexpr KeyBinding kRight{
 
 // A prompt shows the first action of its button that has a key, and the games' prompts teach the
 // moves: Confirm and Back come after them.
-constexpr KeyBinding kJump{
-    "jump", "Jump, Glide", kButtonCross, {SDL_SCANCODE_SPACE, SDL_SCANCODE_K}, {kPadSouth}};
+constexpr KeyBinding kJump{"jump", "Jump, Glide", kButtonCross, {SDL_SCANCODE_SPACE}, {kPadSouth}};
 constexpr KeyBinding kConfirm{
     "confirm", "Confirm", kButtonCross, {SDL_SCANCODE_RETURN, SDL_SCANCODE_KP_ENTER}, {}};
 constexpr KeyBinding kBack{"back", "Back", kButtonTriangle, {SDL_SCANCODE_BACKSPACE}, {}};
@@ -34,21 +33,20 @@ constexpr KeyBinding kPause{"pause", "Pause", kButtonStart, {SDL_SCANCODE_P}, {k
 // The faces stay where the originals have them. The triggers do the same two moves, so Spyro jumps
 // out of a charge without one thumb on two buttons.
 constexpr KeyBinding flame(const char *name) {
-  return {"flame", name, kButtonCircle, {kMouseLeft, SDL_SCANCODE_L}, {kPadEast, kPadLeftTrigger}};
+  return {"flame", name, kButtonCircle, {kMouseLeft, SDL_SCANCODE_J}, {kPadEast, kPadLeftTrigger}};
 }
 constexpr KeyBinding charge(const char *name) {
   return {"charge",
           name,
           kButtonSquare,
-          {SDL_SCANCODE_LSHIFT, kMouseRight, SDL_SCANCODE_J},
+          {SDL_SCANCODE_LSHIFT, kMouseRight},
           {kPadWest, kPadRightTrigger}};
 }
 constexpr KeyBinding look(const char *name) {
-  return {
-      "look", name, kButtonTriangle, {SDL_SCANCODE_F, kMouseMiddle, SDL_SCANCODE_I}, {kPadNorth}};
+  return {"look", name, kButtonTriangle, {SDL_SCANCODE_F, kMouseMiddle}, {kPadNorth}};
 }
 constexpr KeyBinding info(const char *name) {
-  return {"info", name, kButtonSelect, {SDL_SCANCODE_TAB, SDL_SCANCODE_RSHIFT}, {kPadBack}};
+  return {"info", name, kButtonSelect, {SDL_SCANCODE_TAB}, {kPadBack}};
 }
 
 // L2 and R2 have no controller button: the right stick is the camera. L's turn swings the camera to
