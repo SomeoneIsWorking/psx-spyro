@@ -71,7 +71,7 @@ above; F11 switches full screen.
 | Ask Sparx for the nearest gem (Spyro 3) | X | Press the right stick |
 | Confirm, back | Enter, Backspace | A, Y |
 | Inventory, totals, Atlas | Tab | View |
-| Pause | P | Menu |
+| Pause | Esc, P | Menu |
 | Quick save, quick load | F5, F9 | None until you set one |
 | Speed the game up, held | Key left of 1 | None until you set one |
 
