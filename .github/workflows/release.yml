@@ -9,6 +9,9 @@ on:
       platforms:
         description: linux, windows and macos, space-separated (publish_release.py builds the first two locally)
         default: linux windows macos
+      framework:
+        description: The psxport commit (full hash) to build with; main when empty
+        default: ""
 
 permissions:
   contents: write
@@ -20,3 +23,4 @@ jobs:
       product: spyro_port
       tag: ${{ inputs.tag }}
       platforms: ${{ inputs.platforms }}
+      framework: ${{ inputs.framework }}
