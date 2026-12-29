@@ -121,3 +121,4 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `CMakeLists.txt`, `pyproject.toml`, `uv.lock`, `.github/` — `spyro_port` product, title catalog generation, locked Python environment, release CI
 - `run.sh`, `bootstrap.py`, `tools/run.py`, `tools/provision_title.py`, `tools/generate_title_catalog.py`, `tools/title_identity.py` — player launcher, framework fetch, provisioning, catalog generation, identity check
 - `tools/re_globals.py` — the globals a guest function touches
+- `tools/trailer.py` — the takes of the trailer (plan 0294): starts, presses and compared settings, filmed with psxport's `tools/port/film.py`

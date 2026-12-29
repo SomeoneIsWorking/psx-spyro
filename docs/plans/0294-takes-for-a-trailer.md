@@ -25,6 +25,3 @@ psxport plan 0294, for Spyro 1, 2 and 3: what the port adds, filmed from the run
 - **An attract demo** cannot be warped out of cleanly in Spyro 2: a warp taken there ends in a pause menu that takes no presses. The first warp goes from
   the title screen, before a demo starts.
 - **Sound.** Music and voices are off by the games' own options; the effects stay.
-
-`tools/trailer.py` steered the player by scripted button presses and was removed on 2026-12-30: nothing simulates a press (psxport issue
-0326). The next takes come from the title's own demos and from commands. What follows is how the first ones were made.
