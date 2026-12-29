@@ -16,3 +16,6 @@ the garden wall while the lawn goes on over the hill. A player had also disliked
 
 The reach (`vegetation_distance`) was cut from 0x1400 to 0xA00 on 2026-12-15 to pay for eight times the tufts, so it ends well inside the
 view. Near the camera the blades are few, tall and thin, so the ground shows between them and they read as spikes.
+
+Also from the user, the same day: tall blades are too straight; grass that long arches over. And the cost must not limit the distance:
+it is to be drawn as a PC game draws a lawn (psxport plan 0305, phase 4).
