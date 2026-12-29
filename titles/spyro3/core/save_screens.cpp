@@ -40,7 +40,7 @@ static_assert(spyro::rewordingsFit(kFrontEnd));
 
 constexpr std::array kLoading{
     // Under "Saving"; its drawer puts a box behind every string, an empty one too
-    spyro::Rewording{0x80074534u, "Do not remove MEMORY CARD", "your progress"},
+    spyro::Rewording{0x80074534u, "Do not remove MEMORY CARD", "the game"},
     spyro::Rewording{0x80074594u, "MEMORY CARD has been removed", "The save could not be read"},
     spyro::Rewording{0x800745B4u, "MEMORY CARD has changed", "The saved game changed"}};
 static_assert(spyro::rewordingsFit(kLoading));

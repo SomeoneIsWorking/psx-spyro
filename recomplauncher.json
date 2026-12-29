@@ -6,7 +6,7 @@
   "inputs": [
     {
       "id": "spyro1",
-      "label": "Your Spyro the Dragon disc (.chd, .cue or .bin)",
+      "label": "Spyro the Dragon disc (.chd, .cue or .bin)",
       "help": "An image of the original PlayStation disc of Spyro the Dragon, USA (SCUS-94228). For a .cue, keep its .bin beside it.",
       "formats": [
         {
@@ -26,7 +26,7 @@
     },
     {
       "id": "spyro2",
-      "label": "Your Spyro 2: Ripto's Rage! disc (.chd, .cue or .bin)",
+      "label": "Spyro 2: Ripto's Rage! disc (.chd, .cue or .bin)",
       "help": "An image of the original PlayStation disc of Spyro 2: Ripto's Rage!, USA (SCUS-94425). For a .cue, keep its .bin beside it.",
       "formats": [
         {
@@ -46,7 +46,7 @@
     },
     {
       "id": "spyro3",
-      "label": "Your Spyro: Year of the Dragon disc (.chd, .cue or .bin)",
+      "label": "Spyro: Year of the Dragon disc (.chd, .cue or .bin)",
       "help": "An image of the original PlayStation disc of Spyro: Year of the Dragon, USA (SCUS-94467). For a .cue, keep its .bin beside it.",
       "formats": [
         {
