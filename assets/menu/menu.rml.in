@@ -21,7 +21,7 @@
 				<select-button open="controls" help="The camera, the mouse and touch controls."><key>Controls</key></select-button>
 				<select-button open="gameplay" help="How the game itself plays."><key>Gameplay</key></select-button>
 				<select-button open="saves" help="Quick saves, and backups of the last saves."><key>Saves</key></select-button>
-				<select-button open="more" help="Another game, debug tools, and about this build."><key>More</key></select-button>
+				<select-button open="more" help="Another game, and about this build."><key>More</key></select-button>
 				<select-button action="quit" help="Closes the game. Anything since the last save is lost."><key>Quit</key></select-button>
 			</pane>
 
@@ -31,15 +31,7 @@
 				<select-button toggle="widescreen" help="How the extra width is filled."><key>Widescreen</key><value></value></select-button>
 				<select-button toggle="ires" help="Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
 				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
-				<select-button open="shapes" help="How edges, depth and textures are drawn."><key>Shapes and textures</key></select-button>
-				<div id="video_readout" class="readout"></div>
-			</pane>
-
-			<pane id="shapes" title="Shapes and textures">
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
-				<select-button toggle="steady_vertices" help="Stops edges from wobbling as the camera moves."><key>Steady edges</key><value></value></select-button>
-				<select-button toggle="perspective" help="Stops floor and wall textures from bending."><key>Straight textures</key><value></value></select-button>
-				<select-button toggle="depth" help="Near things always cover far things."><key>True depth</key><value></value></select-button>
 			</pane>
 
 			<pane id="sound" title="Sound">
@@ -101,6 +93,7 @@
 			</pane>
 
 			<pane id="debug" title="Debug">
+				<div id="video_readout" class="readout"></div>
 				<div id="debug_status" class="readout"></div>
 				<div id="title_debug"></div>
 			</pane>
