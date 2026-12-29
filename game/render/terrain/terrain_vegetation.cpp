@@ -46,7 +46,8 @@ const psx::game::TitleIntSetting kSetting{.id = "more_vegetation",
                                           .unit = "",
                                           .var = &cv_more_vegetation,
                                           .range = {.min = 0, .max = 1, .step = 1},
-                                          .labels = kOffOn};
+                                          .labels = kOffOn,
+                                          .preset = psx::game::presetReimagined(0, 1)};
 
 constexpr std::uint32_t kGt3Code = 0x34000000u;
 // A blade's base half-width, height range and spread from its tuft's centre, in its image's blade

@@ -27,7 +27,8 @@ const psx::game::TitleIntSetting kSetting{.id = "right_stick_camera",
                                           .unit = "",
                                           .var = &cv_right_stick_camera,
                                           .range = {.min = 0, .max = 1, .step = 1},
-                                          .labels = kOffOn};
+                                          .labels = kOffOn,
+                                          .preset = psx::game::presetModern(0, 1)};
 
 constexpr std::int32_t kLookMaxUp = 0x500;
 constexpr std::int32_t kLookMaxDown = 0x3D0;

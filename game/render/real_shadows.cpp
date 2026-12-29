@@ -25,7 +25,8 @@ const psx::game::TitleIntSetting kSetting{.id = "real_shadows",
                                           .unit = "",
                                           .var = &cv_real_shadows,
                                           .range = {.min = 0, .max = 1, .step = 1},
-                                          .labels = kOffOn};
+                                          .labels = kOffOn,
+                                          .preset = psx::game::presetReimagined(0, 1)};
 
 // The slope from the light past which no shadow shows: about 76 degrees from facing it.
 constexpr float kGrazing = 4.0F;

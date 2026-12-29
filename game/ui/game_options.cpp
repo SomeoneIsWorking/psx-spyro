@@ -49,34 +49,39 @@ psx::game::TitleIntSetting gameOptionSetting(GameOption option) {
             .label = "Music",
             .unit = "",
             .var = &cvMusicVolume,
-            .range = kVolumeRange};
+            .range = kVolumeRange,
+            .preset = psx::game::presetLeftAlone()};
   case GameOption::EffectsVolume:
     return {.id = "effects_volume",
             .label = "Sound effects",
             .unit = "",
             .var = &cvEffectsVolume,
-            .range = kVolumeRange};
+            .range = kVolumeRange,
+            .preset = psx::game::presetLeftAlone()};
   case GameOption::Speakers:
     return {.id = "speakers",
             .label = "Speakers",
             .unit = "",
             .var = &cvMono,
             .range = kChoiceRange,
-            .labels = kSpeakers};
+            .labels = kSpeakers,
+            .preset = psx::game::presetLeftAlone()};
   case GameOption::FollowCamera:
     return {.id = "follow_camera",
             .label = "Camera",
             .unit = "",
             .var = &cvActiveCamera,
             .range = kChoiceRange,
-            .labels = kCameras};
+            .labels = kCameras,
+            .preset = psx::game::presetLeftAlone()};
   case GameOption::Voices:
     return {.id = "voices",
             .label = "Voices",
             .unit = "",
             .var = &cvVoicesOff,
             .range = kChoiceRange,
-            .labels = kOnOff};
+            .labels = kOnOff,
+            .preset = psx::game::presetLeftAlone()};
   case GameOption::LevelMap:
     break;
   }
@@ -85,7 +90,8 @@ psx::game::TitleIntSetting gameOptionSetting(GameOption option) {
           .unit = "",
           .var = &cvLevelMap,
           .range = kChoiceRange,
-          .labels = kOffOn};
+          .labels = kOffOn,
+          .preset = psx::game::presetLeftAlone()};
 }
 
 void syncGameOptions(Core &core, std::span<const GuestOption> options) {

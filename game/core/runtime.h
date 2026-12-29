@@ -38,6 +38,9 @@ public:
   bool interpolates() const final;
   // The port's own rows, then the game's options the title has (guestOptions).
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const final;
+  bool offersPresets() const final {
+    return true;
+  }
   psx::input::CameraStickAxes cameraStickAxes() const final {
     return psx::input::CameraStickAxes::TurnAndTilt;
   }

@@ -101,10 +101,10 @@ select-button:focus value {
 /* A page of plain choices, centred as the pause panel's are. */
 pane.list select-button {
 	width: 62vh;
-	height: 6vh;
+	height: 5.1vh;
 	margin: 0 auto;
 	padding: 0 7vh;
-	font-size: 4.4vh;
+	font-size: 4vh;
 }
 
 pane.list key {
