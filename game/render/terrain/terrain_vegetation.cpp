@@ -42,7 +42,7 @@ const psx::config::Registration kRegistration{
     cv_more_vegetation, cv_vegetation_density, cv_vegetation_distance};
 const std::array<const char *, 2> kOffOn{"Off", "On"};
 const psx::game::TitleIntSetting kSetting{.id = "more_vegetation",
-                                          .label = "More vegetation",
+                                          .label = "More grass",
                                           .unit = "",
                                           .var = &cv_more_vegetation,
                                           .range = {.min = 0, .max = 1, .step = 1},

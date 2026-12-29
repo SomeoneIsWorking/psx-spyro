@@ -42,7 +42,7 @@
 			</pane>
 
 			<pane id="world" title="World">
-				<select-button adjust="title:more_vegetation" help="Grass that stands up from the ground."><key>More vegetation</key><value></value></select-button>
+				<select-button adjust="title:more_vegetation" help="Grass that stands up from the ground."><key>More grass</key><value></value></select-button>
 				<select-button adjust="title:real_shadows" help="Shadows with the shape of what casts them."><key>Real shadows</key><value></value></select-button>
 				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
 			</pane>

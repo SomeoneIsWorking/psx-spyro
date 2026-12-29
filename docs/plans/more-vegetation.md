@@ -266,4 +266,4 @@ place weld. Step 5: Spyro 1 has Stone Hill, Town Square, Magic Crafters and Drea
 lawn uses a vertex-tinted white texture also used off the lawn, so only the far lawn grows); Peace
 Keepers' home is desert, Alpine Ridge and Beast Makers' census runs did not reach the level in time, and Tree Tops has
 one plain grass texture (21) not yet seen in a frame. Spyro 2 and 3 have one level each. The setting
-is the menu row "More vegetation" (`Runtime::titleIntSettings`).
+is the menu row "More grass" (`Runtime::titleIntSettings`).
