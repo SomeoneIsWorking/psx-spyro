@@ -4,6 +4,7 @@
 #include "spyro1/core/runtime/runtime.h"
 #include "spyro2/core/runtime.h"
 #include "spyro3/core/runtime.h"
+#include "spyro3rev1/core/runtime.h"
 #include "title_catalog.h"
 
 #include <cstdint>
@@ -13,7 +14,7 @@
 
 namespace spyro {
 
-enum class Title : std::uint8_t { Spyro1, Spyro2, Spyro3 };
+enum class Title : std::uint8_t { Spyro1, Spyro2, Spyro3, Spyro3Rev1 };
 
 // Spyro 1/2/3 as the multi-title host's catalog: entry i of the generated identities is title i.
 class Catalog final : public psx::host::TitleCatalog {
@@ -29,6 +30,7 @@ private:
   mutable spyro1::Runtime spyro1_;
   mutable spyro2::Runtime spyro2_;
   mutable spyro3::Runtime spyro3_;
+  mutable spyro3rev1::Runtime spyro3rev1_;
 };
 
 // The product's catalog, run by the framework main (psxport_add_product).

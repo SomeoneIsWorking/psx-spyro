@@ -30,6 +30,8 @@ Runtime &Catalog::runtime(std::size_t index) const {
     return spyro2_;
   case Title::Spyro3:
     return spyro3_;
+  case Title::Spyro3Rev1:
+    return spyro3rev1_;
   }
   std::abort();
 }

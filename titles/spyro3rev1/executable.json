@@ -1,0 +1,26 @@
+{
+  "title": "Spyro: Year of the Dragon",
+  "region": "USA",
+  "serial": "SCUS_944.67",
+  "executable": "SCUS_944.67",
+  "disc_env": "PSXPORT_SPYRO3_DISC",
+  "disc_crc32": "7AF84F63",
+  "disc_executable": "SCUS_944.67",
+  "disc_name": "a USA release, the first or its Rev 1",
+  "file_size": 380928,
+  "sha1": "c7fd392e3e70048fac68dc304a5f667e19f53dd5",
+  "sha256": "006363e485559dcd9a203fe71fe4267cb254d476ca59f04ee841048831ad969e",
+  "header": {
+    "entry": "0x800594DC",
+    "gp": "0x00000000",
+    "text_address": "0x80010000",
+    "text_size": "0x0005C800",
+    "stack_address": "0x801FFFF0",
+    "stack_offset": "0x00000000"
+  },
+  "region_markers": [
+    "Sony Computer Entertainment Inc. for North America area",
+    "Sorceress' Lair"
+  ],
+  "revision": "rev1"
+}

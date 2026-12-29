@@ -14,6 +14,7 @@ TITLE_ENUMS = (
     ("spyro1", "Spyro1"),
     ("spyro2", "Spyro2"),
     ("spyro3", "Spyro3"),
+    ("spyro3rev1", "Spyro3Rev1"),  # a revision of the one before it
 )
 
 
@@ -30,13 +31,14 @@ def render(*, root: pathlib.Path = ROOT) -> str:
     for slug, enum_name in TITLE_ENUMS:
         manifest = title_identity.load_manifest(slug, root=root)
         facts = title_identity.expected(manifest)
+        revision = manifest.get("revision", "")
         entries.append(
             "\n".join(
                 (
                     "    psx::host::TitleIdentity{",
                     f"        .displayName = {_cpp_string(manifest['title'])},",
                     f"        .serial = {_cpp_string(manifest['serial'])},",
-                    f"        .slug = {_cpp_string(slug)},",
+                    f"        .slug = {_cpp_string(slug.removesuffix(revision))},",
                     f"        .fileSize = {facts['size']}u,",
                     f"        .sha256 = {_cpp_string(facts['sha256'])},",
                     f"        .entry = 0x{facts['entry']:08X}u,",
@@ -49,6 +51,7 @@ def render(*, root: pathlib.Path = ROOT) -> str:
                     f"        .discExecutablePath = {_cpp_string(manifest['disc_executable'])},",
                     f"        .discName = {_cpp_string(manifest.get('disc_name', ''))},",
                     f"        .discCrc32 = {_cpp_string(manifest['disc_crc32'])},",
+                    f"        .revision = {_cpp_string(revision)},",
                     "    },",
                 )
             )
@@ -67,12 +70,12 @@ def render(*, root: pathlib.Path = ROOT) -> str:
             "",
             "namespace spyro::generated {",
             "",
-            "inline constexpr std::array<psx::host::TitleIdentity, 3> kExecutableCatalog{{",
+            "inline constexpr std::array<psx::host::TitleIdentity, 4> kExecutableCatalog{{",
             *entries,
             "}};",
             "",
             "// The Title of each catalog entry, in the same order.",
-            "inline constexpr std::array<Title, 3> kCatalogTitles{{",
+            "inline constexpr std::array<Title, 4> kCatalogTitles{{",
             *titles,
             "}};",
             "",

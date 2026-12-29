@@ -44,9 +44,34 @@ add_custom_command(
     ${CMAKE_SOURCE_DIR}/titles/spyro1/executable.json
     ${CMAKE_SOURCE_DIR}/titles/spyro2/executable.json
     ${CMAKE_SOURCE_DIR}/titles/spyro3/executable.json
+    ${CMAKE_SOURCE_DIR}/titles/spyro3rev1/executable.json
   COMMENT "Generating executable identity catalog"
   VERBATIM)
 add_custom_target(spyro_title_catalog DEPENDS ${SPYRO_CATALOG_HEADER})
+
+# Spyro 3's Rev 1: the code of titles/spyro3 with that disc's addresses.
+file(GLOB_RECURSE SPYRO3_FILES RELATIVE ${CMAKE_SOURCE_DIR}/titles/spyro3 CONFIGURE_DEPENDS
+     ${CMAKE_SOURCE_DIR}/titles/spyro3/*.cpp ${CMAKE_SOURCE_DIR}/titles/spyro3/*.h)
+set(SPYRO3REV1_GENERATED ${SPYRO3_FILES})
+list(TRANSFORM SPYRO3REV1_GENERATED PREPEND ${CMAKE_BINARY_DIR}/generated/spyro3rev1/)
+set(SPYRO3_INPUTS ${SPYRO3_FILES})
+list(TRANSFORM SPYRO3_INPUTS PREPEND ${CMAKE_SOURCE_DIR}/titles/spyro3/)
+add_custom_command(
+  OUTPUT ${CMAKE_BINARY_DIR}/generated/spyro3rev1.stamp
+  BYPRODUCTS ${SPYRO3REV1_GENERATED}
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/generate_revision.py
+          --source ${CMAKE_SOURCE_DIR}/titles/spyro3
+          --table ${CMAKE_SOURCE_DIR}/titles/spyro3rev1/revision.txt
+          --name spyro3rev1 --output ${CMAKE_BINARY_DIR}/generated ${SPYRO3_FILES}
+  COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_BINARY_DIR}/generated/spyro3rev1.stamp
+  DEPENDS ${CMAKE_SOURCE_DIR}/tools/generate_revision.py
+          ${CMAKE_SOURCE_DIR}/titles/spyro3rev1/revision.txt
+          ${SPYRO3_INPUTS}
+  COMMENT "Generating Spyro 3 Rev 1's code"
+  VERBATIM)
+add_custom_target(spyro3rev1_sources DEPENDS ${CMAKE_BINARY_DIR}/generated/spyro3rev1.stamp)
+set(SPYRO3REV1_SOURCES ${SPYRO3REV1_GENERATED})
+list(FILTER SPYRO3REV1_SOURCES INCLUDE REGEX "\\.cpp$")
 
 set(SPYRO_RUNTIME_SOURCES
   game/core/archive_transfer.cpp
@@ -250,8 +275,8 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro3/core/title_state.cpp
   titles/spyro3/render/hud_slide.cpp)
 
-add_library(spyro_runtime STATIC ${SPYRO_RUNTIME_SOURCES})
-add_dependencies(spyro_runtime spyro_title_catalog)
+add_library(spyro_runtime STATIC ${SPYRO_RUNTIME_SOURCES} ${SPYRO3REV1_SOURCES})
+add_dependencies(spyro_runtime spyro_title_catalog spyro3rev1_sources)
 # Includes name the owning directory: "core/runtime.h" under game/, "spyro1/render/sky.h" under titles/.
 target_include_directories(spyro_runtime PUBLIC
   game

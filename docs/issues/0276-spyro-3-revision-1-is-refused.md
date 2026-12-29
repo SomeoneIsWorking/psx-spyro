@@ -1,7 +1,7 @@
 ---
 id: "0276"
 title: Revision 1 of Spyro 3 is refused
-status: open
+status: resolved
 symptom: a player's Spyro - Year of the Dragon (USA) (Rev 1) disc is not accepted
 state_items: []
 tags: [discs]
@@ -24,3 +24,16 @@ table by the executable's hash at boot.
 
 The refusal gave only a serial and byte counts, which name the same serial for both discs. It now says the disc is another
 revision and which one is needed (`disc_name` in `titles/spyro3/executable.json`, psxport 0260), from the next release.
+
+## Fix (2026-12-29)
+
+Rev 1 is a fourth title of the catalogue whose code is written from Spyro 3's at build time: `tools/generate_revision.py` copies
+`titles/spyro3` with the addresses of `titles/spyro3rev1/revision.txt` put in place of the first release's and fails on an address the table
+lacks. 94565 of the executable's 94720 words are the same code moved; the 256 addresses the port uses were found by that match, and the
+changed functions the port replaces were read side by side. The product looks at the executable's hash to choose. The player sees
+one Spyro 3, whichever disc is there.
+
+Seen on the Ally with both discs: attract demo, a level, running and the pause menu, the same in both. A change to `titles/spyro3` that names a new
+address needs its Rev 1 address in the table; the build says which.
+
+Still refused: the European releases, for want of a disc.

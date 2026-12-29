@@ -36,6 +36,7 @@ A disc image of each game you want to play; one is enough to start. No game file
 | Spyro the Dragon | USA | `SCUS_942.28` | `D5E11056` |
 | Spyro 2: Ripto's Rage! | USA | `SCUS_944.25` | `BC8734F8` |
 | Spyro: Year of the Dragon | USA | `SCUS_944.67` | `B515DD0D` |
+| Spyro: Year of the Dragon | USA, Rev 1 (1.1) | `SCUS_944.67` | `7AF84F63` |
 
 Other regions and revisions are refused. Both `.chd` and
 `.bin`/`.cue` images work. The CRC32 is that of the disc's raw data track, the `.bin` file; a `.chd` file has a
