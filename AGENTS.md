@@ -28,7 +28,7 @@ in [`docs/features.md`](docs/features.md).
 The zero-argument `spyro_port` opens an in-window selector over Spyro 1/2/3 (the framework's
 `psx::host`, see `external/psxport/docs/title-host.md`; Spyro supplies `spyro::Catalog`); `./run.sh`
 provisions every title whose disc is configured and launches it. `spyro_port <executable>` skips the
-selector and runs that one serial-identified executable (`tools/drive.py` uses it). Headless:
+selector and runs that one serial-identified executable. Headless:
 `pick <slug>` / `session return` on the control channel; a switch is the same run as a fresh process
 (issue 0169).
 
@@ -38,7 +38,7 @@ There are no unit tests or gates.
 
 - Build: `CC=clang CXX=clang++ uv run --frozen python external/psxport/tools/port/consumer_build.py --build build/agent --target spyro_port`
 - Ghidra lookups: `external/psxport/tools/decomp_pipeline.py --image scratch/assets/<title>/<exe> --target/--callers/--refs/--function-at 0xADDR`.
-- Run the product with `tools/drive.py`, `tools/title_route.py`, `tools/shot.py`, or the binary
+- Run the product with `coord/ally_run.py` of the workspace, psxport's `tools/port/film.py`, or the binary
   through `external/psxport/tools/port/launch_environment.py::agent_environment` (silent,
   `PSXPORT_SHOW_WINDOW=0`: the player's window, never mapped, presenting at real speed; check it in
   `/proc/<pid>/environ`, never set it to 1).
