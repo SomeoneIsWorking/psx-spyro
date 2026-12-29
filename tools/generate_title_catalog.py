@@ -52,6 +52,7 @@ def render(*, root: pathlib.Path = ROOT) -> str:
                     f"        .discName = {_cpp_string(manifest.get('disc_name', ''))},",
                     f"        .discCrc32 = {_cpp_string(manifest['disc_crc32'])},",
                     f"        .revision = {_cpp_string(revision)},",
+                    "        .firstRunPage = &psx::host::productFirstRunPage,",
                     "    },",
                 )
             )

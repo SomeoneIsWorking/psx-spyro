@@ -317,4 +317,5 @@ psxport_add_product(spyro_port
   CATALOG spyro::createCatalog
   HEADER core/title_runtime_registry.h
   LIBRARIES spyro_runtime)
+psxport_add_first_run_page(spyro_port DIR assets/first_run)
 add_dependencies(spyro_port gen_gpu_shaders)
