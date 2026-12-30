@@ -21,8 +21,8 @@ and the camera's angles move with them in the same tick. The right stick turns t
 - Agent 9 (`titles/spyro3/core/agent9_aim.*`): the sniper view (mode 0x1F) by the same two words, all the way round; his body while L1 or R1
   strafes and in Fireworks Factory's walk from his eyes (mode 0x28). Without strafe he shoots where he runs, and the mouse turns the follow camera as before.
 
-Seen, injected mouse: in every view 300 counts right turn it 300 steps right and back, the mouse up looks up, 80 single counts at 25%
-sensitivity turn it 20, and past a limit the first count back moves it. After the view the follow camera is where the game puts it and
+Seen, injected mouse: 100 to 300 counts turn each view by as many steps, right looks right, the mouse up looks up, 80 single counts at 25%
+sensitivity turn it 20 (not tried in the Spyro 2 aim), and past a limit the first count back moves it. After the view the follow camera is where the game puts it and
 takes the mouse as before. The Spyro 2 aim was entered by writing its substate. Agent 9's walk in Fireworks
 Factory was only written as a camera mode in his Lab, where 100 counts turned his body 100; it was not played. Rev 1 of Spyro 3 turns the
 same in the sniper view. Not tried: a real mouse.
