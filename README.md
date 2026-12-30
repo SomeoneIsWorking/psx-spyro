@@ -17,15 +17,17 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Counters sit at the edges. A few still
   pictures in Spyro 2 and 3, such as the game over, exist only in 4:3 and keep black sides.
 - **60 fps.** The originals run at 30; the frames in between are drawn from the game's own movement.
-- **Free camera.** The right stick or the mouse turns and tilts it, and each can be inverted.
+- **Free camera.** The right stick or the mouse turns and tilts it, and each can be inverted. Both also turn the look and aim
+  views and Agent 9's sniper view.
+- **Straight textures.** Ground and walls no longer bend and swim as they do on the PlayStation.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Continue.** The title menu starts with Continue, which loads your newest save. Your saves are a list, with no memory
   card screens.
 - **Quick save and quick load** with F5 and F9, apart from the game's own saves.
 - **Infinite lives,** if you want them: a death takes no life. Off until you turn it on in the port's menu.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
-- **Options:** the game's own Options opens one menu with the picture settings and the game's settings. More grass on the
-  ground and real shadows are there too.
+- **Options:** the game's own Options opens one menu with the picture settings and the game's settings. One choice there sets
+  the whole look: Vanilla, Modern, or Reimagined with a full lawn and real shadows.
 
 ## What you need
 
@@ -99,7 +101,7 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.4.3, the current release:
+In v0.5.0, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.

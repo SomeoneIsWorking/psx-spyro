@@ -11,3 +11,4 @@ Terminal=false
 Categories=Game;ActionGame;
 Keywords=Spyro;Dragon;PlayStation;Platformer;Port;
 StartupNotify=true
+X-Psxport-Updates=true
