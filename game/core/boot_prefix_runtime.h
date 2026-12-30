@@ -2,6 +2,7 @@
 
 #include "core/boot_prefix_frame_driver.h"
 #include "core/follow_camera.h"
+#include "core/look_view.h"
 #include "core/runtime.h"
 #include "crt0_boot.h"
 #include "guest_code_module.h"
@@ -30,6 +31,7 @@ public:
   bool skippable(Core &core) const final;
   // The image's follow camera, which its shoulder poll and error step natives read.
   [[nodiscard]] virtual const FollowCameraFacts &followCamera() const = 0;
+  [[nodiscard]] virtual const LookViewFacts &lookView() const = 0;
 
 protected:
   BootPrefixRuntime(const psx::game::Crt0Image &crt0, const BootPrefixFacts &facts);

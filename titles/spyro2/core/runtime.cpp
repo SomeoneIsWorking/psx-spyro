@@ -87,6 +87,10 @@ constexpr spyro::FollowCameraFacts kFollowCamera{.shoulderPoll = 0x8001F020u,
                                                  .gamestate = 0u,
                                                  .refusedGamestate = 0u};
 
+// The camera mode's target; no flag frees the aim's turn (spyro-2 CameraTargetUpdate).
+constexpr spyro::LookViewFacts kLookView{
+    .cameraTarget = 0x8001FA58u, .freeTurn = 0u, .freeTurnBit = 0u, .otherAims = nullptr};
+
 } // namespace
 
 Runtime::Runtime()
@@ -113,6 +117,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::installSpareLife<kDeath>(game.core);
   spyro::still_picture_margins::install<kGameOverPicture, kDrawSectionFacts>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
+  spyro::registerLookView(game.core, kLookView);
   spyro::installHudSlide<kHudSlide>(game.core);
   registerPauseOptions(game.core);
   spyro::installSkyWave(game.core, kSkyWave);
@@ -130,6 +135,10 @@ std::optional<psx::gpu::PacketPoolExtent> Runtime::packetPool(Core &core) const 
 
 const spyro::FollowCameraFacts &Runtime::followCamera() const {
   return kFollowCamera;
+}
+
+const spyro::LookViewFacts &Runtime::lookView() const {
+  return kLookView;
 }
 
 const spyro::DrawMotionFacts &Runtime::drawMotion() const {

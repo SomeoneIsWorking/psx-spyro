@@ -45,6 +45,12 @@ constexpr std::uint32_t kManualYawRight = 0xFFFFFC00u;
 constexpr std::uint32_t kManualYawLeft = 0x400u;
 constexpr std::int32_t kManualYawFull = 0x400;
 constexpr std::uint32_t kAngleMask = 0xFFFu;
+constexpr std::uint32_t kFreeLookMode = 0x80000009u; // CAM_HELD | CAM_MODE_FREE_LOOK
+// g_anCameraScriptStickIntegrator: the free look's turn and lift. UpdateCameraSpringForMode adds
+// the directions to them, clamps them and adds them to the target after this load.
+constexpr std::uint32_t kFreeLookTurn = 0x80076EACu;
+constexpr std::uint32_t kFreeLookLift = kFreeLookTurn + 4u;
+constexpr std::int32_t kFreeLookStick = 0x3F;        // a full push of the left stick in a tick
 constexpr std::uint32_t kTargetLoadHi = 0x80070000u; // the body's last `lui $at`
 constexpr std::int32_t kAngleTurn = 0x1000;
 constexpr std::int32_t kAngleHalf = 0x800;
@@ -73,7 +79,7 @@ constexpr std::uint32_t kStandingModes[] = {0u, 0x10u, 0x11u};
 // The modes UpdateCameraSpringForMode (0x80035FB4) refuses the manual yaw in: CAM_HELD with free
 // look, scripted target, level transition, portal path and scripted vantage, and the charge.
 constexpr std::uint32_t kNoManualModes[] = {
-    0x80000009u, 0x80000007u, 0x80000012u, 0x8000000Bu, 0x8000000Eu, 3u};
+    kFreeLookMode, 0x80000007u, 0x80000012u, 0x8000000Bu, 0x8000000Eu, 3u};
 
 std::int32_t wrapped(std::uint32_t angle) {
   const auto value = static_cast<std::int32_t>(angle & kAngleMask);
@@ -146,6 +152,12 @@ bool manualInputRefused(Core *c) {
          c->mem_r32(kCameraStuckFrames) != 0u;
 }
 
+void turnSpring(Core &core, std::uint32_t word, std::int32_t by) {
+  if (by != 0) {
+    core.mem_w32(word, (core.mem_r32(word) + static_cast<std::uint32_t>(by)) & kAngleMask);
+  }
+}
+
 // ── 0x80035F58 — the L2/R2 manual yaw, cleared first, so both early exits leave it at zero.
 //     Every branch has an `addiu` delay slot, so v0 never carries out what the branch tested: a
 //     refusal hands back the word its `lw` loaded, R2 hands back -1024, and the L2 slot runs on
@@ -213,18 +225,13 @@ void cameraManualYawInput(Core *c) {
   // The mouse's motion is a distance: the spring's own angles move by it. The least manual yaw goes
   // with it: it keeps the follow's own error out of this tick, and the passive camera, which holds
   // the eye while Spyro stands and nothing turns it, takes the angles.
-  const auto move = [c](std::uint32_t word, std::int32_t by) {
-    if (by != 0) {
-      c->mem_w32(word, (c->mem_r32(word) + static_cast<std::uint32_t>(by)) & kAngleMask);
-    }
-  };
-  move(kCameraSpringYaw, mouseYaw);
+  turnSpring(*c, kCameraSpringYaw, mouseYaw);
   if (mouse.look.elevation != 0) {
     c->mem_w32(kCameraSpringPitch,
                static_cast<std::uint32_t>(mouse.elevationFrom(c->mem_r32(kCameraSpringPitch))) &
                    kAngleMask);
   }
-  move(kCameraSpringPitchBias, mouse.look.bias);
+  turnSpring(*c, kCameraSpringPitchBias, mouse.look.bias);
   pan.mouseMoved = mouseYaw != 0 || mouse.look.elevation != 0 || mouse.look.bias != 0;
   if (pan.mouseMoved && stickYaw == 0) {
     c->mem_w32(kManualYawInput, static_cast<std::uint32_t>(mouseYaw < 0 ? -1 : 1));
@@ -244,6 +251,25 @@ void applyStickPitch(Core *c) {
   c->mem_w32(kCameraTargetPitch, static_cast<std::uint32_t>(pitch + look.elevation));
   const auto bias = static_cast<std::int32_t>(c->mem_r32(kCameraTargetPitchBias));
   c->mem_w32(kCameraTargetPitchBias, static_cast<std::uint32_t>(bias + look.bias));
+}
+
+// The free look on the mouse and the right stick. The mouse's part moves the spring's angles too,
+// so it shows in this tick.
+void turnFreeLook(Core &core) {
+  if (core.mem_r32(kCameraCurrentMode) != kFreeLookMode) {
+    return;
+  }
+  const spyro::FreeLookStep step =
+      spyro::moveFreeLook(core,
+                          {.turn = static_cast<std::int32_t>(core.mem_r32(kFreeLookTurn)),
+                           .lift = static_cast<std::int32_t>(core.mem_r32(kFreeLookLift))},
+                          spyro::kFreeLookLimits,
+                          kFreeLookStick);
+  core.mem_w32(kFreeLookTurn, static_cast<std::uint32_t>(step.to.turn));
+  core.mem_w32(kFreeLookLift, static_cast<std::uint32_t>(step.to.lift));
+  turnSpring(core, kCameraSpringYaw, step.turned);
+  turnSpring(core, kCameraSpringPitch, step.look.elevation);
+  turnSpring(core, kCameraSpringPitchBias, step.look.bias);
 }
 
 // While the stick's hold is on, AdvanceCameraSpringStep's yaw error, the follow's pull back
@@ -287,6 +313,7 @@ void loadCameraTargetAngles(Core *c) {
   c->r[3] = referenceYaw;
   c->r[4] = params;
   applyStickPitch(c);
+  turnFreeLook(*c);
   holdTargetYaw(c);
 }
 

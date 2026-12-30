@@ -4,6 +4,7 @@
 #include "core/spare_life.h"
 #include "game.h"
 #include "render/still_picture_margins.h"
+#include "spyro3/core/agent9_aim.h"
 #include "spyro3/core/boot_facts.h"
 #include "spyro3/core/continue_menu.h"
 #include "spyro3/core/draw_section.h"
@@ -71,6 +72,14 @@ constexpr spyro::FollowCameraFacts kFollowCamera{.shoulderPoll = 0x80013918u,
                                                  .gamestate = 0x8006E344u,
                                                  .refusedGamestate = 7u};
 
+// The camera mode's target (spyro-3 CameraTargetUpdate), which calls the level's own (0x80074304)
+// in the modes it does not have, and the flag of g_Spyro + 0x210 the aim turns all the way round
+// with.
+constexpr spyro::LookViewFacts kLookView{.cameraTarget = 0x800144B4u,
+                                         .freeTurn = 0x80070538u,
+                                         .freeTurnBit = 0x20000u,
+                                         .otherAims = aimAgent9};
+
 } // namespace
 
 Runtime::Runtime()
@@ -91,6 +100,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::installSpareLife<kDeath>(game.core);
   spyro::still_picture_margins::install<kGameOverPicture, kDrawSectionFacts>(game.core);
   spyro::registerFollowCamera(game.core, kFollowCamera);
+  spyro::registerLookView(game.core, kLookView);
   registerPauseOptions(game.core);
   spyro::installSkyWave(game.core, kSkyWave);
   spyro::installEffectSpawns(game.core, kDrawMotion.effects);
@@ -109,6 +119,10 @@ std::unique_ptr<spyro::TitleState> Runtime::createTitleState() const {
 
 const spyro::FollowCameraFacts &Runtime::followCamera() const {
   return kFollowCamera;
+}
+
+const spyro::LookViewFacts &Runtime::lookView() const {
+  return kLookView;
 }
 
 const spyro::DrawMotionFacts &Runtime::drawMotion() const {

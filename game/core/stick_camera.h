@@ -34,6 +34,32 @@ struct StickLook {
 // than straight overhead. The mouse's lift (StickHold) adds to it.
 StickLook stickLook(const Core &core, std::int32_t elevation);
 
+// A free look (Triangle held) by the two angles the game adds to its camera's target: `turn` to the
+// right, and `lift`, which raises the camera over Spyro and so looks down.
+struct FreeLook {
+  std::int32_t turn = 0;
+  std::int32_t lift = 0;
+};
+struct FreeLookLimits {
+  std::int32_t turn = 0;
+  std::int32_t up = 0;
+  std::int32_t down = 0;
+  bool around = false; // the turn wraps instead of stopping
+};
+// The look view's own limits, the same in all three images.
+inline constexpr FreeLookLimits kFreeLookLimits{.turn = 0x400, .up = 0x500, .down = 0x3D0};
+
+// One tick of a free look: where the mouse and the stick bring it, and the mouse's part of that,
+// which the caller moves the camera's own angles by.
+struct FreeLookStep {
+  FreeLook to;
+  std::int32_t turned = 0;
+  StickLook look;
+};
+// Takes the mouse's motion; `stick`: what a full push adds in a tick.
+FreeLookStep
+moveFreeLook(Core &core, FreeLook from, const FreeLookLimits &limits, std::int32_t stick);
+
 // How far one tick's mouse motion moves the camera: `turn` (12-bit angle, + right), the change of
 // its look, and the elevation the look now asks for.
 struct MouseLook {
@@ -59,7 +85,9 @@ public:
     moved_.x += motion.x;
     moved_.y += motion.y;
   }
-  // The motion since the last tick, taken once a tick where the camera reads its input. Its x turns
+  // The motion since the last tick as whole angle steps, for a view that turns by them alone.
+  psx::input::MouseSteps takeSteps(const Core &core);
+  // The same, taken once a tick where the follow camera reads its input. Its x turns
   // the camera; its y lifts it until the hold drops, stopping short of overhead, from a target of
   // `elevation`. The caller moves the camera's own angles by both, so they show in this tick.
   MouseLook takeMouse(const Core &core, std::int32_t elevation);

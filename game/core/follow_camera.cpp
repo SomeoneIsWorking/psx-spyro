@@ -2,6 +2,7 @@
 
 #include "core.h"
 #include "core/boot_prefix_runtime.h"
+#include "core/guest_camera.h"
 #include "core/session.h"
 #include "core/stick_camera.h"
 #include "native_dispatch.h"
@@ -9,25 +10,9 @@
 namespace spyro {
 namespace {
 
-// The camera record both images share (spyro-2 include/camera.h).
-constexpr std::uint32_t kMode = 0x4Cu;
-constexpr std::uint32_t kSubstate = 0x50u;
-constexpr std::uint32_t kModeTimer = 0x54u;
-constexpr std::uint32_t kTargetElevation = 0x94u; // m_CameraPositions[1].pos.elevation
-constexpr std::uint32_t kTargetBias =
-    0x9Cu;                                // m_CameraPositions[1].yaw, where the free look splits to
-constexpr std::uint32_t kAzimuth = 0xA4u; // m_CameraPositions[2].pos.azimuth, where the camera is
-constexpr std::uint32_t kElevation = 0xA8u;
-constexpr std::uint32_t kBias = 0xB0u; // m_CameraPositions[2].yaw
-constexpr std::uint32_t kLocked =
-    0x134u; // nonzero: modes 0 and 6 drop the override, mode 1 skips the poll
-constexpr std::uint32_t kAzimuthError = 0xB8u; // m_CameraPositions[3].pos.azimuth
-constexpr std::uint32_t kAzimuthOverride = 0x150u;
-constexpr std::uint32_t kRotationState = 0x154u;
+using namespace guest_camera;
+
 constexpr std::uint32_t kRotating = 1u;
-constexpr std::uint32_t kAngleTurn = 0x1000u;
-constexpr std::uint32_t kAngleHalf = 0x800u;
-constexpr std::uint32_t kAngleMask = 0xFFFu;
 constexpr std::uint32_t kPollModes[] = {0u, 1u, 6u};
 // The mode Spyro's moving states pick (S2 D_80061468, S3 D_80068CAC); 0 stands, 6 holds after a
 // shoulder turn until he moves.
@@ -93,21 +78,13 @@ void shoulderPoll(Core *core) {
     core->mem_w32(facts.camera + kSubstate, kWaitOver);
     core->mem_w32(facts.camera + kModeTimer, 0u);
   }
-  // Signed 12 bits, as the camera's step leaves them: past half a turn wraps.
-  const auto move = [&](std::uint32_t offset, std::int32_t by) {
-    if (by != 0) {
-      const std::uint32_t moved =
-          (core->mem_r32(facts.camera + offset) + static_cast<std::uint32_t>(by)) & kAngleMask;
-      core->mem_w32(facts.camera + offset, moved > kAngleHalf ? moved - kAngleTurn : moved);
-    }
-  };
-  move(kAzimuth, -mouse.turn);
+  turnAngle(*core, facts.camera + kAzimuth, -mouse.turn);
   if (mouse.look.elevation != 0) {
     core->mem_w32(
         facts.camera + kElevation,
         static_cast<std::uint32_t>(mouse.elevationFrom(core->mem_r32(facts.camera + kElevation))));
   }
-  move(kBias, mouse.look.bias);
+  turnAngle(*core, facts.camera + kBias, mouse.look.bias);
 }
 
 // Row 1 holds the stick's look for the one error computation and gets the game's own target back

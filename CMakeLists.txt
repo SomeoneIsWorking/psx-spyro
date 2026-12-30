@@ -84,6 +84,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/core/logo_hold.cpp
   game/core/counted_screen_skip.cpp
   game/core/follow_camera.cpp
+  game/core/look_view.cpp
   game/core/frame_cut.cpp
   game/core/stick_camera.cpp
   game/core/guest_magnitude.cpp
@@ -263,6 +264,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/title_state.cpp
   titles/spyro2/render/hud_element.cpp
   titles/spyro2/render/title_strings.cpp
+  titles/spyro3/core/agent9_aim.cpp
   titles/spyro3/core/continue_menu.cpp
   titles/spyro3/core/game_options.cpp
   titles/spyro3/core/save_screens.cpp

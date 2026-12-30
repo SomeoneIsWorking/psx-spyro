@@ -21,6 +21,7 @@ public:
 
   void registerOverrides(Game &game) override;
   const spyro::FollowCameraFacts &followCamera() const override;
+  const spyro::LookViewFacts &lookView() const override;
   const spyro::WadWordmark &wordmark() const override;
   // The title screen with Spyro waiting under the logo; measured in a 1080-line present.
   std::optional<psx::game::PanelScene> panelScene() const override {
