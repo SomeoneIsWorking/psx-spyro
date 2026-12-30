@@ -106,7 +106,6 @@ LocalBins::Merged LocalBins::merge(const Target &target) {
       at -= 8;
     }
   }
-  merged.nearest = (at - table) >> 3u;
   return merged;
 }
 

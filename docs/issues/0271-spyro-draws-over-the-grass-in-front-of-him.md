@@ -3,7 +3,7 @@ id: 0271
 title: Spyro draws over the grass in front of him
 status: resolved
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 # 0271 — Spyro draws over the grass in front of him
 
@@ -22,6 +22,9 @@ biased bin although the blade stands in front of him.
 The blades about Spyro are drawn once more after his packets, over his pixels only and only where they stand no farther
 than his own biased depth (psxport `CoverRun::tested`, `DepthTest::standsAmidCover`). His drawer hands the vegetation
 the bin he was sorted into and his bias (`Vegetation::playerDrawn`).
+
+Since 2026-12-30 (issue 0285) none of this is needed and it is gone: the lawn stands in true depth and an actor's parts
+are tested against it there.
 
 ## Proof
 

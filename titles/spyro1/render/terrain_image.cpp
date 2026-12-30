@@ -86,6 +86,8 @@ void registerOverrides(Core &core) {
   core.depthTest.mark(kSharedFacts.entry,
                       psx::present::DepthOrder::Polygon,
                       spyro::guest_render_globals::kDepthBinViewUnits);
+  // Water over the added grass on its banks shows only where it lies nearer.
+  core.depthTest.testsGlass(kSharedFacts.entry);
 }
 
 } // namespace spyro1::terrain

@@ -18,8 +18,8 @@ constexpr std::uint32_t kTriangleBytes = 12;
 constexpr std::int32_t kCoordinateShift = 4;
 // The surface byte's low bits index the special surfaces; this value is none (TRIGGER_REGION_NONE).
 constexpr std::uint8_t kSurfaceMask = 0x3F;
-// At or above this 8-bit slope Spyro slides (open-spyro SLOPE_STEEP; Spyro 2 0x80035E44).
-constexpr double kSteepSlope = 0x17;
+// The drawn ground lies within this of its collision, world units.
+constexpr double kGroundGap = 512.0;
 // The lookup grid's cell, world units; a triangle is filed in every cell its box touches.
 constexpr std::int32_t kCellShift = 9;
 
@@ -72,16 +72,10 @@ VegetationGround::VegetationGround(Core &core, const VegetationGroundFacts &fact
     t.z[1] = (zBase + static_cast<std::int32_t>((wz >> 16) & 0xFFu)) << kCoordinateShift;
     t.z[2] = (zBase + static_cast<std::int32_t>(wz >> 24)) << kCoordinateShift;
 
-    const double ux = t.x[1] - t.x[0], uy = t.y[1] - t.y[0], uz = t.z[1] - t.z[0];
-    const double vx = t.x[2] - t.x[0], vy = t.y[2] - t.y[0], vz = t.z[2] - t.z[0];
-    const double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const double slope = std::atan2(std::hypot(nx, ny), std::abs(nz)) * 256.0 / (2.0 * M_PI);
     if (facts.waterBit != 0 && (wz & facts.waterBit) != 0) {
       t.kind = Kind::Water;
     } else if (i < surfaceCount && (core.mem_r8(surfaces + i) & kSurfaceMask) != kSurfaceMask) {
       t.kind = Kind::Special;
-    } else if (slope >= kSteepSlope) {
-      t.kind = Kind::Steep;
     }
   }
   if (triangles_.empty()) {
@@ -133,7 +127,7 @@ VegetationGround::VegetationGround(Core &core, const VegetationGroundFacts &fact
 VegetationGround::Kind VegetationGround::at(std::int32_t x, std::int32_t y, std::int32_t z) const {
   const std::optional<std::size_t> found = cell(x, y);
   if (!found) {
-    return Kind::Bare;
+    return Kind::None;
   }
   const Triangle *nearest = nullptr;
   double nearestHeight = 0.0;
@@ -162,6 +156,9 @@ VegetationGround::Kind VegetationGround::at(std::int32_t x, std::int32_t y, std:
     }
   }
   if (nearest == nullptr) {
+    return Kind::None;
+  }
+  if (nearestGap > kGroundGap) {
     return Kind::Bare;
   }
   if (nearest->kind == Kind::Ground && deathPlaneKnown_ && nearestHeight <= deathPlane_) {

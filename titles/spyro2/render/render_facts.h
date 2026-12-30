@@ -3,7 +3,6 @@
 #pragma once
 
 #include "core/draw_motion.h"
-#include "spyro2/render/vegetation_table.h"
 #include "render/engine_light_aim.h"
 #include "render/engine_render_overrides.h"
 #include "render/text_font.h"
@@ -11,6 +10,7 @@
 #include "spyro2/render/hud_anchor.h"
 #include "spyro2/render/intro_card_facts.h"
 #include "spyro2/render/title_strings.h"
+#include "spyro2/render/vegetation_table.h"
 
 #include <array>
 #include <cstdint>
@@ -81,11 +81,6 @@ inline constexpr spyro::guest_moby::Facts kMobyFacts{
     .closeCursorHome = 0x80068214u,
     .exitV0 = 0x8006820Cu,
 };
-
-// A level object's bounding radius, for the vegetation's cut-outs.
-inline std::uint32_t objectRadius(Core &core, std::uint32_t record) {
-  return spyro::guest_moby::boundingRadius(core, kMobyFacts, record);
-}
 
 inline constexpr spyro::guest_terrain::Facts kTerrainFacts{
     .entry = 0x80023BB4u,
@@ -164,7 +159,10 @@ inline constexpr spyro::guest_terrain::Facts kTerrainFacts{
             .heightShift = 3,
             .heightMask = 0x1FFCu,
             .textureByte = false,
-            .bladeHeight = 140,
+            .bladeHeight = 90,
+            .fadeEnd = 0x1F00,  // the detail pass's, where the far meshes take over
+            .farBack = 1536.0f, // the far pass's 0x30 bins
+            .farMesh = {.heightDoubled = true, .indexTop = 31, .indexBits = 7},
             // The world block's +0x28 (the hit publish reads it there).
             .ground =
                 {
@@ -172,8 +170,7 @@ inline constexpr spyro::guest_terrain::Facts kTerrainFacts{
                     .triangles = 0x14,  // 0x8001C22C
                     .waterBit = 0x4000, // 0x8003DB1C
                 },
-            .objects = kMobyFacts.firstRecordWord,
-            .objectRadius = objectRadius,
+            .player = 0x80069FF0u, // kSpyroDrawer's
             .levels = kVegetationLevels,
         },
 };
@@ -383,7 +380,9 @@ inline constexpr spyro::EngineRenderFacts kRenderFacts{
                      .fogColour = 0x800681C0u},
     .spyroDrawer = kSpyroDrawer,
     // The object pass's Spyro shadow (0x800495E8's lui of 0x800698D0).
-    .spyroShadow = {.entry = 0x800495E8u, .overrideName = "spyro2-spyro-shadow", .block = 0x800698D0u},
+    .spyroShadow = {.entry = 0x800495E8u,
+                    .overrideName = "spyro2-spyro-shadow",
+                    .block = 0x800698D0u},
     .hud = hud_anchor::kHudPass,
     .hudName = "spyro2-hud",
     .drawHud = hud_anchor::drawPass,

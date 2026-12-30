@@ -12,6 +12,7 @@
 #include "render/terrain/guest_terrain_facts.h"
 #include "render/terrain/guest_terrain_screen.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <span>
@@ -64,6 +65,7 @@ struct TerrainFrame {
   // it.
   Linked linkAndAdvance(std::uint32_t bin, PacketSize size) {
     const std::uint32_t slot = markSlot(bin);
+    deepestBin = std::max(deepestBin, bin);
     const Linked linked{
         depth_bins::linkIntoBin(memory, slot, primitive, primitive), primitive, bin};
     primitive += size.bytes;
@@ -107,6 +109,7 @@ struct TerrainFrame {
   std::uint32_t scratch = 0;           // the scratch block base
   std::uint32_t primitive = 0;         // fp: the next free primitive packet
   std::uint32_t orderingTable = 0;     // the ordering table's bin 0
+  std::uint32_t deepestBin = 0;        // the farthest bin a packet was linked in
   std::uint32_t textures = 0;          // the level's 48-byte texture records
   std::uint32_t fineSplitCursor = 0;   // next free kFineSplitList word
   std::uint32_t coarseSplitCursor = 0; // next free kCoarseSplitList word

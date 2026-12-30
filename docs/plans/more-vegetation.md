@@ -3,7 +3,7 @@ id: more-vegetation
 title: More vegetation (G006)
 status: in-progress
 created: 2026-11-12
-updated: 2026-12-16
+updated: 2026-12-30
 ---
 # More vegetation (G006)
 
@@ -34,25 +34,24 @@ and the scenery mobys that are plants (trees, bushes and flowers drawn as mobys 
 
 ## Design
 
-1. **Which faces grow.** A title-owned, per-level data table names the ground texture records that are
-   vegetation (grass, flower beds, leaf litter). A maintainer listing tool produces the candidate list
-   from a level's texture records, each with a texture crop and its face count, and a reviewer marks the
-   vegetation ones; the table is checked in. No runtime heuristic decides it.
-2. **Where it may not grow.** At level load the host reads the collision faces under each grown face and
-   drops it when it is water, carries a special surface, is steeper than the walkable slope, or lies on a
-   path texture the table marks. Gameplay moby spawn points and their collision radius are cut out the
-   same way.
-3. **What grows.** Blades, tufts and flower heads built from the level's own textures: a tuft is a few
-   crossed quads sampling the grown face's own texture record (its top rows read as blades against the
-   ground's alpha), and flowers reuse the level's flower moby textures where the level has them. Placement
-   is a hash of the face's guest address and a per-face index, so it is identical every run and every
-   frame.
-4. **How it draws.** Host-native, after the guest's terrain in the same ordering-table buckets as the
-   face it stands on, through the existing terrain owner (`game/render/terrain/`), with the blended camera
-   of the 60 fps in-betweens so it interpolates like the ground. Margin sectors drawn at widened aspects
-   (S026, S027) grow it too. Density and draw distance come from the config owner.
-5. **Switch.** A saved setting, off by default, forced off in the faithful mode and under oracle
-   comparison. It writes no guest RAM, VRAM or GPU state the guest reads, and adds no collision.
+One lawn a level, drawn as a PC game draws one (2026-12-30, issue 0285). The sections after this one record earlier
+versions; where they disagree, this one holds.
+
+1. **Where it grows.** Placement (`lawn_placement.*`) reads the level's near faces, textures, colours and collision once
+   at its load. A face is lawn when its texels times its vertex colours are green. Water, special surfaces, translucent
+   faces, a table's paths and ground far above its collision (tree canopies) stay bare; in Spyro 1 also the
+   checkpoint plates. Spyro 2 and 3 cut out no object: their cull radii left bald circles, so a blade may
+   stand through a flat pad there.
+2. **Tufts.** A dense lattice of tufts of 80 blades stands on the ground as the detail pass bends it. Each carries its
+   ground's near and far colour and how far the low-detail mesh lies from it, and a tuft that mesh shows no lawn under
+   sinks away with distance. A worker stands them; the lawn is taken at the level's eighth draw on every host.
+3. **Drawing.** psxport's ground cover (`presentation.md`): one instanced draw after the deepest terrain bin, in true
+   depth, so terrain, water and actors meet it by depth. The CPU picks patches, and single tufts only near the camera.
+   Blades are curved near the camera and arch more the taller; far off fewer and wider ones stand, in the colour of the
+   ground, to 6,000 lawn units.
+4. **Motion.** Blades sway and part under Spyro's trail along their own curve. In-betweens draw with their own camera.
+5. **Shadows.** The lawn takes real shadows; a few wide blades a tuft cast them near the camera.
+6. **Switch.** `more_vegetation`, off by default, on in Reimagined. It writes no guest memory and adds no collision.
 
 ## Steps
 

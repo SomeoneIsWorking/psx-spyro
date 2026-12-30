@@ -142,6 +142,8 @@ inline constexpr spyro::guest_terrain::Facts kSharedFacts{
             .heightMask = 0xFFCu,
             .textureByte = true,
             .bladeHeight = 55,
+            .fadeEndWord = guest::kEnvironment + lod::kNearDepth,
+            .farBack = 2048.0f, // the far pass's 0x40 bins
             .ground =
                 {
                     .header = guest::kWorldCollision,

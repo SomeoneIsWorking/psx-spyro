@@ -1,7 +1,9 @@
-// near_sector.h — a level sector's near mesh read whole from guest RAM, as the detail pass projects
-// it (guest_terrain_mesh.h): what added grass stands on and what casts the terrain's real shadows.
+// near_sector.h — a level sector's near mesh and its low-detail one read whole from guest RAM, as
+// the detail and far passes project them (guest_terrain_mesh.h, guest_terrain_far.cpp): what added
+// grass stands on and what casts the terrain's real shadows.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -33,6 +35,22 @@ struct NearSector {
   std::uint32_t end = 0;
   bool translucent = false;
 };
+
+// How an image packs the low-detail mesh: a vertex's height in ten bits, or ten bits doubled, and a
+// polygon's four vertex indices, `indexBits` each below bit `indexTop` (its colours' below 32).
+struct FarPacking {
+  bool heightDoubled = false;
+  std::uint32_t indexTop = 32;
+  std::uint32_t indexBits = 6;
+};
+
+// A low-detail triangle: its corners and their colour words.
+struct FarTriangle {
+  std::array<SectorVertex, 3> corner{};
+  std::array<std::uint32_t, 3> colour{};
+};
+[[nodiscard]] std::vector<FarTriangle>
+readFarSector(Core &core, FarPacking packing, std::uint32_t sector);
 
 [[nodiscard]] NearSector readNearSector(Core &core, HeightPacking height, std::uint32_t sector);
 

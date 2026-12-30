@@ -230,6 +230,8 @@ template <const EngineRenderFacts &facts> void registerEngineRenderOverrides(Cor
   core.depthTest.mark(facts.terrain.entry,
                       psx::present::DepthOrder::Polygon,
                       guest_render_globals::kDepthBinViewUnits);
+  // Water over the added grass on its banks shows only where it lies nearer.
+  core.depthTest.testsGlass(facts.terrain.entry);
   core.depthTest.mark(facts.mobyDrawer.entry, psx::present::DepthOrder::Model);
   core.vertexPlaces.sortFaces({.function = facts.mobyDrawer.entry,
                                .faceLoad = guest_moby::kDrawerFaceLoad,

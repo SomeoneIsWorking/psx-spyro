@@ -3,7 +3,6 @@
 #include "spyro1/render/paired_actor.h"
 
 #include "core.h"
-#include "core/session.h"
 #include "cpu_divide.h"
 #include "render/field/guest_packet.h"
 #include "spyro1/render/paired_actor_layout.h"
@@ -400,12 +399,6 @@ bool PairedActor::mergeBins() {
                    .table = memory_.mem_r32(kRenderGlobals.orderingTable)});
   v0_ = merged.table;
   v1_ = merged.stride;
-  if (!core_.shadowScenes.lighting()) {
-    spyro::session(core_).vegetation.playerDrawn(
-        {.bin = merged.nearest,
-         .nearer =
-             static_cast<float>(sortedNearer_ << spyro::guest_render_globals::kDepthBinShift)});
-  }
   memory_.mem_w32(kRenderGlobals.primitiveCursor, bins_.cursor());
   return true;
 }

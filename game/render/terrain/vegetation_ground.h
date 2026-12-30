@@ -1,6 +1,6 @@
 // vegetation_ground.h — what the world collision says about the ground under a point, for the
-// added grass's placement (G006, plan more-vegetation step 3): water, a special surface, or
-// steeper than Spyro can stand on. Read once per level from guest RAM; writes nothing.
+// added grass's placement (G006, plan more-vegetation step 3): water or a special surface. Read
+// once per level from guest RAM; writes nothing.
 #pragma once
 
 #include <cstddef>
@@ -27,11 +27,12 @@ struct VegetationGroundFacts {
 
 class VegetationGround {
 public:
-  enum class Kind : std::uint8_t { Ground, Water, Special, Steep, Bare };
+  enum class Kind : std::uint8_t { Ground, Water, Special, Bare, None };
 
   VegetationGround(Core &core, const VegetationGroundFacts &facts);
 
-  // The collision triangle under world point (x, y) nearest height z: Bare where none covers it.
+  // The collision triangle under world point (x, y) nearest height z: Bare where it is far off z,
+  // None where none covers the point.
   [[nodiscard]] Kind at(std::int32_t x, std::int32_t y, std::int32_t z) const;
   [[nodiscard]] std::uint32_t triangles() const {
     return static_cast<std::uint32_t>(triangles_.size());

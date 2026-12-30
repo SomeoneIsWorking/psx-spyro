@@ -84,9 +84,10 @@ TerrainCasters::Sector TerrainCasters::build(Core &core, std::uint32_t address) 
         continue;
       }
       const spyro::guest_terrain::PackedIndices ids(core.mem_r32(r + polygon::kIndices));
-      add(vertices, {ids.first / 4, ids.second / 4, ids.third / 4});
+      // A quad's halves as the GPU draws its (first, second, fourth, third) packet.
+      add(vertices, {ids.first / 4, ids.second / 4, ids.fourth / 4});
       if (!ids.triangle()) {
-        add(vertices, {ids.first / 4, ids.third / 4, ids.fourth / 4});
+        add(vertices, {ids.second / 4, ids.third / 4, ids.fourth / 4});
       }
     }
     return out;
