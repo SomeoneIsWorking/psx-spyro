@@ -44,7 +44,7 @@
 			<pane id="world" title="World">
 				<select-button adjust="title:more_vegetation" help="Grass that stands up from the ground."><key>More grass</key><value></value></select-button>
 				<select-button adjust="title:real_shadows" help="Shadows with the shape of what casts them."><key>Real shadows</key><value></value></select-button>
-				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
+				<select-button toggle="visual_packs" help="Uses added picture packs."><key>Picture packs</key><value></value></select-button>
 			</pane>
 
 			<pane id="controls" title="Controls">
@@ -68,7 +68,7 @@
 				<select-button adjust="title:infinite_lives" help="Losing a life no longer takes one away."><key>Infinite lives</key><value></value></select-button>
 				@MENU_MAP_ROW@
 				<div id="title_settings"></div>
-				<select-button open="speed" help="Runs the game faster while you press a key."><key>Game speed</key></select-button>
+				<select-button open="speed" help="Runs the game faster while a key is held."><key>Game speed</key></select-button>
 			</pane>
 
 			<pane id="speed" title="Game speed">
@@ -77,7 +77,7 @@
 			</pane>
 
 			<pane id="saves" title="Saves" class="list">
-				<select-button action="quick_save" help="Keeps this very moment. Your saves in the game stay as they are."><key>Quick save</key></select-button>
+				<select-button action="quick_save" help="Keeps this very moment. The saves made in the game stay as they are."><key>Quick save</key></select-button>
 				<select-button action="quick_load" help="Goes back to the last quick save."><key>Quick load</key></select-button>
 				<select-button action="quick_load_older" help="Goes back to the quick save before the last."><key>Load older quick save</key></select-button>
 				<select-button action="quick_load_undo" help="Goes back to the moment before the last quick load."><key>Undo quick load</key></select-button>
