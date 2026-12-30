@@ -25,3 +25,9 @@ psxport plan 0294, for Spyro 1, 2 and 3: what the port adds, filmed from the run
 - **An attract demo** cannot be warped out of cleanly in Spyro 2: a warp taken there ends in a pause menu that takes no presses. The first warp goes from
   the title screen, before a demo starts.
 - **Sound.** Music and voices are off by the games' own options; the effects stay.
+
+## The public one has music (2026-12-30)
+
+The trailer on YouTube now (ghgdL45asRQ) has Glimmer's music. Trailers carry no music (rule of 2026-12-29), so it stays off the RecompLauncher and Quiver
+pages until a new cut without music exists; it stays public on YouTube meanwhile. After defects, speed and releases. The new cut's address goes to the
+`fedora` session, which puts it on both pages.
