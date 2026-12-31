@@ -8,6 +8,7 @@
 #include "spyro2/core/continue_menu.h"
 #include "spyro2/core/draw_section.h"
 #include "spyro2/core/game_options.h"
+#include "spyro2/core/scene_sound.h"
 #include "spyro2/core/title_state.h"
 #include "spyro2/core/warp.h"
 #include "spyro2/core/wordmark.h"
@@ -120,6 +121,7 @@ void Runtime::registerOverrides(Game &game) {
   spyro::registerLookView(game.core, kLookView);
   spyro::installHudSlide<kHudSlide>(game.core);
   registerPauseOptions(game.core);
+  scene_sound::registerOverrides(game.core);
   spyro::installSkyWave(game.core, kSkyWave);
   spyro::installEffectSpawns(game.core, kDrawMotion.effects);
   lucent::info(

@@ -257,6 +257,7 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro2/core/continue_menu.cpp
   titles/spyro2/core/game_options.cpp
   titles/spyro2/core/save_screens.cpp
+  titles/spyro2/core/scene_sound.cpp
   titles/spyro2/core/title_menu_draw.cpp
   titles/spyro2/core/runtime.cpp
   titles/spyro2/core/warp.cpp
