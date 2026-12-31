@@ -1,10 +1,21 @@
 {
- "music": "scratch/film/music.wav",
- "music_from": 11.69,
+ "music": "scratch/film/silence.wav",
+ "music_from": 0,
  "bpm": 120,
- "music_db": -3,
- "sfx_db": -13,
+ "music_db": 0,
+ "sfx_db": 5,
  "shots": [
+  {
+   "name": "selector",
+   "src": "scratch/film/takes/selector.mov",
+   "frame": 60,
+   "beats": 8,
+   "caption": "Three games in one program",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "paspect": 1.7778,
+   "above": true
+  },
   {
    "name": "wide2",
    "src": "scratch/film/takes/wide2-4x3.mov",
@@ -57,20 +68,11 @@
    "cy": 0.55
   },
   {
-   "name": "camera",
-   "src": "scratch/film/takes/camera.mov",
-   "frame": 40,
-   "beats": 7,
-   "caption": "Free camera",
-   "zoom": 1.0,
-   "pzoom": 1.0
-  },
-  {
    "name": "grass",
    "src": "scratch/film/takes/grass-off.mov",
    "frame": 0,
    "beats": 8,
-   "caption": "More grass, real shadows",
+   "caption": "A full lawn and real shadows",
    "zoom": 1.0,
    "pzoom": 1.0,
    "wipe": {
@@ -80,70 +82,44 @@
    }
   },
   {
+   "name": "camera",
+   "src": "scratch/film/takes/camera.mov",
+   "frame": 28,
+   "beats": 5,
+   "caption": "Camera on the right stick and the mouse",
+   "zoom": 1.0,
+   "pzoom": 1.0
+  },
+  {
+   "name": "camera3",
+   "src": "scratch/film/takes/camera3.mov",
+   "frame": 40,
+   "beats": 5,
+   "caption": "Camera on the right stick and the mouse",
+   "zoom": 1.0,
+   "pzoom": 1.0
+  },
+  {
    "name": "sharp",
    "src": "scratch/film/takes/sharp.mov",
    "frame": 0,
    "beats": 6,
-   "caption": "Sharper 3D",
+   "caption": "Sharp 3D, textures that stay straight",
    "zoom": 1.67,
    "pzoom": 1.0,
    "panels": [
     {
      "src": "scratch/film/takes/sharp-original.mov",
-     "label": "Original resolution"
+     "label": "Original"
     },
     {
      "src": "scratch/film/takes/sharp.mov",
-     "label": "Up to 8 times"
+     "label": "Up to 8 times the resolution"
     }
    ],
    "aspect": 1.05,
    "scaling": "neighbor",
    "cy": 0.55
-  },
-  {
-   "name": "menu1",
-   "src": "scratch/film/takes/menu1.mov",
-   "frame": 100,
-   "beats": 4,
-   "caption": "Menus made for each game",
-   "zoom": 1.0,
-   "pzoom": 1.0,
-   "above": true,
-   "paspect": 1.7778
-  },
-  {
-   "name": "menu2",
-   "src": "scratch/film/takes/menu2.mov",
-   "frame": 150,
-   "beats": 4,
-   "caption": "Menus made for each game",
-   "zoom": 1.0,
-   "pzoom": 1.0,
-   "above": true,
-   "paspect": 1.7778
-  },
-  {
-   "name": "menu3",
-   "src": "scratch/film/takes/menu3.mov",
-   "frame": 325,
-   "beats": 4,
-   "caption": "Change every key",
-   "zoom": 1.0,
-   "pzoom": 1.0,
-   "above": true,
-   "paspect": 1.7778
-  },
-  {
-   "name": "touch",
-   "src": "scratch/film/takes/touch.mov",
-   "frame": 20,
-   "beats": 7,
-   "caption": "Touch controls",
-   "zoom": 1.0,
-   "pzoom": 1.0,
-   "above": true,
-   "paspect": 1.7778
   },
   {
    "name": "quick",
@@ -159,11 +135,22 @@
   {
    "name": "speed",
    "src": "scratch/film/takes/speed-3x.mov",
-   "frame": 10,
+   "frame": 30,
    "beats": 5,
-   "caption": "Triple speed at the press of a key",
+   "caption": "Three times the speed while a key is held",
    "zoom": 1.0,
    "pzoom": 1.0
+  },
+  {
+   "name": "touch",
+   "src": "scratch/film/takes/touch.mov",
+   "frame": 32,
+   "beats": 7,
+   "caption": "Touch controls",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
   }
  ],
  "caption": {
@@ -176,6 +163,6 @@
   "landscape": "scratch/film/card/card-landscape.mov",
   "portrait": "scratch/film/card/card-portrait.mov",
   "frame": 0,
-  "beats": 12
+  "beats": 9
  }
 }

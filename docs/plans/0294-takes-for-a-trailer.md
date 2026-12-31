@@ -12,7 +12,7 @@ psxport plan 0294, for Spyro 1, 2 and 3: what the port adds, filmed from the run
 `tools/trailer.py` holds every take: the place it starts from, the presses at each picture, and the setting it compares. It drives psxport's
 `tools/port/film.py` and writes `scratch/film/takes/<name>.mov` (1920x1080, 60 pictures a second). On the Ally:
 
-    python3 coord/ally.py run psx-spyro --minutes 90 --memory 1500 -- python3 tools/trailer.py
+    python3 coord/ally_run.py psx-spyro spyro_port <a script that sets PSXPORT_SPYRO*_DISC from DISCS and calls trailer.film_all> <local folder> 900
 
 - **Pairs.** Both takes of a pair load one state and get the same presses, so they show the same movement picture by picture.
 - **Settings read when a run starts** (4:3, 60 fps off) get a run of their own over the states the plain run saved.
