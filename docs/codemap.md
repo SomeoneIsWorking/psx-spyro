@@ -71,6 +71,7 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `game/render/terrain/terrain_vegetation.*` — added grass (G006): each draw's camera, visible patches, sway and trail of the lawn, linked after the deepest terrain bin; its real-shadow casters (issue 0270); the `more_vegetation` settings row; `tools/vegetation_listing.py` lists a level's texture records with their VRAM crops for review
 - `game/render/terrain/lawn_placement.*` — where a level's lawn stands: its faces, colours, collision and paths (`titles/*/render/vegetation_table.h`) read at the load, then the tufts stood on a worker
 - `game/render/terrain/near_sector.*` — a sector's near mesh read whole from guest RAM (corners, texture, flags), for the added grass and the terrain casters
+- `game/render/terrain/terrain_casters.*` — the terrain of S1/S2/S3 as real-shadow casters (issues 0269, 0299): every sector's near mesh, else its far one, placed in the shadow scene, rebuilt when its vertices or records change
 - `game/render/terrain/vegetation_ground.*` — the world collision under a point for the lawn's placement (ground, water, special surface, far below, none)
 - `game/render/terrain/guest_camera_builder.*` — guest camera builders (S2/S3 0x8001C2F8, S1 0x80033C50) over the guest's angle tables
 - `game/render/terrain/guest_depth_bins.*` — depth bins and overlay pair / ordering-table slot of each packet before the flatten (the overlay slot constant)
@@ -87,7 +88,6 @@ Frame loop: each title's driver runs one logic frame per step, update then draw 
 - `titles/spyro1/core/hud/` — S1 HUD: collectables, pause menu, pixel fade
 - `titles/spyro1/core/input/` — S1 gamepad buffers, input phase for `.pad` recordings
 - `titles/spyro1/core/debug/` — S1 debug menu (`spyro1::DebugMenu`), S1 warp route (reset then TSD_Level flyby from the title, `CheatProcessLevelWarp` from play, or from a homeworld the level's portal trigger region through `DispatchSpyroTriggerEvent`); the portal, exit (EnterPauseMenu then EXIT LEVEL through PauseMenu_Update, into GS_ExitLevel) and dragon arrivals of each level and each homeworld's balloonist (`teleport`: Spyro in front of the level's hub portal, onto a crystal dragon for the rescue cutscene, out of the talker's rearm range and then in front of it), `gates` / `dragons` listings; `where` / `spyro-at` read and set Spyro's position; `mobys` / `moby-teleport` onto any moby by class (on `game/core/debug/moby_teleport`)
-- `titles/spyro1/render/terrain_casters.*` — S1 terrain as real-shadow casters (issue 0269): every sector's near mesh, else its far one, placed in the shadow scene, rebuilt when its vertices or records change
 - `titles/spyro1/render/terrain_*` — S1 terrain drawer RenderWorldChunks: sector loop, far, detail, coarse and fine subdivision passes, facts
 - `titles/spyro1/render/actor_*`, `lit_actor_emitter.*`, `local_bins.*` — S1 actors / mobys: draw list builders, emitters (flat light, reflection), emitter passes, layouts, local depth bins; `replay_angles.h` the sub-step angle fractions a replay notes per moby for the list builders
 - `titles/spyro1/render/sprite_queue*` — S1 sprite queue: lit and HUD mobys

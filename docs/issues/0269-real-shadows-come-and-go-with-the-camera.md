@@ -25,7 +25,7 @@ camera move, and a sector outside that screen casts nothing.
 
 ## Fix
 
-The level's terrain casts whole, wherever the camera and the light's eye stand: `titles/spyro1/render/terrain_casters.*`
+The level's terrain casts whole, wherever the camera and the light's eye stand: `game/render/terrain/terrain_casters.*`
 places every sector's near mesh (its far mesh when it has no near one) in the frame's shadow scene as static meshes the
 GPU keeps, reading a sector again only when its vertices or records change. The light's own draw no longer draws terrain.
 `game/render/terrain/near_sector.*` reads a sector's near polygons, for this and for the added grass. psxport's
@@ -33,7 +33,7 @@ GPU keeps, reading a sector again only when its vertices or records change. The 
 a surface nearly edge-on to the light (slope 4, about 76 degrees), where the map's texels drew dark smudges on the far
 hills (psxport issue 0256).
 
-Spyro 2 and 3 keep the light draw's terrain: their shadows still depend on the light's screen.
+Spyro 2 and 3 kept the light draw's terrain until 0299.
 
 ## Proof
 

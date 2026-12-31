@@ -127,7 +127,6 @@ set(SPYRO_RUNTIME_SOURCES
   titles/spyro1/core/frame/frame_driver.cpp
   titles/spyro1/render/ordering_table.cpp
   titles/spyro1/render/light_aim.cpp
-  titles/spyro1/render/terrain_casters.cpp
   titles/spyro1/core/frame/flyby_card.cpp
   game/render/packet_layers.cpp
   game/render/overlay_pair.cpp
@@ -215,6 +214,7 @@ set(SPYRO_RUNTIME_SOURCES
   game/render/terrain/guest_terrain_fog.cpp
   game/render/terrain/lawn_placement.cpp
   game/render/terrain/near_sector.cpp
+  game/render/terrain/terrain_casters.cpp
   game/render/terrain/terrain_vegetation.cpp
   game/render/terrain/vegetation_ground.cpp
   game/render/terrain/guest_terrain_grid.cpp

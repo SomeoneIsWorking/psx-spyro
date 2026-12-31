@@ -1,4 +1,5 @@
-// scene_sound.h — Spyro 2's story scenes: their sound goes to sound RAM when the drive would have brought it.
+// scene_sound.h — Spyro 2's story scenes: their sound goes to sound RAM when the drive would have
+// brought it.
 #pragma once
 
 class Core;

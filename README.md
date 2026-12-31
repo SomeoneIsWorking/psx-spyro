@@ -24,6 +24,7 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Continue.** The title menu starts with Continue, which loads your newest save. Your saves are a list, with no memory
   card screens.
 - **Quick save and quick load** with F5 and F9, apart from the game's own saves.
+- **HD textures.** Texture packs that fans made for DuckStation or Beetle PSX HW can be opened in the port's menu. None comes with it.
 - **Infinite lives,** if you want them: a death takes no life. Off until you turn it on in the port's menu.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
 - **Options:** the game's own Options opens one menu with the picture settings and the game's settings. One choice there sets
@@ -101,7 +102,7 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.5.0, the current release:
+In v0.5.1, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
@@ -111,14 +112,18 @@ In v0.5.0, the current release:
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
-Press B in the game to save a report of what went wrong, or [open an
-issue](https://github.com/SomeoneIsWorking/psx-spyro/issues).
+Something wrong? Press B in the game, or choose Report a problem in the menu. Write what is wrong and press Save. Then open the folder it
+shows and attach `bug-report.zip` to a [new issue](https://github.com/SomeoneIsWorking/psx-spyro/issues/new). After a crash, the port
+packs such a report by itself at the next start, in the same `bug-reports` folder. Nothing is sent on its own. The zip holds
+pictures of the game, the buttons pressed since the start and the memory card, and no copy of the game.
 
 ## Thanks
 
 For their bug reports: [ToonKillerLeandro](https://github.com/ToonKillerLeandro) (the missing music in Spyro 2),
 [J-McFc](https://github.com/J-McFc) (the setup screen's font error on Windows) and Atomic_Coffee on
-Quiver (the program closing at once).
+Quiver (the program closing at once). Thanks to the players who report problems through RecompLauncher.
+
+Button pictures by Kenney (www.kenney.nl). Button Icons and Controls by Zacksly (CC BY 3.0, https://zacksly.itch.io), made into a font.
 
 ## For developers
 

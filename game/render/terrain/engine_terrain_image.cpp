@@ -30,6 +30,11 @@ void EngineTerrainImage::drawPasses(TerrainFrame &frame) const {
   }
   core.mem_w32(facts_.visibleSectorCount, core.r[2]);
   classifySectors(frame);
+  // The level casts its whole mesh (TerrainCasters), not what the light's camera would draw of it;
+  // the moby walk still reads which sectors that camera sees.
+  if (core.shadowScenes.lighting()) {
+    return;
+  }
   drawDetailSectors(frame);
   drawTranslucentSectors(frame);
   // The translucent pass ends both split lists (guest_terrain_translucent.cpp).

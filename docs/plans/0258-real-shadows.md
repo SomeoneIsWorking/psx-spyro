@@ -99,5 +99,5 @@ moved onto `real_shadows::lightEye`.
 ## Reports of 2026-12-18 (2026-12-22)
 
 Spyro 1's terrain casts as placed static meshes, not from the light's draw, so shadows hold still and reach the whole level
-(issue 0269); the added grass takes and casts shadows (0270); portal openings take none (0272). Spyro 2 and 3 still cast
-their terrain from the light's draw.
+(issue 0269); the added grass takes and casts shadows (0270); portal openings take none (0272). Spyro 2 and 3 do so
+too since 2026-12-31 (0299).

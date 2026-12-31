@@ -42,13 +42,23 @@ struct FarPacking {
   bool heightDoubled = false;
   std::uint32_t indexTop = 32;
   std::uint32_t indexBits = 6;
+  std::uint32_t blendBit = 0; // of a record's second word: it is drawn blended (Spyro 1)
 };
 
 // A low-detail triangle: its corners and their colour words.
 struct FarTriangle {
   std::array<SectorVertex, 3> corner{};
   std::array<std::uint32_t, 3> colour{};
+  bool blended = false;
 };
+// Where a low-detail mesh's vertex words, colour table and polygon records lie.
+struct FarSector {
+  std::uint32_t words = 0;
+  std::uint32_t colours = 0;
+  std::uint32_t records = 0;
+  std::uint32_t end = 0;
+};
+[[nodiscard]] FarSector farSector(Core &core, std::uint32_t sector);
 [[nodiscard]] std::vector<FarTriangle>
 readFarSector(Core &core, FarPacking packing, std::uint32_t sector);
 

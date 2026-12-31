@@ -188,6 +188,7 @@ template <const EngineRenderFacts &facts> void flatten(Core *core) {
   layers.flattened(facts.wholeFrameUi.covers(*core));
   if (psx::cpu::callOriginalOrPropagate(*core, facts.flatten) && binned) {
     session(*core).vegetation.link(*core, core->r[2]);
+    session(*core).terrainCasters.place(*core, facts.terrain.vegetation);
     real_shadows::linkScene(*core, core->r[2], real_shadows::sceneCamera(*core, facts.globals));
   }
 }

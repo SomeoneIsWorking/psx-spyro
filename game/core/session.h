@@ -14,6 +14,7 @@
 #include "game_runtime.h"
 #include "image_identity.h"
 #include "render/packet_layers.h"
+#include "render/terrain/terrain_casters.h"
 #include "render/terrain/terrain_vegetation.h"
 #include "ui/game_options.h"
 
@@ -45,6 +46,8 @@ public:
   PacketLayers layers;
   // Added grass (G006): placed per level, built by the terrain drawer, linked at the flatten.
   guest_terrain::Vegetation vegetation;
+  // The level's terrain in the shadow scene, placed at the flatten.
+  guest_terrain::TerrainCasters terrainCasters;
   // Continue (G008): the save-select menu's added row and the debug save request.
   ContinueState continueMenu;
 };
