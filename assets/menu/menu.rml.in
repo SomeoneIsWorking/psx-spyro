@@ -31,6 +31,7 @@
 				<select-button toggle="widescreen" help="How the extra width is filled."><key>Widescreen</key><value></value></select-button>
 				<select-button toggle="ires" help="Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
 				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
+				<select-button toggle="steady_3d" help="Straight textures, still edges. Off is the console's look."><key>Steady 3D</key><value></value></select-button>
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
 			</pane>
 

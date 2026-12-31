@@ -46,3 +46,5 @@ psxport's `steady_vertices` setting (menu "Steady Vertices", default off; psxpor
 vertices) places vertices from the untruncated position: edges move 1 to 2 pixels at 8x against off, no cracks open
 between polygons, two runs on are identical. It is its own row because perspective textures need native depth and
 steady vertices do not.
+
+Since 2026-12-31 both, with native depth, are one psxport setting: "Steady 3D" (`steady_3d`, psxport plan 0341).
