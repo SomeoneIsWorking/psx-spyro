@@ -31,6 +31,8 @@ PlayStation discs. One program holds all three and asks which one to play.
   the whole look: Vanilla, Modern, or Reimagined with a full lawn and real shadows.
 - **Speed up.** The game runs two, three or four times as fast while a key is held.
 - **Touch controls** with buttons made for these games, shown at the first touch.
+- **Steady 3D.** Textures stay straight and edges still; one switch in the menu brings the console's look back.
+- **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
 
 ## What you need
 
@@ -104,7 +106,7 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.5.1, the current release:
+In v0.5.2, the current release:
 
 - Nobody has confirmed a full playthrough of these versions yet, so something later in the game may still break.
   Levels, bosses and credits of all three have been seen running.
