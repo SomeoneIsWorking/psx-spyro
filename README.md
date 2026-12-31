@@ -29,6 +29,8 @@ PlayStation discs. One program holds all three and asks which one to play.
 - **Skip the waiting.** Start or Cross skips logos, long fades and flights, and loading is much shorter.
 - **Options:** the game's own Options opens one menu with the picture settings and the game's settings. One choice there sets
   the whole look: Vanilla, Modern, or Reimagined with a full lawn and real shadows.
+- **Speed up.** The game runs two, three or four times as fast while a key is held.
+- **Touch controls** with buttons made for these games, shown at the first touch.
 
 ## What you need
 
