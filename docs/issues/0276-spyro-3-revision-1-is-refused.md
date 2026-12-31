@@ -6,7 +6,7 @@ symptom: a player's Spyro - Year of the Dragon (USA) (Rev 1) disc is not accepte
 state_items: []
 tags: [discs]
 created: 2026-12-22
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 A player asked for this disc on Quiver (2026-12-22).
@@ -37,3 +37,5 @@ Seen on the Ally with both discs: attract demo, a level, running and the pause m
 address needs its Rev 1 address in the table; the build says which.
 
 Still refused: the European releases, for want of a disc.
+
+Released in v0.5.0 (2026-12-31). The Quiver request is answered once that version is live there.
